@@ -32,6 +32,12 @@ The inspection model has 24 meshes, including 20 controls with individual pivots
 
 The function dial has nine marked positions. The mode lever has three. Both selectors remain movable through LOD 2. The other controls have rigid weights at LODs 0 and 1. The distant key field uses texture detail. All LODs share the same attachment locations.
 
+### Close inspection
+
+Select a camera in the photographic studio collection and set it as the active camera. At frame 50, **152 / Audio joint** shows the stepped metal collar and its seal. **152 / Shoulder** shows the rounded casting and tether. **152 / DeckDetail** and **152 / Numbers** show the 3, 4 and 5 markings with 4 at the index. Use **152 / Keys** at frames 1 and 125 for the unlit and lit keypad.
+
+The detailed model has one continuous casting under the keys and around the three front mounting pads. The rounded shoulder has a continuous UV layout. The front panel and key recess share the same paint finish and grain scale. Separate texture areas carry the brushed metal, moulded rubber, fabric strap and selector markings. The game meshes simplify the pad and collar shapes with distance.
+
 ### Antennas
 
 In the inspection file, hide **Antenna** or **GPS** in collection 04 to see its socket. Hide both and use the **152 / GPS socket** camera to see both connectors. The whip turns and lifts in the demonstration. Its turn count and the concealed connector details are illustrative. The GPS has an independent pivot at its collar.
@@ -47,10 +53,10 @@ Align the separate FBXs to the following sockets with no local rotation or trans
 
 | Visual triangles | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| [Receiver including LCD](Reforger/Radio_H152.fbx) | 4,628 | 1,714 | 210 | 92 |
-| Broadband whip | 332 | 156 | 76 | 28 |
-| GPS | 156 | 76 | 16 | 8 |
-| **Assembled** | **5,116** | **1,946** | **302** | **128** |
+| [Receiver including LCD](Reforger/Radio_H152.fbx) | 4,752 | 1,734 | 210 | 92 |
+| Broadband whip | 332 | 172 | 84 | 28 |
+| GPS | 188 | 76 | 26 | 8 |
+| **Assembled** | **5,272** | **1,982** | **320** | **128** |
 
 The detailed Blender file uses packed 4096² textures. The game materials use the following MatPBRBasic maps. BCR stores sRGB color in RGB and roughness in alpha. Keep the surface opaque. NMO stores linear DirectX normal XY in red and green, metalness in blue and ambient occlusion in alpha. The [EM textures](https://community.bistudio.com/wiki/Arma_Reforger%3ATextures) are 24-bit linear RGB. Black means no emission. FBX references the base color texture by relative path. Assign the NMO and EmissiveMap slots in Workbench.
 
@@ -70,6 +76,8 @@ The key carriers use a dedicated texture island. LOD 2 samples baked key legends
 Export the receiver group, all receiver and LCD levels, the rig and UBX_Radio_H152 together. The box uses ItemFireView and the gadget_metal game material. Export each antenna's four levels as its own FBX at the origin. Preserve custom properties, split normals, skin weights and triangulation. Disable added leaf bones and animation baking.
 
 ## Reference and validation
+
+The [manufacturer’s 2015 catalog, printed page 198](https://w2hx.com/x/Harris/Catalogs/harris-product-catalog-2015.pdf#page=200) shows the 12011-2710-01 with a hook-and-loop strap for securing the folded blade. This model shows the blade extended and the strap fastened around the neck. The strap overlap and fine details of the audio collar are estimates from photographs. Use **152 / Keeper**, **152 / Blade**, **152 / Coupling** and **152 / Radome** for close views.
 
 The [Army C4ISR guide, page 24](https://ordoteststorageaccount.blob.core.windows.net/cohort-website/Radio%20Systems%20Reference%20Guide.pdf#page=24) identifies the RT-1916 family, 12011-2710-01 short broadband antenna and high-capacity pack. The [student guide, pages 21–29](https://studylib.net/doc/26288460/prc-152-manual) describes the GPS version, 13.5-inch whip, keypad and switches. The [Marine Corps training material](https://www.trngcmd.marines.mil/Portals/207/Docs/FMTBE/Student%20Materials/FMST/Block3/FMST%20306%20SO.pdf#page=11) and [museum photograph](https://commons.wikimedia.org/wiki/File:Harris_PRC-152_multiband_radio.agr.jpg) informed control layout, connectors and surface details.
 
