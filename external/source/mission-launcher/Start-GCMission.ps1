@@ -537,6 +537,12 @@ if ($selection) {
     }
     if ($omitted.Count) { Write-Warning "Excluded launch mods: $($omitted -join ', '). Gear or scripts may be missing." }
 }
+if ($WorkerDirectory) {
+    # Old host configs can still list the retired patch. Never silently drop a mission requirement.
+    $retiredPatch = '69D0C0E789FF456C'
+    if ($retiredPatch -in $required) { throw 'Remove ACE RHS Compat Dev from the mission or saved pack before launching.' }
+    $entries.Remove($retiredPatch)
+}
 $baseline = @($entries.Keys)
 foreach ($id in $required) {
     if (!$entries.Contains($id)) { $entries[$id] = [pscustomobject]@{modId=$id} }
@@ -675,6 +681,7 @@ function Get-WorkshopReview($entries, $requiredByDefault) {
 # Only mandatory roots may activate another required mod. An optional RHS
 # baseline entry must never become mandatory through its compatibility patch.
 function Add-CompatibilityMods($index) {
+    if (!$compatibility) { return }
     $pending = [Collections.Generic.Stack[string]]::new()
     $seen = @{}
     foreach ($id in $entries.Keys) {

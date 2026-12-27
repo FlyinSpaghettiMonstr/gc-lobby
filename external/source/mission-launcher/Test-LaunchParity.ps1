@@ -71,8 +71,12 @@ try {
     $choice.exclude = @()
     $choice.include = @($rhs,$patch)
     $job | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $root 'assignment.json')
-    $result = & $launcher @options -WorkerDirectory $root
-    if (@($result.mods | Where-Object modId -eq $patch).Count -ne 1) { throw 'Duplicate patch.' }
+    try {
+        & $launcher @options -WorkerDirectory $root
+        throw 'Accepted a retired patch from a saved pack.'
+    } catch {
+        if ($_.Exception.Message -notlike 'Remove ACE RHS Compat Dev*') { throw }
+    }
     $extra='CCCCCCCCCCCCCCCC'
     $choice=@{standard=$false;exclude=@($csi);include=@($extra);optional=@($extra)}
     $job=@{scenario=$metadata.scenario;world=$metadata.world;modSelection=$choice}
