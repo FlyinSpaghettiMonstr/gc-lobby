@@ -548,7 +548,7 @@ foreach ($id in $optionalMods) {
 }
 Set-Field $template.game scenarioId $scenario
 $policyJson = [IO.File]::ReadAllText("$PSScriptRoot\compatibility.json")
-$compatibility = @($policyJson | ConvertFrom-Json)
+$compatibility = $policyJson | ConvertFrom-Json
 function Get-Projects($paths, $directories) {
     foreach ($dir in $directories) {
         foreach ($child in Get-ChildItem -Directory -LiteralPath $dir) {

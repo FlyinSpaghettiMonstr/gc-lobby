@@ -50,15 +50,15 @@ try {
     Write-Output 'Manual and managed plans match before and after editing the server baseline.'
     $patch = '69D0C0E789FF456C'
     foreach ($case in @(
-        @{root='595F2BF2F44836FB';required=$true;expected=1},
-        @{root='1111222233334444';required=$true;expected=1},
-        @{root='595F2BF2F44836FB';required=$false;expected=0},
-        @{root='1337C0DE5DABBEEF';required=$true;expected=0}
+        @{root='595F2BF2F44836FB';required=$true},
+        @{root='1111222233334444';required=$true},
+        @{root='595F2BF2F44836FB';required=$false},
+        @{root='1337C0DE5DABBEEF';required=$true}
     )) {
         @{game=@{mods=@(@{modId=$case.root;required=$case.required})}} |
             ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $config
         $result = & $launcher @options
-        if (@($result.mods | Where-Object modId -eq $patch).Count -ne $case.expected) {
+        if ($patch -in $result.mods.modId) {
             throw "Wrong patch selection for $($case.root), required=$($case.required)"
         }
     }

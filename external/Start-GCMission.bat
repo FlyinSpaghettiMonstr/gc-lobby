@@ -810,15 +810,9 @@ foreach ($id in $optionalMods) {
 }
 Set-Field $template.game scenarioId $scenario
 $policyJson = @'
-[
-  {
-    "name": "ACE RHS Compat Dev",
-    "modId": "69D0C0E789FF456C",
-    "requires": ["65AD7D0D9941A380", "595F2BF2F44836FB"]
-  }
-]
+[]
 '@
-$compatibility = @($policyJson | ConvertFrom-Json)
+$compatibility = $policyJson | ConvertFrom-Json
 function Get-Projects($paths, $directories) {
     foreach ($dir in $directories) {
         foreach ($child in Get-ChildItem -Directory -LiteralPath $dir) {
