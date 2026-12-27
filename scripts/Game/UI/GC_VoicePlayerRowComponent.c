@@ -35,9 +35,10 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
             return;
         GetGame().GetCallqueue().Remove(EndVoiceActivity);
 		m_iSpeakingSlot = slot;
-		m_bSpeaking = active;
+		// Local room PTT is read from the controller, including on rebuilt rows.
+		m_bSpeaking = active && (slot < 0 || !m_VoiceController || playerId != m_VoiceController.GetPlayerId());
 		UpdateVoiceVisuals();
-		if (active)
+		if (m_bSpeaking)
 			GetGame().GetCallqueue().CallLater(EndVoiceActivity, 500);
     }
 
@@ -216,14 +217,17 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 		// Local key-up takes precedence over the server's round trip for the broadcast.
 		bool broadcast = lobbyManager && lobbyManager.IsAdminBroadcasting(m_iPlayerId);
 		bool local = m_VoiceController && m_VoiceController.GetPlayerId() == m_iPlayerId;
-		bool priorityActive = transmitting && !broadcast;
-		bool speaking = m_bSpeaking || priorityActive;
+		int slot = m_iSpeakingSlot;
+		if (local)
+			slot = m_VoiceController.ActiveLobbyVoiceSlot();
+		bool priorityActive = transmitting && !broadcast && !local;
+		bool speaking = m_bSpeaking || priorityActive || (local && slot >= 0);
 		Widget visibleIcon = idleIcon;
-		if ((broadcast && !local) || (m_bSpeaking && m_iSpeakingSlot == GC_LobbyRadio.ADMIN))
+		if ((broadcast && !local) || (speaking && slot == GC_LobbyRadio.ADMIN))
 			visibleIcon = broadcastIcon;
 		else if (adminMuted || priorityBlocked)
 			visibleIcon = adminMuteIcon;
-		else if (m_bSpeaking && m_iSpeakingSlot == GC_LobbyRadio.FACTION)
+		else if (speaking && slot == GC_LobbyRadio.FACTION)
 			visibleIcon = factionIcon;
 		else if (speaking && (prioritySpeaker || priorityActive))
 			visibleIcon = priorityIcon;

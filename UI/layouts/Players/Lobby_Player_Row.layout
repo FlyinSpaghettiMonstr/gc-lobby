@@ -270,7 +270,7 @@ ButtonWidgetClass {
               VerticalAlign 1
              }
              "Is Visible" 0
-             Color 1 1 1 1
+             Color 1 0.84 0.32 1
              Texture "{CB9C19A2219A4BFC}UI/Textures/Icons/Lobby_PS_Atlas_x64.imageset"
              Image "VoNDirect"
              Size 34 34

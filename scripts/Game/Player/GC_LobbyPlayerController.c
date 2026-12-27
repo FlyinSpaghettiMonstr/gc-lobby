@@ -229,6 +229,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			m_LobbyInputManager.AddActionListener("GC_AdminVON", EActionTrigger.DOWN, LobbyAdminDown);
 			m_LobbyInputManager.AddActionListener("GC_AdminVON", EActionTrigger.UP, LobbyAdminUp);
 		}
+		if (GetGame().GetPlayerController() == this && GetControlledEntity())
+			BindLobbyVoiceActivity(GetControlledEntity());
 		ApplyLobbyRadio();
 		gameMode.UpdateLocalPhasePresentation(this, "controller-init");
 		StartKilledFromTracking(GetControlledEntity());
@@ -484,16 +486,20 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		}
 	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Only an approved, successfully opened Slider channel counts as local PTT.
+	int ActiveLobbyVoiceSlot()
+	{
+		if (m_LobbyCapture && m_bLobbyVoiceHeld)
+			return m_iLobbyVoiceSlot;
+		return -1;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnLobbyVoiceCaptured(BaseTransceiver transmitter)
 	{
-		// Capture can deliver a final callback while the lobby radio is being disconnected.
-		if (m_LobbyCapture)
-		{
-			if (m_bLobbyVoiceHeld)
-				m_OnVoiceActivity.Invoke(GetPlayerId(), m_iLobbyVoiceSlot, true);
-			return;
-		}
-		if (GRAY_SpectatorVoice.Active(GetControlledEntity()) || IsLobbyAdminTransceiver(transmitter))
+		// Spectator PTT has explicit start and stop edges, even during pauses.
+		if (m_LobbyCapture || GRAY_SpectatorVoice.Active(GetControlledEntity()) || IsLobbyAdminTransceiver(transmitter))
 			return;
 		m_OnVoiceActivity.Invoke(GetPlayerId(), -1, true);
 	}
@@ -777,6 +783,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		}
 		m_iLobbyTransmitDial = dial;
 		m_LobbyCapture = control;
+		m_OnVoiceActivity.Invoke(GetPlayerId(), slot, true);
 		GetGame().GetCallqueue().CallLater(CheckLobbyVoiceHold, 50, true);
 	}
 
