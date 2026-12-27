@@ -38,6 +38,17 @@ Select a camera in the photographic studio collection and set it as the active c
 
 The detailed model has one continuous casting under the keys and around the three front mounting pads. The rounded shoulder has a continuous UV layout. The front panel and key recess share the same paint finish and grain scale. Separate texture areas carry the brushed metal, moulded rubber, fabric strap and selector markings. The game meshes simplify the pad and collar shapes with distance.
 
+At frame 1, use **152 / Backplate** for the ID plate and lower grip, **152 / Rear casting** for the GPS housing and data contacts, and **152 / Lower shoulder** for the pack joint. **152 / Side elevation**, **152 / Profile** and **152 / Rocker** show how the switches sit in the side panel. **152 / Tape** isolates the extended antenna blade.
+
+The following distances are measured on the detailed mesh from the flat side panel to the outermost point of each control at rest. The physical depths were estimated from photographs. They are separate from switch travel.
+
+| Part | Projection from panel |
+| --- | ---: |
+| PTT grip ridges | 4.43 mm |
+| PTT guard | 3.34 mm |
+| Volume rocker arrows | 3.34 mm |
+| Monitor button | 2.04 mm |
+
 ### Antennas
 
 In the inspection file, hide **Antenna** or **GPS** in collection 04 to see its socket. Hide both and use the **152 / GPS socket** camera to see both connectors. The whip turns and lifts in the demonstration. Its turn count and the concealed connector details are illustrative. The GPS has an independent pivot at its collar.
@@ -53,10 +64,12 @@ Align the separate FBXs to the following sockets with no local rotation or trans
 
 | Visual triangles | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| [Receiver including LCD](Reforger/Radio_H152.fbx) | 4,752 | 1,734 | 210 | 92 |
+| [Receiver including LCD](Reforger/Radio_H152.fbx) | 5,020 | 1,818 | 214 | 92 |
 | Broadband whip | 332 | 172 | 84 | 28 |
 | GPS | 188 | 76 | 26 | 8 |
-| **Assembled** | **5,272** | **1,982** | **320** | **128** |
+| **Assembled** | **5,540** | **2,066** | **324** | **128** |
+
+The rear cover, case and fixed pack have separate UV islands. The cover mapping follows the curves below the GPS antenna. The six recessed rear fasteners use geometry in the inspection file and baked surface detail on the game meshes. The whip texture wraps once around the curved blade, with the seam on a narrow edge. Keep the new meshes and maps together because the atlas layout changed.
 
 The detailed Blender file uses packed 4096² textures. The game materials use the following MatPBRBasic maps. BCR stores sRGB color in RGB and roughness in alpha. Keep the surface opaque. NMO stores linear DirectX normal XY in red and green, metalness in blue and ambient occlusion in alpha. The [EM textures](https://community.bistudio.com/wiki/Arma_Reforger%3ATextures) are 24-bit linear RGB. Black means no emission. FBX references the base color texture by relative path. Assign the NMO and EmissiveMap slots in Workbench.
 
@@ -81,7 +94,9 @@ The [manufacturer’s 2015 catalog, printed page 198](https://w2hx.com/x/Harris/
 
 The [Army C4ISR guide, page 24](https://ordoteststorageaccount.blob.core.windows.net/cohort-website/Radio%20Systems%20Reference%20Guide.pdf#page=24) identifies the RT-1916 family, 12011-2710-01 short broadband antenna and high-capacity pack. The [student guide, pages 21–29](https://studylib.net/doc/26288460/prc-152-manual) describes the GPS version, 13.5-inch whip, keypad and switches. The [Marine Corps training material](https://www.trngcmd.marines.mil/Portals/207/Docs/FMTBE/Student%20Materials/FMST/Block3/FMST%20306%20SO.pdf#page=11) and [museum photograph](https://commons.wikimedia.org/wiki/File:Harris_PRC-152_multiband_radio.agr.jpg) informed control layout, connectors and surface details.
 
-The [manufacturer data sheet](https://tcpremier.l3harris.com/pdf/datasheets/AN-PRC-152.pdf#page=2) lists 2.9 × 9.6 × 2.5 inches including battery and GPS. The model uses this as a nominal envelope. Its casting is 72.82 mm wide, the rear extension brings the depth to 63.48 mm, and the audio cap reaches 243.84 mm. The side buttons, cord and mounted antennas project beyond the housing. The whip tip reaches 572.25 mm above the base.
+The [manufacturer data sheet](https://tcpremier.l3harris.com/pdf/datasheets/AN-PRC-152.pdf#page=2) lists 2.9 × 9.6 × 2.5 inches including battery and GPS. The model uses this as a nominal envelope. Its casting is 72.82 mm wide, the rear extension brings the casting depth to 62.83 mm, and the audio cap reaches 243.84 mm. The side buttons, cord, labels and mounted antennas project beyond the housing. The whip tip reaches 572.25 mm above the base.
+
+The [USMC close-up of the left controls](https://www.dvidshub.net/image/7669435/1st-anglico-basic-course) and [manufacturer profile](https://w2hx.com/x/Harris/Catalogs/harris-product-catalog-2015.pdf#page=41) informed the relative heights of the PTT, guard, volume rocker and monitor. The [USMC rear view](https://www.dvidshub.net/image/1323899/philippine-and-us-conduct-close-air-support-training) informed the smooth upper cover, inventory label and recessed screws. The [Arctic Edge photograph](https://www.dvidshub.net/image/8267362/arctic-edge-2024-fox-2-14-marines-conduct-live-fire-crew-served-range) shows the side connector, ribbed latch and battery feet.
 
 The [original accessory guide](https://electronicsandbooks.com/edt/manual/Hardware/H/Harris%20www.rfcomm.harris.com/Radio/an-prc-152-Accessories%20c20070710%20%5B8%5D.pdf#page=3) shows a removable GPS antenna. The tall profile follows the side view in [FM 6-02.53](https://www.eastcoastreflector.com/wp-content/uploads/2023/10/TACTICAL-RADIO-OPERATIONS.pdf#page=57). Its height is estimated from that illustration. A [later supply listing](https://www.gsaadvantage.gov/ref_text/47QTCA23D008C/0Z4NUT.3UV0PH_47QTCA23D008C.PDF#page=19) describes a shorter 1.5-inch GPS antenna. The model uses the taller silhouette. The rear plate layout and exact fastener locations are also estimates.
 
