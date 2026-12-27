@@ -4,6 +4,7 @@ class GC_AdminToolsComponent : SCR_ScriptedWidgetComponent
 	protected static Widget s_wPanel;
 	protected static const int FACTION_ROW_HEIGHT = 40;
 	protected static const int MAX_VISIBLE_FACTIONS = 6;
+	protected static const int TOOL_END_MATCH = 15;
 	protected GC_LobbyManager m_Manager;
 	protected SCR_PlayerController m_Controller;
 	protected GC_AdminSession m_Session;
@@ -49,6 +50,25 @@ class GC_AdminToolsComponent : SCR_ScriptedWidgetComponent
 			return;
 		panel.m_iTool = 3;
 		panel.m_eMessageAudience = GC_EAdminMessageAudience.SELECTED_PLAYERS;
+		panel.Refresh();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void OpenEnding()
+	{
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		if (!manager || manager.GetLobbyPhase() != SCR_EGameModeState.GAME || !GC_AdminSession.HasAccess(GetGame().GetPlayerController()))
+			return;
+
+		Open(-1, false);
+		if (!s_wPanel)
+			return;
+
+		GC_AdminToolsComponent panel = GC_AdminToolsComponent.Cast(s_wPanel.FindHandler(GC_AdminToolsComponent));
+		if (!panel || panel.m_Manager != manager || panel.m_iPending >= 0 || panel.m_iMessagePending >= 0 || panel.m_Moderation.IsBusy())
+			return;
+
+		panel.m_iTool = TOOL_END_MATCH;
 		panel.Refresh();
 	}
 
@@ -399,7 +419,7 @@ class GC_AdminToolsComponent : SCR_ScriptedWidgetComponent
 				m_iTool = 7;
 				break;
 			case "ToolEndMatch":
-				m_iTool = 15;
+				m_iTool = TOOL_END_MATCH;
 				break;
 			case "ToolMissions":
 			case "MissionBrowse":
@@ -578,7 +598,7 @@ class GC_AdminToolsComponent : SCR_ScriptedWidgetComponent
 		SCR_ButtonTextComponent.GetButtonText("MessageNormal", m_wRoot).SetToggled(message, false, false);
 		bool reservations = m_iTool == 4;
 		bool boundaries = m_iTool == 7;
-		bool ending = m_iTool == 15;
+		bool ending = m_iTool == TOOL_END_MATCH;
 		bool missions = m_iTool == 16 || ending;
 		m_wRoot.FindAnyWidget("MissionSections").SetVisible(missions);
 		m_Missions.SetActive(missions && !ending);

@@ -406,6 +406,9 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 			return;
 
 		SCR_EGameModeState target = GC_LobbyPhase.GetNext(phase);
+#ifdef WORKBENCH
+		AdvancePhase(requester, target);
+#else
 		m_PhaseDialog = SCR_ConfigurableDialogUi.CreateFromPreset("{82BA6A09514A4119}Configs/UI/GC_PhaseDialogs.conf", GC_LobbyPhase.GetName(target));
 		if (!m_PhaseDialog)
 			return;
@@ -414,6 +417,7 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 		m_RequestedPhase = target;
 		m_PhaseDialog.m_OnConfirm.Insert(ConfirmPhase);
 		m_PhaseDialog.m_OnCloseStart.Insert(ClearPhaseDialog);
+#endif
     }
 
 	//------------------------------------------------------------------------------------------------
@@ -422,13 +426,36 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 		if (!dialog || dialog != m_PhaseDialog)
 			return;
 
+		// Let the native dialog release focus before opening another menu.
+		dialog.m_OnCloseStart.Remove(ClearPhaseDialog);
+		dialog.m_OnClose.Insert(OnPhaseConfirmed);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnPhaseConfirmed(SCR_ConfigurableDialogUi dialog)
+	{
+		if (!dialog || dialog != m_PhaseDialog)
+			return;
+
 		GC_LobbyPlayerController requester = m_PhaseRequester;
 		SCR_EGameModeState target = m_RequestedPhase;
 		ClearPhaseDialog(dialog);
+		AdvancePhase(requester, target);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AdvancePhase(GC_LobbyPlayerController requester, SCR_EGameModeState target)
+	{
 		if (!requester || requester != GetGame().GetPlayerController() || !IsLocalAdmin())
 			return;
 		if (!m_LobbyManager || m_LobbyManager != GC_LobbyManager.GetManager() || GC_LobbyPhase.GetNext(m_LobbyManager.GetLobbyPhase()) != target)
 			return;
+
+		if (target == SCR_EGameModeState.POSTGAME)
+		{
+			GC_AdminToolsComponent.OpenEnding();
+			return;
+		}
 
 		requester.RequestLobbyPhaseAdvance(target);
 	}
@@ -440,6 +467,7 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 			return;
 		dialog.m_OnConfirm.Remove(ConfirmPhase);
 		dialog.m_OnCloseStart.Remove(ClearPhaseDialog);
+		dialog.m_OnClose.Remove(OnPhaseConfirmed);
 		m_PhaseDialog = null;
 		m_PhaseRequester = null;
 	}
