@@ -247,7 +247,7 @@ ButtonWidgetClass {
              Color 1 1 1 1
              Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
              Image "VON_directspeech"
-             Size 32 32
+             Size 24 24
             }
             ImageWidgetClass "{D35A31D49432C7A1}" {
              Name "VoiceFactionIcon"
@@ -260,7 +260,7 @@ ButtonWidgetClass {
              Color 1 1 1 1
              Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
              Image "VON_frequency"
-             Size 32 32
+             Size 18 18
             }
             ImageWidgetClass "{6A33000000000031}" {
              Name "VoiceSpeakingIcon"
