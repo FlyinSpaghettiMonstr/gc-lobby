@@ -8,7 +8,7 @@ This is a modular Arma Reforger art asset based on the military [AN/PRC-148 JEM]
 - [F148_Reforger.blend](F148_Reforger.blend) contains the optimized meshes, four levels of detail, collision box and 19-bone rig. The file opens on the receiver alone at LOD 0. Unhide `F148_Rig` and assign `F148_Controls_Preview` in the Action Editor to play frames 1–162 at 30 fps. Clear the action and reset the pose before exporting.
 - [Reforger](Reforger/) holds the three unanimated FBX files and their PBR maps. Keep the `Data` folder beside the FBXs when moving them into an art project. The Blender files have their own packed copies.
 
-Both scenes use meters. The pack base is at Z = 0. The inspection model faces −Y and the game source faces +Y. The [JEM dimensions](https://www.thalesdsi.com/wp-content/uploads/2020/10/Thales_ANPRC-148_JEM_V16_Data_Sheet_2020-09.pdf#page=2) give a nominal 214.4 × 66.8 × 38.6 mm envelope. The modeled cord reaches about 227 mm above the base. The [earlier product sheet](https://www.thalesdsi.com/wp-content/uploads/2018/05/MBITR.pdf) and product photograph guide the battery generation. The later sheet lists a 6.8 Ah pack.
+Both scenes use meters. The pack base is at Z = 0. The inspection model faces −Y and the game source faces +Y. The [JEM dimensions](https://www.thalesdsi.com/wp-content/uploads/2020/10/Thales_ANPRC-148_JEM_V16_Data_Sheet_2020-09.pdf#page=2) give a nominal 214.4 × 66.8 × 38.6 mm envelope. The modeled cord reaches 228.84 mm above the base. The [earlier product sheet](https://www.thalesdsi.com/wp-content/uploads/2018/05/MBITR.pdf#page=4) and product photograph guide the battery generation. The later sheet lists a 6.8 Ah pack.
 
 ## Attachment and movement
 
@@ -26,7 +26,13 @@ The [13.1-inch whip](https://device.report/m/ab3c23b3b8dcf394ee8f94b43081234d958
 | Battery release | Slide up 2.08 mm | `i_batterylatch` |
 | Pack and audio cap | Move `Battery` or `AudioCap` separately | `i_battery` and `i_audiocap` |
 
-In Pose Mode each press or slide follows the bone's positive local Y axis. The rig uses one rigid weight per vertex. The side controls sit within 0.05 mm of the wall at rest. The ribbed battery release sits inside the rim. Recesses and travel are photo-based estimates for animation. The tether keeps a fixed drape with the cap. The pack has a movable pivot without a simulated twist-lock mechanism.
+In Pose Mode each press or slide follows the bone's positive local Y axis. The rig uses one rigid weight per vertex. The side controls sit within 0.05 mm of the wall at rest. The ribbed battery release sits inside the rim. Recesses and travel are photo-based estimates for animation. The tether keeps a fixed drape with the cap. The pack retains its pivot. The visible joint has a stepped left notch and a wider right stop. The concealed socket and twist-lock mechanism are simplified for an assembled radio.
+
+### Keypad layout
+
+The six oblong keys share a profile and resting height. Their centers are 16.10 mm apart horizontally and 8.27 mm apart vertically. The round ALT key sits 1.50 mm to the left of the MODE column, consistent with [Jayel Aheram's close-up of the MBITR keypad](https://commons.wikimedia.org/wiki/File:MBITR_PRC-148_screen.jpg). These are model dimensions estimated from the photographs.
+
+The inspection mesh uses continuous quad loops through the recessed keypad panel, with separate movable keys. The mouth of the down-arrow recess tightens slightly above ALT. The game mesh retains the curved recesses at LOD 0 and uses a normal map for the finer transitions. LODs 1 and 2 keep the keys movable over a simpler faceplate.
 
 ## Screen and PBR materials
 
@@ -45,10 +51,10 @@ BCR stores sRGB color in RGB and roughness in alpha. Keep the surface opaque. NM
 
 | Visual triangles | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
 | --- | ---: | ---: | ---: | ---: |
-| [Radio including LCD](Reforger/Radio_F148.fbx) | 6,440 | 2,196 | 684 | 60 |
+| [Radio including LCD](Reforger/Radio_F148.fbx) | 7,032 | 2,158 | 700 | 60 |
 | [Long antenna](Reforger/Antenna_F148_Whip.fbx) | 348 | 164 | 76 | 12 |
 | [Short antenna](Reforger/Antenna_F148_Short.fbx) | 316 | 116 | 52 | 12 |
-| **Radio with long antenna** | **6,788** | **2,360** | **760** | **72** |
+| **Radio with long antenna** | **7,380** | **2,322** | **776** | **72** |
 | Installed `Radio_R148_01.xob` | 6,347 | 2,482 | 780 | 68 |
 | Installed `Radio_ANPRC68_01.xob` | 5,383 | 1,865 | 657 | 19 |
 
