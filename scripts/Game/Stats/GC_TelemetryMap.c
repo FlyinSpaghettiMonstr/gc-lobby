@@ -196,7 +196,8 @@ class GC_TelemetryMap
 			return;
 		if (factions.GetFactionsCount() > 64)
 		{
-			recorder.Stop("overflow");
+			recorder.DropRecord("map-state", "faction-limit");
+			m_fNextCycle = now + 1000;
 			return;
 		}
 		if (m_bCheckCycle)
@@ -361,24 +362,33 @@ class GC_TelemetryMap
 			{
 				string encoded = m_Encoding.SaveToString();
 				if (!m_Encoding.IsValid() || encoded.Length() > 65536)
-					recorder.Stop("overflow");
+					recorder.DropRecord("map-state", "encoding", encoded.Length());
 				else if (!m_mPrevious.Contains(m_Snapshot.m_sFaction) || m_mPrevious.Get(m_Snapshot.m_sFaction) != encoded)
 				{
 					if (recorder.CommitMapSnapshot(encoded) > 0)
 						m_mPrevious.Set(m_Snapshot.m_sFaction, encoded);
 				}
-				ResetCapture();
-				if (++m_iFaction >= factions.GetFactionsCount())
-				{
-					m_iFaction = -1;
-					m_bCheckCycle = true;
-					m_fNextCycle = now + 1000;
-				}
+				NextFaction(factions, now);
 				return;
 			}
 			if (!WithinLimits())
-				recorder.Stop("overflow");
+			{
+				recorder.DropRecord("map-state", "geometry-limit", m_iMinimumBytes);
+				NextFaction(factions, now);
+				return;
+			}
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void NextFaction(FactionManager factions, float now)
+	{
+		ResetCapture();
+		if (++m_iFaction < factions.GetFactionsCount())
+			return;
+		m_iFaction = -1;
+		m_bCheckCycle = true;
+		m_fNextCycle = now + 1000;
 	}
 
 	//! Account only newly appended items. Reject certainly oversized payloads
@@ -523,7 +533,7 @@ class GC_TelemetryMap
 			return;
 		if (rows.Count() > 4096)
 		{
-			recorder.Stop("overflow");
+			recorder.DropRecord("map-drawings", "row-limit", rows.Count());
 			return;
 		}
 		// The native cache appends and removes immutable rows. Copy the references
@@ -542,7 +552,7 @@ class GC_TelemetryMap
 		array<int> row = m_aDrawingRows[index];
 		if (row && row.Count() > 257)
 		{
-			recorder.Stop("overflow");
+			recorder.DropRecord("map-drawing", "point-limit", row.Count());
 			return true;
 		}
 		if (!row || row.Count() < 4 || (row[row.Count() - 1] & 65535) == 0)

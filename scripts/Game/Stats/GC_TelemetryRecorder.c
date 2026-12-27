@@ -1,3 +1,15 @@
+//! Event callbacks can fill a batch while a previous file is being verified.
+//! Preserve sequence and time boundaries without doing file IO in the callback.
+class GC_TelemetryBuffer
+{
+	ref array<string> m_aRecords = {};
+	ref GC_TelemetryBinaryBatch m_Binary = new GC_TelemetryBinaryBatch();
+	int m_iFirstSequence = 1;
+	float m_fFrom;
+	float m_fUntil;
+	int m_iDropped;
+}
+
 //! Optional authority recorder. Native observations only; never drives animation.
 //! Session-log ownership keeps the exact same clock and mission ID as audit events.
 class GC_TelemetryRecorder
@@ -5,7 +17,11 @@ class GC_TelemetryRecorder
 	protected GC_SessionLogComponent m_Logs;
 	protected ref GC_TelemetryMap m_Map = new GC_TelemetryMap();
 	protected string m_sRecordingId;
-	protected ref array<string> m_aColdRecords = {};
+	protected ref GC_TelemetryBuffer m_Live = new GC_TelemetryBuffer();
+	protected ref array<ref GC_TelemetryBuffer> m_aWaiting = {};
+	protected int m_iRollovers;
+	protected int m_iDeferredActors;
+	protected string m_sRecordType;
 	protected string m_sPending;
 	protected string m_sPendingRecords;
 	protected ref GC_TelemetryBinaryBatch m_PendingBinary;
@@ -13,7 +29,6 @@ class GC_TelemetryRecorder
 	protected bool m_bPendingVerified;
 	protected string m_sStopReason;
 	protected int m_iSequence;
-	protected int m_iFirstSequence = 1;
 	// Snapshot the lobby configuration once, before the first batch is sealed.
 	protected void WriteRoster(JsonSaveContext context)
 	{
@@ -76,7 +91,6 @@ class GC_TelemetryRecorder
 	protected int m_iRevision;
 	protected int m_iRecordCount;
 	protected int m_iQueuedBytes;
-	protected ref GC_TelemetryBinaryBatch m_Binary = new GC_TelemetryBinaryBatch();
 	protected int m_iDropped;
 	protected int m_iSkippedAppearances;
 	protected int m_iObservationGaps;
@@ -100,7 +114,6 @@ class GC_TelemetryRecorder
 	protected int m_iCaptureStage;
 	protected bool m_bInsideTick;
 	protected float m_fScheduledAt = -1;
-	protected float m_fFrom;
 	protected float m_fLastDiscovery = -1000;
 	protected float m_fLastFlush;
 	protected bool m_bRunning;
@@ -122,6 +135,10 @@ class GC_TelemetryRecorder
 	protected int m_iProjectileSequence;
 	static const string OUTBOX = "$profile:Lobby2Telemetry";
 	static const int MAX_QUEUED_BYTES = 131072;
+	protected static const int MAX_BATCH_RECORDS = 512;
+	protected static const int MAX_WAITING = 4;
+	protected static const int MAX_ACTORS = 512;
+	protected static const int PLAYER_RESERVE = 128;
 	static const int TICK_BUDGET_MS = 2;
 	protected static const int SLOW_TICK_MS = 50;
 	protected static const int SLOW_LOG_INTERVAL_MS = 5000;
@@ -136,11 +153,11 @@ class GC_TelemetryRecorder
 		m_Logs = logs;
 		m_fByteLimit = quotaMiB * 1048576.0 - previousBytes;
 		m_sRecordingId = PersistenceIdUtils.Generate();
-		m_fFrom = logs.GetSessionMilliseconds();
-		m_fLastFlush = m_fFrom;
+		m_Live.m_fFrom = logs.GetSessionMilliseconds();
+		m_fLastFlush = m_Live.m_fFrom;
 		m_bRunning = true;
 		FileIO.MakeDirectory(OUTBOX);
-		ScheduleTick(m_fFrom);
+		ScheduleTick(m_Live.m_fFrom);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -174,6 +191,7 @@ class GC_TelemetryRecorder
 			+ string.Format(" steps=%1 captureMs=%2 maxCaptureMs=%3 writeMs=%4 maxWriteMs=%5 stop=%6", m_iSteps, m_iCaptureMs, m_iMaxCaptureMs, m_iWriteMs, m_iMaxWriteMs, m_sStopReason)
 			+ string.Format(" tickMs=%1 maxTickMs=%2 flushes=%3 slowTicks=%4", m_iTickMs, m_iMaxTickMs, m_iFlushes, m_iSlowTicks)
 			+ string.Format(" skippedAppearances=%1 observationGaps=%2 maxObservationGapMs=%3", m_iSkippedAppearances, m_iObservationGaps, m_iMaxObservationGapMs)
+			+ string.Format(" rollovers=%1 deferredActors=%2 queuedRecords=%3 queuedBytes=%4 waiting=%5", m_iRollovers, m_iDeferredActors, m_iRecordCount, m_iQueuedBytes, m_aWaiting.Count())
 			+ " quotaMiB=" + (m_fByteLimit / 1048576.0);
 	}
 
@@ -207,15 +225,13 @@ class GC_TelemetryRecorder
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Shutdown drains at most the frozen batch and the final live batch. Native IO
-	//! cannot continue after world termination; failure still retains both payloads.
+	//! Drain one in-flight publication, the bounded backlog and the final batch.
 	void Close()
 	{
 		Stop("mission-end");
 		GetGame().GetCallqueue().Remove(Tick);
 		m_bPublicationFailed = false;
-		Flush(true);
-		if (!m_bSealed && !m_bPublicationFailed)
+		for (int i; i < MAX_WAITING + 2 && !m_bSealed && !m_bPublicationFailed; i++)
 			Flush(true);
 		Print("GC | Telemetry | " + Report());
 	}
@@ -223,6 +239,7 @@ class GC_TelemetryRecorder
 	//------------------------------------------------------------------------------------------------
 	JsonSaveContext BeginRecord(string type)
 	{
+		m_sRecordType = type;
 		JsonSaveContext context = new JsonSaveContext();
 		context.SetMaxDecimalPlaces(6);
 		context.WriteValue("sequence", m_iSequence + 1);
@@ -241,15 +258,15 @@ class GC_TelemetryRecorder
 		string record = context.SaveToString();
 		// Optional appearance payloads can grow when JSON escapes nested loadouts.
 		// Leave the actor's revision pending for the next appearance sample.
-		if (optionalAppearance && (!context.IsValid() || !FitsRecord(record)))
+		if (optionalAppearance && (!context.IsValid() || record.Length() < 2 || !FitsBatch(record.Length() + 1)))
 			return 0;
 
 		if (!context.IsValid())
 		{
-			Stop("overflow");
+			DropRecord(m_sRecordType, "encoding");
 			return 0;
 		}
-		return CommitEncoded(record);
+		return CommitEncoded(record, m_sRecordType);
 	}
 
 	//! Map data was serialized incrementally. Add sequence/time only at commit,
@@ -271,10 +288,10 @@ class GC_TelemetryRecorder
 		string header = envelope.SaveToString();
 		if (!envelope.IsValid() || header.Length() < 2)
 		{
-			Stop("overflow");
+			DropRecord(type, "header");
 			return 0;
 		}
-		return CommitEncoded(header.Substring(0, header.Length() - 1) + ",\"data\":" + encoded + "}");
+		return CommitEncoded(header.Substring(0, header.Length() - 1) + ",\"data\":" + encoded + "}", type);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -285,14 +302,10 @@ class GC_TelemetryRecorder
 		int size = 56;
 		if (sample)
 			size = 96;
-		if (m_iQueuedBytes + size > MAX_QUEUED_BYTES || m_iRecordCount >= 512)
-		{
-			m_iDropped++;
-			Stop("overflow");
+		if (!Reserve(size, "state"))
 			return 0;
-		}
 		m_iQueuedBytes += size;
-		m_Binary.Add(m_iSequence + 1, Now(), entity, position, angles, velocity, sample, discontinuity, previousSampleMs);
+		m_Live.m_Binary.Add(m_iSequence + 1, Now(), entity, position, angles, velocity, sample, discontinuity, previousSampleMs);
 		m_iRecordCount++;
 		if (!m_bInsideTick && BatchDue(Now()))
 			ScheduleTick(Now());
@@ -300,26 +313,71 @@ class GC_TelemetryRecorder
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool FitsRecord(string record)
+	protected bool FitsBatch(int size)
 	{
-		return record.Length() >= 2 && m_iQueuedBytes + record.Length() + 1 <= MAX_QUEUED_BYTES && m_iRecordCount < 512;
+		return m_iQueuedBytes + size <= MAX_QUEUED_BYTES && m_iRecordCount < MAX_BATCH_RECORDS;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected int CommitEncoded(string record)
+	void DropRecord(string type, string reason, int size = 0)
+	{
+		m_iDropped++;
+		if (m_iDropped <= 5 || m_iDropped % 1000 == 0)
+			PrintFormat("GC | Telemetry drop | type=%1 reason=%2 size=%3 queuedBytes=%4 queuedRecords=%5 waiting=%6 actors=%7 dropped=%8", type, reason, size, m_iQueuedBytes, m_iRecordCount, m_aWaiting.Count(), m_aActors.Count(), m_iDropped, level: LogLevel.WARNING);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected GC_TelemetryBuffer RotateBatch()
+	{
+		GC_TelemetryBuffer batch = m_Live;
+		batch.m_fUntil = Now();
+		batch.m_iDropped = m_iDropped;
+		m_Live = new GC_TelemetryBuffer();
+		m_Live.m_iFirstSequence = m_iSequence + 1;
+		m_Live.m_fFrom = batch.m_fUntil;
+		m_fLastFlush = batch.m_fUntil;
+		m_iQueuedBytes = 0;
+		m_iRecordCount = 0;
+		return batch;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Reserve(int size, string type)
+	{
+		if (FitsBatch(size))
+			return true;
+		if (size > MAX_QUEUED_BYTES)
+		{
+			DropRecord(type, "record-size", size);
+			return false;
+		}
+		if (m_aWaiting.Count() >= MAX_WAITING)
+		{
+			DropRecord(type, "backlog-full", size);
+			return false;
+		}
+		m_aWaiting.Insert(RotateBatch());
+		m_iRollovers++;
+		ScheduleTick(Now());
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected int CommitEncoded(string record, string type)
 	{
 		if (!m_bRunning)
 			return 0;
-		if (!FitsRecord(record))
+		if (record.Length() < 2)
 		{
-			m_iDropped++;
-			Stop("overflow");
+			DropRecord(type, "empty", record.Length());
 			return 0;
 		}
+		if (!Reserve(record.Length() + 1, type))
+			return 0;
 		m_iQueuedBytes += record.Length();
-		if (!m_aColdRecords.IsEmpty())
+		if (!m_Live.m_aRecords.IsEmpty())
 			m_iQueuedBytes++;
-		m_aColdRecords.Insert(record);
+		m_Live.m_aRecords.Insert(record);
 		m_iRecordCount++;
 		if (!m_bInsideTick && BatchDue(Now()))
 			ScheduleTick(Now());
@@ -363,16 +421,21 @@ class GC_TelemetryRecorder
 		}
 		if (!deathEvent && character && character.GetCharacterController() && character.GetCharacterController().IsDead())
 			return null;
-		if (m_aActors.Count() >= 256)
+		// Discovery retries on the next pass. Leave headroom for players joining
+		// a busy world even if the native AI registry was enumerated first.
+		if (m_aActors.Count() >= MAX_ACTORS - PLAYER_RESERVE
+			&& (m_aActors.Count() >= MAX_ACTORS || (!wasPlayer && GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(entity) <= 0)))
 		{
-			m_iDropped++;
-			Stop("overflow");
+			if (++m_iDeferredActors <= 5)
+				PrintFormat("GC | Telemetry | actor deferred at capacity actors=%1 player=%2", m_aActors.Count(), wasPlayer, level: LogLevel.WARNING);
 			return null;
 		}
 		actor = new GC_TelemetryActor();
+		if (!actor.Start(this, entity, "entity-" + (m_iActorSequence + 1), wasPlayer, identity))
+			return null;
+		m_iActorSequence++;
 		m_aActors.Insert(actor);
 		m_mActors.Set(entity.GetID(), actor);
-		actor.Start(this, entity, "entity-" + (++m_iActorSequence), wasPlayer, identity);
 		ScheduleTick(actor.NextSampleTime());
 		return actor;
 	}
@@ -694,7 +757,7 @@ class GC_TelemetryRecorder
 	//------------------------------------------------------------------------------------------------
 	protected bool NeedsFlush(float now)
 	{
-		return !m_sPending.IsEmpty() || BatchDue(now);
+		return !m_sPending.IsEmpty() || !m_aWaiting.IsEmpty() || BatchDue(now);
 	}
 
 	protected bool BatchDue(float now)
@@ -798,7 +861,8 @@ class GC_TelemetryRecorder
 					m_aRetired[m_iRetiredCursor] = actor;
 					m_iRetiredCursor = (m_iRetiredCursor + 1) % 256;
 				}
-				m_aActors.Remove(m_iCursor);
+				// A swap removal can put a recently sampled actor ahead of due actors.
+				m_aActors.RemoveOrdered(m_iCursor);
 				count--;
 			}
 			else
@@ -809,11 +873,20 @@ class GC_TelemetryRecorder
 	//------------------------------------------------------------------------------------------------
 	protected void Flush(bool drain = false)
 	{
-		if (m_bSealed || (m_sPending.IsEmpty() && m_bRunning && m_iRecordCount == 0))
+		if (m_bSealed || (m_sPending.IsEmpty() && m_aWaiting.IsEmpty() && m_bRunning && m_iRecordCount == 0))
 			return;
 		if (m_sPending.IsEmpty())
 		{
 			m_iFlushes++;
+			bool closed = !m_bRunning && m_aWaiting.IsEmpty();
+			GC_TelemetryBuffer batch;
+			if (m_aWaiting.IsEmpty())
+				batch = RotateBatch();
+			else
+			{
+				batch = m_aWaiting[0];
+				m_aWaiting.RemoveOrdered(0);
+			}
 			JsonSaveContext context = new JsonSaveContext();
 			// Match record timestamp precision, including a start and event in one tick.
 			context.SetMaxDecimalPlaces(6);
@@ -829,21 +902,22 @@ class GC_TelemetryRecorder
 			context.WriteValue("clock", "session-world-ms");
 			context.WriteValue("coordinates", "enfusion-world-metres");
 			context.WriteValue("sampleHz", 5);
-			context.WriteValue("firstSequence", m_iFirstSequence);
-			context.WriteValue("fromMs", m_fFrom);
-			context.WriteValue("untilMs", Now());
-			bool closed = !m_bRunning;
+			context.WriteValue("firstSequence", batch.m_iFirstSequence);
+			context.WriteValue("fromMs", batch.m_fFrom);
+			context.WriteValue("untilMs", batch.m_fUntil);
 			m_bPendingClosed = closed;
 			context.WriteValue("closed", closed);
 			// Existing schema-2 readers accept "disabled" for a deliberate capture stop.
-			if (m_sStopReason == "server_empty" || m_sStopReason == "duration_limit")
+			if (!closed)
+				context.WriteValue("stopReason", string.Empty);
+			else if (m_sStopReason == "server_empty" || m_sStopReason == "duration_limit")
 			{
 				context.WriteValue("stopReason", "disabled");
 				context.WriteValue("captureStopReason", m_sStopReason);
 			}
 			else
 				context.WriteValue("stopReason", m_sStopReason);
-			context.WriteValue("droppedRecords", m_iDropped);
+			context.WriteValue("droppedRecords", batch.m_iDropped);
 			if (m_iRevision == 0)
 				WriteRoster(context);
 			context.StartObject("coverage");
@@ -863,15 +937,8 @@ class GC_TelemetryRecorder
 			m_sPending = context.SaveToString();
 			// Freeze the publication payload. Event callbacks can keep recording
 			// into the next bounded batch while this one is written and verified.
-			m_sPendingRecords = "[" + string.Join(",", m_aColdRecords, false) + "]";
-			m_PendingBinary = m_Binary;
-			m_aColdRecords.Clear();
-			m_iRecordCount = 0;
-			m_iQueuedBytes = 0;
-			m_Binary = new GC_TelemetryBinaryBatch();
-			m_iFirstSequence = m_iSequence + 1;
-			m_fFrom = Now();
-			m_fLastFlush = m_fFrom;
+			m_sPendingRecords = "[" + string.Join(",", batch.m_aRecords, false) + "]";
+			m_PendingBinary = batch.m_Binary;
 			if (!drain)
 				return;
 		}

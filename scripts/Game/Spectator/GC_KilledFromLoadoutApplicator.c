@@ -82,10 +82,16 @@ class GC_KilledFromLoadoutApplicator : SCR_PlayerArsenalLoadout
 					return false;
 				}
 
-				// A local storage can reject a magazine or remap an attachment.
-				// End this slot's object in the caller and continue with its siblings.
+				// Dynamic storage can compact slot IDs after removal. Validate the
+				// actual item's parent before discarding a successfully inserted item.
 				bool inserted = manager.TryInsertItemInStorage(spawnedItem, parentStorage, slotId);
-				if (!inserted || !spawnedItem || parentStorage.Get(slotId) != spawnedItem)
+				bool placed = inserted && spawnedItem && parentStorage.Get(slotId) == spawnedItem;
+				if (!placed && inserted && spawnedItem)
+				{
+					InventoryItemComponent item = InventoryItemComponent.Cast(spawnedItem.FindComponent(InventoryItemComponent));
+					placed = item && item.GetParentSlot() && item.GetParentSlot().GetStorage() == parentStorage;
+				}
+				if (!placed)
 				{
 					PrintFormat("GC | Killed From | event=preview-item result=skipped role=%1 inserted=%2 path=%3 prefab=%4", role, inserted, path, prefab, level: LogLevel.WARNING);
 					if (spawnedItem)

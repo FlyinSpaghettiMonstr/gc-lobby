@@ -71,6 +71,9 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected bool m_bSpectatorKilledFromEnabled = false;
 	protected ref GC_KilledFromSnapshot m_KilledFromSnapshot;
 	protected string m_sPendingKilledFromSnapshot;
+	protected static const int KILLED_FROM_PART_BYTES = 4096;
+	protected static const int KILLED_FROM_MAX_PARTS = GC_KilledFromSnapshot.MAX_NETWORK_BYTES / KILLED_FROM_PART_BYTES;
+	protected string m_sOutgoingKilledFromSnapshot;
 	protected int m_iKilledFromSendSequence;
 	protected int m_iKilledFromReceiveSequence;
 	protected int m_iKilledFromNextPart;
@@ -169,6 +172,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		}
 		StopKilledFromTracking(false);
 		GetGame().GetCallqueue().Remove(PublishKilledFromDeath);
+		CancelKilledFromSend();
 		foreach (GC_KilledFromDamageTracker deathTracker : m_aPendingKilledFromTrackers)
 			deathTracker.Destroy();
 		m_aPendingKilledFromTrackers.Clear();
@@ -247,7 +251,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected bool IsLobbyVoiceSlotAvailable(int slot, bool spectator)
 	{
 		if (slot == GC_LobbyRadio.ADMIN)
-			return SCR_Global.IsAdmin(GetPlayerId());
+			return spectator && GC_AdminSession.HasAccess(this);
 		if (!spectator || m_bLobbyVoiceDeafened)
 			return false;
 		if (slot == GC_LobbyRadio.CHAT)
@@ -622,8 +626,15 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		IEntity body = GetControlledEntity();
 		if (!GC_LobbyGameMode.GetGameMode() || GetGame().GetPlayerController() != this || !body)
 			return;
-		if (slot != GC_LobbyRadio.ADMIN && !body.FindComponent(GC_LobbySpectatorBodyComponent))
+		if (!body.FindComponent(GC_LobbySpectatorBodyComponent))
 			return;
+		// Ignore a shared gameplay binding before it can release another held PTT.
+		if (slot == GC_LobbyRadio.ADMIN)
+		{
+			BaseRadioComponent radio = GC_LobbyRadio.FindRadio(body);
+			if (!radio || !radio.IsPowered() || !GC_AdminSession.HasAccess(this))
+				return;
+		}
 		// A second PTT key must not retune a held admin announcement.
 		if (m_bLobbyVoiceHeld && m_iLobbyVoiceSlot == GC_LobbyRadio.ADMIN)
 			return;
@@ -664,29 +675,34 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		}
 	}
 
+	protected string LobbyVoiceDecision(int slot)
+	{
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		if (!Replication.IsServer() || !GC_LobbyGameMode.GetGameMode() || !manager)
+			return "rejected-inactive-mode";
+		PlayerManager players = GetGame().GetPlayerManager();
+		int id = GetPlayerId();
+		if (id <= 0 || !players.IsPlayerConnected(id) || players.GetPlayerController(id) != this)
+			return "rejected-disconnected";
+		if (slot == GC_LobbyRadio.ADMIN && !GC_AdminSession.HasAccess(this))
+			return "rejected-not-logged-in";
+		IEntity body = GetControlledEntity();
+		if (!body || !body.FindComponent(GC_LobbySpectatorBodyComponent))
+			return "rejected-not-spectator";
+		if (!GC_LobbyRadio.FindRadio(body))
+			return "rejected-no-radio";
+		if (!IsLobbyVoiceSlotAvailable(slot, true) || !manager.CanTransmitLobbyVoice(id, slot))
+			return "rejected-voice-blocked";
+		return "authorized";
+	}
+
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RpcAsk_LobbyVoice(int slot, int request)
 	{
-		GC_LobbyManager manager = GC_LobbyManager.GetManager();
-		IEntity body = GetControlledEntity();
-		bool spectator = body && body.FindComponent(GC_LobbySpectatorBodyComponent);
-		bool allowed = manager && spectator && GC_LobbyRadio.FindRadio(body) && GetGame().GetPlayerManager().IsPlayerConnected(GetPlayerId())
-			&& IsLobbyVoiceSlotAvailable(slot, spectator);
-		if (allowed && slot != GC_LobbyRadio.ADMIN)
-			allowed = manager.CanTransmitLobbyVoice(GetPlayerId(), slot);
+		string outcome = LobbyVoiceDecision(slot);
+		bool allowed = outcome == "authorized";
 		if (slot == GC_LobbyRadio.ADMIN)
-		{
-			string outcome = "rejected-not-logged-in";
-			if (allowed && spectator && !manager.CanTransmitLobbyVoice(GetPlayerId(), slot))
-			{
-				allowed = false;
-				outcome = "rejected-voice-blocked";
-			}
-			if (allowed)
-				outcome = "authorized";
 			GC_AdminActionLogger.Log(GetPlayerId(), "voice-broadcast", "all-players", outcome);
-		}
-		m_iServerLobbyVoiceSlot = -1;
 		if (allowed)
 			m_iServerLobbyVoiceSlot = slot;
 		Rpc(RpcDo_LobbyVoice, slot, request, allowed);
@@ -724,7 +740,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			action = "VONDirect";
 		else if (m_iLobbyVoiceSlot == GC_LobbyRadio.FACTION)
 			action = "VONChannel";
-		if (!GC_LobbyGameMode.GetGameMode() || !m_LobbyInputManager || m_LobbyInputManager.GetActionValue(action) <= 0 || (m_iLobbyVoiceSlot == GC_LobbyRadio.ADMIN && !SCR_Global.IsAdmin(GetPlayerId())))
+		if (!GC_LobbyGameMode.GetGameMode() || !m_LobbyInputManager || m_LobbyInputManager.GetActionValue(action) <= 0 || (m_iLobbyVoiceSlot == GC_LobbyRadio.ADMIN && !GC_AdminSession.HasAccess(this)))
 			StopLobbyVoice();
 		else
 		{
@@ -751,7 +767,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		if (!body.FindComponent(GC_LobbySpectatorBodyComponent))
 			return false;
 		if (m_iServerLobbyVoiceSlot == GC_LobbyRadio.ADMIN)
-			return SCR_Global.IsAdmin(GetPlayerId());
+			return GC_AdminSession.HasAccess(this) && GC_LobbyRadio.FindRadio(body) != null;
 		return !m_bLobbyVoiceDeafened;
 	}
 
@@ -2296,17 +2312,50 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		if (!manager || manager.SpectatesTeammatesOnly())
 			return;
+		CancelKilledFromSend();
 		string data = GC_KilledFromSnapshot.Serialize(snapshot);
 		if (data.IsEmpty())
-			return;
-		m_iKilledFromSendSequence++;
-		int partCount = (data.Length() + 4095) / 4096;
-		for (int part; part < partCount; part++)
 		{
-			int offset = part * 4096;
-			Rpc(RpcDo_SetKilledFromSnapshotPart, m_iKilledFromSendSequence, part, partCount, data.Substring(offset, Math.Min(4096, data.Length() - offset)));
+			PrintFormat("GC | Killed From | event=snapshot-send result=invalid-size player=%1 bytes=%2", GetPlayerId(), data.Length(), level: LogLevel.WARNING);
+			return;
 		}
-		PrintFormat("GC | Killed From | event=snapshot-send player=%1 sequence=%2 bytes=%3 parts=%4", GetPlayerId(), m_iKilledFromSendSequence, data.Length(), partCount);
+		m_iKilledFromSendSequence++;
+		m_sOutgoingKilledFromSnapshot = data;
+		SendKilledFromPart(m_iKilledFromSendSequence, 0);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CancelKilledFromSend()
+	{
+		GetGame().GetCallqueue().Remove(SendKilledFromPart);
+		m_sOutgoingKilledFromSnapshot = string.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Keep a large loadout from occupying the reliable channel in one simulation step.
+	protected void SendKilledFromPart(int sequence, int part)
+	{
+		if (sequence != m_iKilledFromSendSequence || m_sOutgoingKilledFromSnapshot.IsEmpty())
+			return;
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		PlayerManager players = GetGame().GetPlayerManager();
+		if (!Replication.IsServer() || !GC_LobbyGameMode.GetGameMode() || !manager || manager.SpectatesTeammatesOnly()
+			|| !players.IsPlayerConnected(GetPlayerId()) || players.GetPlayerController(GetPlayerId()) != this)
+		{
+			CancelKilledFromSend();
+			return;
+		}
+		int bytes = m_sOutgoingKilledFromSnapshot.Length();
+		int partCount = (bytes + KILLED_FROM_PART_BYTES - 1) / KILLED_FROM_PART_BYTES;
+		int offset = part * KILLED_FROM_PART_BYTES;
+		Rpc(RpcDo_SetKilledFromSnapshotPart, sequence, part, partCount, m_sOutgoingKilledFromSnapshot.Substring(offset, Math.Min(KILLED_FROM_PART_BYTES, bytes - offset)));
+		if (part + 1 < partCount)
+		{
+			GetGame().GetCallqueue().CallLater(SendKilledFromPart, 25, false, sequence, part + 1);
+			return;
+		}
+		m_sOutgoingKilledFromSnapshot = string.Empty;
+		PrintFormat("GC | Killed From | event=snapshot-send player=%1 sequence=%2 bytes=%3 parts=%4", GetPlayerId(), sequence, bytes, partCount);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
@@ -2314,7 +2363,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	{
 		if (!GC_LobbyGameMode.GetGameMode() || GetGame().GetPlayerController() != this)
 			return;
-		if (sequence < m_iKilledFromReceiveSequence || partCount < 1 || partCount > 128 || data.Length() > 4096)
+		if (sequence < m_iKilledFromReceiveSequence || partCount < 1 || partCount > KILLED_FROM_MAX_PARTS || data.Length() > KILLED_FROM_PART_BYTES)
 			return;
 		if (part == 0 && sequence > m_iKilledFromReceiveSequence)
 		{
@@ -2526,6 +2575,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		m_KilledFromSnapshot = null;
 		m_sPendingKilledFromSnapshot = string.Empty;
 		m_iKilledFromNextPart = -1;
+		CancelKilledFromSend();
 		m_iKilledFromLife++;
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		if (manager && manager.SpectatesTeammatesOnly())

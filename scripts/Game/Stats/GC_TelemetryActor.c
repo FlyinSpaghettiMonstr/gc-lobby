@@ -117,7 +117,7 @@ class GC_TelemetryActor
 	}
 
 	//------------------------------------------------------------------------------------------------
-	void Start(GC_TelemetryRecorder recorder, IEntity entity, string id, bool wasPlayer, string identity)
+	bool Start(GC_TelemetryRecorder recorder, IEntity entity, string id, bool wasPlayer, string identity)
 	{
 		m_Recorder = recorder;
 		m_Entity = entity;
@@ -177,9 +177,14 @@ class GC_TelemetryActor
 				m_EngineController.GetOnEngineStop().Insert(OnEngineStop);
 			}
 		}
-		recorder.CommitRecord(context);
+		if (!recorder.CommitRecord(context))
+		{
+			ReleaseListeners();
+			return false;
+		}
 		if (kind == "player")
 			TrackPlayerStatus();
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -426,9 +431,6 @@ class GC_TelemetryActor
 		if (observationGap)
 			m_Recorder.ObservationGap(m_sId, now, now - m_fLastSample);
 		bool discontinuity = m_fLastSample < 0 || observationGap || vector.DistanceSq(m_vLastPosition, position) > 10000;
-		// Advance only after a successful observation, not a failed capture attempt.
-		m_vLastPosition = position;
-		m_fLastSample = now;
 		bool changed = finalState || now - m_fLastWritten >= 5000 || discontinuity != m_bWrittenDiscontinuity;
 		changed = changed || vector.DistanceSq(position, m_vWrittenPosition) >= 0.000001;
 		changed = changed || vector.DistanceSq(angles, m_vWrittenAngles) >= 0.000001;
@@ -437,7 +439,8 @@ class GC_TelemetryActor
 			changed = changed || AnimationChanged(sample);
 		if (changed)
 		{
-			m_Recorder.CommitState(m_iId, position, angles, velocity, sample, discontinuity, previousSample);
+			if (!m_Recorder.CommitState(m_iId, position, angles, velocity, sample, discontinuity, previousSample))
+				return;
 			m_ScratchState = m_LastState;
 			m_LastState = sample;
 			m_vWrittenPosition = position;
@@ -446,6 +449,8 @@ class GC_TelemetryActor
 			m_bWrittenDiscontinuity = discontinuity;
 			m_fLastWritten = now;
 		}
+		m_vLastPosition = position;
+		m_fLastSample = now;
 		if (!character)
 		{
 			SampleTurrets(now);
@@ -468,7 +473,7 @@ class GC_TelemetryActor
 		GC_TelemetryTurrets snapshot = m_ScratchTurrets;
 		if (!snapshot.Capture(m_Entity))
 		{
-			m_Recorder.Stop("overflow");
+			m_Recorder.DropRecord("turret-state", "capture");
 			return;
 		}
 		bool heartbeat = now - m_fLastTurrets >= 5000;
@@ -486,7 +491,8 @@ class GC_TelemetryActor
 				m_sTurretHeartbeat = data.SaveToString();
 				if (!data.IsValid())
 				{
-					m_Recorder.Stop("overflow");
+					m_sTurretHeartbeat = string.Empty;
+					m_Recorder.DropRecord("turret-state", "encoding");
 					return;
 				}
 			}
@@ -553,7 +559,8 @@ class GC_TelemetryActor
 		equipment.WriteValue("weaponPrefab", weaponPrefab);
 		equipment.WriteValue("weaponIndex", weaponIndex);
 		equipment.WriteValue("sightsIndex", sightsIndex);
-		m_Recorder.CommitRecord(equipment);
+		if (!m_Recorder.CommitRecord(equipment))
+			return;
 		m_sWeapon = weaponPrefab;
 		m_iWeapon = weaponIndex;
 		m_iSights = sightsIndex;
@@ -588,15 +595,16 @@ class GC_TelemetryActor
 		}
 		if (vehicleId == m_sVehicle && seatIndex == m_iSeat && compartmentType == m_iCompartment)
 			return;
-		m_sVehicle = vehicleId;
-		m_iSeat = seatIndex;
-		m_iCompartment = compartmentType;
 		JsonSaveContext context = m_Recorder.BeginRecord("seat");
 		context.WriteValue("entity", m_sId);
 		context.WriteValue("vehicle", vehicleId);
 		context.WriteValue("seatIndex", seatIndex);
 		context.WriteValue("compartmentType", compartmentType);
-		m_Recorder.CommitRecord(context);
+		if (!m_Recorder.CommitRecord(context))
+			return;
+		m_sVehicle = vehicleId;
+		m_iSeat = seatIndex;
+		m_iCompartment = compartmentType;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -644,12 +652,15 @@ class GC_TelemetryActor
 		{
 			if (identity != m_sIdentity)
 				ReportVoice(0, 0);
-			m_sIdentity = identity;
+			int previousSlot = m_iRecordedSlot;
 			JsonSaveContext owner = m_Recorder.BeginRecord("ownership");
 			owner.WriteValue("entity", m_sId);
 			owner.WriteValue("playerIdentity", identity);
 			WriteAssignment(owner, playerId, slot);
-			m_Recorder.CommitRecord(owner);
+			if (m_Recorder.CommitRecord(owner))
+				m_sIdentity = identity;
+			else
+				m_iRecordedSlot = previousSlot;
 		}
 		if (playerId > 0)
 			TrackPlayerStatus();
