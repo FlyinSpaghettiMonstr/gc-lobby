@@ -48,6 +48,9 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
     protected bool m_bInitialized;
 	protected bool m_bVotingClock;
     protected int m_iManagerCheckAttempts;
+	protected SCR_ConfigurableDialogUi m_PhaseDialog;
+	protected GC_LobbyPlayerController m_PhaseRequester;
+	protected SCR_EGameModeState m_RequestedPhase;
 
     override void HandlerAttached(Widget w)
     {
@@ -61,6 +64,7 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 
     override void HandlerDeattached(Widget w)
     {
+		DismissPhaseDialog();
         GetGame().GetCallqueue().Remove(InitializeHeader);
         GetGame().GetCallqueue().Remove(AttachLobbyManager);
 		GetGame().GetCallqueue().Remove(RefreshPhaseClock);
@@ -257,6 +261,8 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
         if (!playerController || localPlayerId != playerId)
             return;
 
+		if (!IsLocalAdmin())
+			DismissPhaseDialog();
         RefreshButtonStates();
     }
 
@@ -282,6 +288,8 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 
     void SetActiveState(int state)
     {
+		if (state != m_iActiveState)
+			DismissPhaseDialog();
         m_iActiveState = state;
         RefreshButtonStates();
     }
@@ -328,8 +336,7 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 
     protected bool IsLocalAdmin()
     {
-        PlayerController playerController = GetGame().GetPlayerController();
-        return playerController && SCR_Global.IsAdmin(playerController.GetPlayerId());
+		return GC_AdminSession.HasAccess(GetGame().GetPlayerController());
     }
 
     protected bool CanNavigateToView(int view, SCR_EGameModeState phase)
@@ -356,35 +363,8 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 
     protected bool IsNextPhaseView(int view, SCR_EGameModeState phase)
     {
-        switch (phase)
-        {
-            case SCR_EGameModeState.PREGAME:
-				return view == VIEW_LOBBY;
-
-			case SCR_EGameModeState.SLOTTING:
-				return view == VIEW_BRIEFING;
-
-            case SCR_EGameModeState.BRIEFING:
-                return view == VIEW_GAME;
-
-            case SCR_EGameModeState.GAME:
-                return view == VIEW_DEBRIEF;
-        }
-
-        return false;
-    }
-
-    protected SCR_EGameModeState GetRequestedPhase(int view)
-    {
-        switch (view)
-        {
-			case VIEW_LOBBY: return SCR_EGameModeState.SLOTTING;
-            case VIEW_BRIEFING: return SCR_EGameModeState.BRIEFING;
-            case VIEW_GAME: return SCR_EGameModeState.GAME;
-            case VIEW_DEBRIEF: return SCR_EGameModeState.POSTGAME;
-        }
-
-        return -1;
+		SCR_EGameModeState next = GC_LobbyPhase.GetNext(phase);
+		return GC_LobbyPhase.IsValid(next) && GetPhaseView(next) == view;
     }
 
     protected int GetPhaseView(SCR_EGameModeState phase)
@@ -403,7 +383,7 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
     protected void OnButtonClicked(SCR_ButtonBaseComponent baseButton)
     {
         GC_HeaderButtonComponent button = GC_HeaderButtonComponent.Cast(baseButton);
-        if (!button || !m_LobbyManager)
+        if (!button || !m_LobbyManager || m_LobbyManager != GC_LobbyManager.GetManager() || m_PhaseDialog)
             return;
 
         int view = button.GetHeaderState();
@@ -420,16 +400,59 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
             return;
         }
 
-        if (!IsLocalAdmin() || !IsNextPhaseView(view, phase))
-            return;
+		// Only an admin advancing the session reaches this branch. Navigation above stays immediate.
+		GC_LobbyPlayerController requester = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
+		if (!requester || SCR_ConfigurableDialogUi.GetCurrentDialog())
+			return;
 
-        GC_LobbyPlayerController playerController = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
-        if (!playerController)
-            return;
+		SCR_EGameModeState target = GC_LobbyPhase.GetNext(phase);
+		m_PhaseDialog = SCR_ConfigurableDialogUi.CreateFromPreset("{82BA6A09514A4119}Configs/UI/GC_PhaseDialogs.conf", GC_LobbyPhase.GetName(target));
+		if (!m_PhaseDialog)
+			return;
 
-		PrintFormat("GC | Phase UI | admin advance selected: player=%1 current=%2 target=%3", playerController.GetPlayerId(), GC_LobbyManager.GetPhaseName(phase), GC_LobbyManager.GetPhaseName(GetRequestedPhase(view)));
-        playerController.RequestLobbyPhaseAdvance(GetRequestedPhase(view));
+		m_PhaseRequester = requester;
+		m_RequestedPhase = target;
+		m_PhaseDialog.m_OnConfirm.Insert(ConfirmPhase);
+		m_PhaseDialog.m_OnCloseStart.Insert(ClearPhaseDialog);
     }
+
+	//------------------------------------------------------------------------------------------------
+	protected void ConfirmPhase(SCR_ConfigurableDialogUi dialog)
+	{
+		if (!dialog || dialog != m_PhaseDialog)
+			return;
+
+		GC_LobbyPlayerController requester = m_PhaseRequester;
+		SCR_EGameModeState target = m_RequestedPhase;
+		ClearPhaseDialog(dialog);
+		if (!requester || requester != GetGame().GetPlayerController() || !IsLocalAdmin())
+			return;
+		if (!m_LobbyManager || m_LobbyManager != GC_LobbyManager.GetManager() || GC_LobbyPhase.GetNext(m_LobbyManager.GetLobbyPhase()) != target)
+			return;
+
+		requester.RequestLobbyPhaseAdvance(target);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ClearPhaseDialog(SCR_ConfigurableDialogUi dialog)
+	{
+		if (!dialog || dialog != m_PhaseDialog)
+			return;
+		dialog.m_OnConfirm.Remove(ConfirmPhase);
+		dialog.m_OnCloseStart.Remove(ClearPhaseDialog);
+		m_PhaseDialog = null;
+		m_PhaseRequester = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void DismissPhaseDialog()
+	{
+		SCR_ConfigurableDialogUi dialog = m_PhaseDialog;
+		if (!dialog)
+			return;
+		ClearPhaseDialog(dialog);
+		dialog.Close();
+	}
 
     protected void NavigateToView(int view)
     {
@@ -460,6 +483,7 @@ class GC_HeaderComponent : SCR_ScriptedWidgetComponent
 
     protected void OnLobbyPhaseChanged(SCR_EGameModeState phase)
     {
+		DismissPhaseDialog();
 		UpdatePhaseClockSchedule();
 		PrintFormat("GC | Phase UI | replicated phase update: phase=%1 activeView=%2", GC_LobbyManager.GetPhaseName(phase), m_iActiveState);
 		// The game mode can keep the roster open during briefing. Each menu
