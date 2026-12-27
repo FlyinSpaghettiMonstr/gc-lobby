@@ -99,6 +99,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected bool m_bTuningLobbyRadio;
 	protected int m_iLobbyVoiceRequest;
 	protected int m_iLobbyVoiceSlot = -1;
+	protected int m_iLobbyTransmitDial = -1;
 	protected bool m_bLobbyVoiceHeld;
 	protected SCR_VoNComponent m_LobbyObservedVoice;
 	protected ref map<int, ref GC_ReceivedLobbyVoice> m_mReceivedVoices = new map<int, ref GC_ReceivedLobbyVoice>();
@@ -257,7 +258,10 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		if (slot == GC_LobbyRadio.CHAT)
 			return m_iLobbyChatFrequency != GC_LobbyRadio.INACTIVE_FREQUENCY;
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
-		return slot == GC_LobbyRadio.FACTION && manager && manager.GetLobbyPhase() != SCR_EGameModeState.PREGAME && m_iLobbyFactionFrequency != GC_LobbyRadio.INACTIVE_FREQUENCY;
+		if (slot != GC_LobbyRadio.FACTION || !manager || m_iLobbyFactionFrequency == GC_LobbyRadio.INACTIVE_FREQUENCY)
+			return false;
+		SCR_EGameModeState phase = manager.GetLobbyPhase();
+		return phase != SCR_EGameModeState.PREGAME && phase != SCR_EGameModeState.GAME;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -403,6 +407,14 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		TuneLobbyReceiver(radio.GetTransceiver(GC_LobbyRadio.ADMIN), GC_LobbyRadio.ADMIN_FREQUENCY, false);
 		TuneLobbyReceiver(radio.GetTransceiver(GC_LobbyRadio.CHAT), m_iLobbyChatFrequency, muted);
 		TuneLobbyReceiver(radio.GetTransceiver(GC_LobbyRadio.FACTION), m_iLobbyFactionFrequency, muted);
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		for (int i; i < GC_LobbyRadio.COMMAND_COUNT; i++)
+		{
+			int frequency = GC_LobbyRadio.INACTIVE_FREQUENCY;
+			if (manager)
+				frequency = GC_LobbyRadio.CommandFrequency(manager.CommandRoom(i), m_iLobbyChatFrequency, m_iLobbyFactionFrequency);
+			TuneLobbyReceiver(radio.GetTransceiver(GC_LobbyRadio.COMMAND_FIRST + i), frequency, muted);
+		}
 		m_bTuningLobbyRadio = false;
 	}
 
@@ -438,7 +450,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			radio = GC_LobbyRadio.FindRadio(body);
 		// Channel changes retune the same authorized slot. Only cancel a hold if it loses its route.
 		bool held = m_bLobbyVoiceHeld && GetGame().GetPlayerController() == this;
-		if (held && (!radio || !IsLobbyVoiceSlotAvailable(m_iLobbyVoiceSlot, spectator)))
+		if (held && (!radio || !IsLobbyVoiceSlotAvailable(m_iLobbyVoiceSlot, spectator)
+			|| (m_LobbyCapture && m_iLobbyTransmitDial != LobbyTransmitDial(GC_LobbyManager.GetManager(), m_iLobbyVoiceSlot))))
 			StopLobbyVoice();
 		if (!radio)
 		{
@@ -497,6 +510,16 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			slot = GC_LobbyRadio.FACTION;
 		else if (IsLobbyAdminTransceiver(receiver) && SCR_Global.IsAdmin(playerId))
 			slot = GC_LobbyRadio.ADMIN;
+		else if (receiver && m_SpectatorRadio && receiver.GetRadio() == m_SpectatorRadio)
+		{
+			for (int i; i < GC_LobbyRadio.COMMAND_COUNT; i++)
+			{
+				if (!IsLobbyTransceiver(receiver, GC_LobbyRadio.COMMAND_FIRST + i))
+					continue;
+				slot = GC_LobbyRadio.CHAT + (i % 2);
+				break;
+			}
+		}
 		if (GRAY_SpectatorVoice.Active(GetControlledEntity()))
 		{
 			// Nearby speech and monitored field radios are not room activity.
@@ -613,7 +636,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected void LobbyChatDown() { BeginLobbyVoice(GC_LobbyRadio.CHAT); }
 	protected void LobbyFactionDown()
 	{
-		if (!GetGame().GetMenuManager().FindMenuByPreset(ChimeraMenuPreset.GC_Lobby_PreviewMenu))
+		if (CanUseLobbyFactionVoice() && !GetGame().GetMenuManager().FindMenuByPreset(ChimeraMenuPreset.GC_Lobby_PreviewMenu))
 			BeginLobbyVoice(GC_LobbyRadio.FACTION);
 	}
 	protected void LobbyAdminDown() { BeginLobbyVoice(GC_LobbyRadio.ADMIN); }
@@ -658,6 +681,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		m_iLobbyVoiceRequest++;
 		m_bLobbyVoiceHeld = false;
 		m_iLobbyVoiceSlot = -1;
+		m_iLobbyTransmitDial = -1;
 		GetGame().GetCallqueue().Remove(CheckLobbyVoiceHold);
 		if (m_LobbyCapture)
 		{
@@ -696,6 +720,28 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		return "authorized";
 	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Preserve the logical PTT slot for moderation, release and speaking icons.
+	protected int LobbyTransmitDial(GC_LobbyManager manager, int slot)
+	{
+		if (!manager || slot == GC_LobbyRadio.ADMIN || manager.GetLobbyPhase() != SCR_EGameModeState.SLOTTING || !manager.IsVoiceCommander(GetPlayerId()))
+			return slot;
+
+		int room = m_iLobbyChatFrequency;
+		if (slot == GC_LobbyRadio.FACTION)
+			room = m_iLobbyFactionFrequency;
+		if (room != GC_LobbyRadio.INACTIVE_FREQUENCY)
+		{
+			for (int i; i < GC_LobbyRadio.COMMAND_COUNT; i++)
+			{
+				if (manager.CommandRoom(i) == room)
+					return GC_LobbyRadio.COMMAND_FIRST + i;
+			}
+		}
+		return slot;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RpcAsk_LobbyVoice(int slot, int request)
 	{
@@ -705,11 +751,11 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			GC_AdminActionLogger.Log(GetPlayerId(), "voice-broadcast", "all-players", outcome);
 		if (allowed)
 			m_iServerLobbyVoiceSlot = slot;
-		Rpc(RpcDo_LobbyVoice, slot, request, allowed);
+		Rpc(RpcDo_LobbyVoice, slot, request, allowed, LobbyTransmitDial(GC_LobbyManager.GetManager(), slot));
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RpcDo_LobbyVoice(int slot, int request, bool allowed)
+	protected void RpcDo_LobbyVoice(int slot, int request, bool allowed, int dial)
 	{
 		if (!GC_LobbyGameMode.GetGameMode() || GetGame().GetPlayerController() != this)
 			return;
@@ -724,11 +770,12 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		SCR_VONController control = SCR_VONController.Cast(FindComponent(SCR_VONController));
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		if (!control || !manager || !manager.CanTransmitLobbyVoice(GetPlayerId(), slot) || !IsLobbyVoiceSlotAvailable(slot, true)
-			|| !control.GC_BeginLobbyTransmission(slot, m_bLobbyDisabledNativeVoice))
+			|| dial != LobbyTransmitDial(manager, slot) || !control.GC_BeginLobbyTransmission(dial, m_bLobbyDisabledNativeVoice))
 		{
 			StopLobbyVoice();
 			return;
 		}
+		m_iLobbyTransmitDial = dial;
 		m_LobbyCapture = control;
 		GetGame().GetCallqueue().CallLater(CheckLobbyVoiceHold, 50, true);
 	}
@@ -746,7 +793,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		{
 			GC_LobbyManager manager = GC_LobbyManager.GetManager();
 			if (!manager || !manager.CanTransmitLobbyVoice(GetPlayerId(), m_iLobbyVoiceSlot) || !m_LobbyCapture
-				|| !m_LobbyCapture.GC_HoldingLobbyTransmission(m_iLobbyVoiceSlot))
+				|| (m_iLobbyTransmitDial >= GC_LobbyRadio.COMMAND_FIRST && m_iLobbyTransmitDial != LobbyTransmitDial(manager, m_iLobbyVoiceSlot))
+				|| !m_LobbyCapture.GC_HoldingLobbyTransmission(m_iLobbyTransmitDial))
 				StopLobbyVoice();
 		}
 	}
@@ -2127,7 +2175,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 				return false;
 
 			// Radio failure must not block camera possession or strand a spawned body.
-			if (!mic || !mic.GRAY_EnableSpectator(entity) || !GC_LobbyRadio.FindRadio(entity))
+			if (!mic || !mic.GRAY_EnableSpectator(entity, GC_LobbyRadio.PREFAB) || !GC_LobbyRadio.FindRadio(entity))
 				PrintFormat("GC | Voice | spectator radio unavailable player=%1", GetPlayerId(), level: LogLevel.WARNING);
 		}
 

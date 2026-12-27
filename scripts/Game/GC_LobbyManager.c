@@ -131,6 +131,8 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
     ref ScriptInvoker<int> m_OnPlayerDisconnected = new ScriptInvoker<int>();
 	[RplProp(onRplName: "OnConnectionCountChanged")]
 	protected int m_iConnectionCount;
+	[RplProp(onRplName: "OnCommandRoomsChanged")]
+	protected ref array<int> m_aCommandRooms = {};
 	ref ScriptInvoker m_OnConnectionCountChanged = new ScriptInvoker();
 	//! Idempotent UI removal. Native disconnect and replicated cleanup can arrive in either order.
 	ref ScriptInvoker<int> m_OnRosterPlayerRemoved = new ScriptInvoker<int>();
@@ -597,6 +599,7 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 
 		ReconcileFactionReadiness();
 		GetAdminSelectedPlayer();
+		RefreshCommandRooms();
 		m_OnLobbyPhaseChanged.Invoke(state);
 		m_OnBriefingsChanged.Invoke(GetBriefingCatalog().GetBriefingRevision());
 		m_OnBriefingMarkersChanged.Invoke(GetBriefingCatalog().GetMarkerRevision());
@@ -2138,6 +2141,7 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 			m_bCallsignOrderChanged = false;
 			m_OnFactionTopologyChanged.Invoke(null);
 		}
+		RefreshCommandRooms();
 		foreach (int playerId : m_sPendingAffiliationPlayers)
 		{
 			if (Replication.IsServer() && GetLobbyPhase() == SCR_EGameModeState.BRIEFING && m_mLobbySpectators.Get(playerId))
@@ -4241,6 +4245,8 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 		GC_VoiceChannelAssignment assignment = m_VoiceState.Get(playerId);
 		if (m_bShutdown || !assignment || assignment.IsAdminMuted())
 			return false;
+		if (slot == GC_LobbyRadio.FACTION && GetLobbyPhase() == SCR_EGameModeState.GAME)
+			return false;
 		if (slot == GC_LobbyRadio.ADMIN && !SCR_Global.IsAdmin(playerId))
 			return false;
 		return m_VoiceState.CanTransmit(playerId, slot);
@@ -4396,6 +4402,92 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 
 	GC_VoiceChannelAssignment GetPlayerVoiceAssignment(int playerId) { return m_VoiceState.Get(playerId); }
 
+	//------------------------------------------------------------------------------------------------
+	//! Only commanders transmit on these parallel frequencies. Global never tunes
+	//! the original room, so replies and other speakers stay in their own rooms.
+	protected void RefreshCommandRooms()
+	{
+		if (!Replication.IsServer() || m_bShutdown || GetManager() != this)
+			return;
+
+		bool slotting = GetLobbyPhase() == SCR_EGameModeState.SLOTTING;
+		if (!slotting && m_aCommandRooms.IsEmpty())
+			return;
+
+		array<int> rooms = {};
+		if (slotting)
+		{
+			foreach (Faction faction : GetRegisteredFactions())
+			{
+				if (rooms.Count() >= GC_LobbyRadio.COMMAND_COUNT)
+					break;
+				if (!faction)
+					continue;
+
+				// Keep the other side on the same dials when a CO leaves.
+				FactionKey key = faction.GetFactionKey();
+				int id = GetFactionCommanderPlayerId(key);
+				if (id <= 0 && !GetFactionCommanderSlot(key))
+					continue;
+
+				int chat = GC_LobbyRadio.INACTIVE_FREQUENCY;
+				int broadcast = GC_LobbyRadio.INACTIVE_FREQUENCY;
+				GC_VoiceChannelAssignment assignment = GetPlayerVoiceAssignment(id);
+				if (assignment)
+				{
+					// Global is already audible. Personal conversations remain private.
+					if (assignment.GetChannelType() == GC_VoiceChannelType.GROUP || assignment.GetChannelType() == GC_VoiceChannelType.FACTION)
+						chat = m_VoiceState.GetFrequency(assignment.GetRoomKey());
+					broadcast = m_VoiceState.GetFrequency("faction:" + key);
+				}
+				rooms.Insert(chat);
+				rooms.Insert(broadcast);
+			}
+		}
+
+		if (rooms.Count() == m_aCommandRooms.Count())
+		{
+			bool changed;
+			foreach (int index, int frequency : rooms)
+			{
+				if (m_aCommandRooms[index] == frequency)
+					continue;
+				changed = true;
+				break;
+			}
+			if (!changed)
+				return;
+		}
+
+		m_aCommandRooms.Copy(rooms);
+		Replication.BumpMe();
+		array<int> players = {};
+		GetGame().GetPlayerManager().GetPlayers(players);
+		foreach (int playerId : players)
+		{
+			GC_LobbyPlayerController controller = GC_LobbyPlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(playerId));
+			if (controller)
+				controller.ApplyLobbyRadio();
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnCommandRoomsChanged()
+	{
+		GC_LobbyPlayerController local = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
+		if (local && GetManager() == this && !Replication.IsServer())
+			local.ApplyLobbyRadio();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int CommandRoom(int index)
+	{
+		if (!m_aCommandRooms.IsIndexValid(index))
+			return GC_LobbyRadio.INACTIVE_FREQUENCY;
+		return m_aCommandRooms[index];
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Resolve transport from accepted assignments and live base-game affiliation.
 	void RefreshPlayerRadio(int playerId)
 	{
@@ -4740,6 +4832,7 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 		if (speakingInChat && m_VoiceState.GetPriorityRoom(playerId) != assignment.GetRoomKey())
 			ReleaseLobbyVoiceTransmission(playerId);
 		assignment.SetAdminAssigned(adminAssigned);
+		RefreshCommandRooms();
 		PrintFormat("GC | Voice assignment changed: player=%1 type=%2 faction=%3 group=%4 personalOwner=%5", playerId, channelType, factionKey, groupRplId, personalOwnerIdentity);
 		RefreshPlayerRadio(playerId);
 		PublishVoiceAssignment(assignment);
@@ -4864,6 +4957,7 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 		ClosePersonalVoiceChannel(m_VoiceState.GetPlayerIdentity(playerId), true);
 		// A registered player can leave before their first voice assignment.
 		m_VoiceState.Remove(playerId);
+		RefreshCommandRooms();
 		Rpc(RpcDo_RemoveVoiceAssignment, playerId);
 	}
 

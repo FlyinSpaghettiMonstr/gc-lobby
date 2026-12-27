@@ -12,6 +12,22 @@ modded class SCR_VONController
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Native selection shortcuts bypass the disabled PTT check and show the
+	//! hidden transport dials. Only live radio users should cycle or select them.
+	override protected void ActionVONTransceiverCycle(float value, EActionTrigger reason = EActionTrigger.UP)
+	{
+		if (!GC_IsLobbySpectator())
+			super.ActionVONTransceiverCycle(value, reason);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void ActionVONLongRangeToggle(float value, EActionTrigger reason = EActionTrigger.UP)
+	{
+		if (!GC_IsLobbySpectator())
+			super.ActionVONLongRangeToggle(value, reason);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Only a successful Lobby permission reply may enter Slider's channel
 	//! activation. Native hotkeys and menu cycling use the same overload.
 	protected BaseTransceiver m_GCApprovedDial;
