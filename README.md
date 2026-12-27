@@ -30,9 +30,24 @@ list with a complete list. The first language is spoken by default. Hold T
 and tap Left Shift to cycle. All known languages are understood at once.
 
 Only match participants outside spectator mode use Babel. Lobby, briefing,
-spectator listening and speaking, and debrief stay clear. Keep the inherited
-Voice Slider audio graph. The older GC Babel prototype uses a separate graph
-and its language fields do not configure Voice Slider.
+spectator listening and speaking, and debrief stay clear. Characters in play
+inherit the Voice Slider audio graph. The older GC Babel prototype uses a
+separate graph and its language fields do not configure Voice Slider.
+
+### Spectator voice
+
+The GC spectator body gives new radio voice streams 210 ms to queue before
+playback. This includes listened-in radios. The extra time helps absorb uneven
+delivery and adds a short delay to the first syllable. A monitored call plays
+only through the selected receiver. Its proximity copy can no longer bypass
+the radio filter, ear selection or mute. Nearby speakers heard on direct and
+players in the field keep their usual routing and timing.
+
+Slider owns the audio graph. The engine reads the start delay from a fixed
+sound resource, so the spectator prefab uses a generated variant. After a
+Slider audio update, run `python external/source/spectator_audio.py` to check
+it and add `--write` to regenerate. Use `--slider PATH` if the Dev checkout
+is outside the sibling `Voice-Volume-Slider` directory.
 
 ## AI drivers
 
