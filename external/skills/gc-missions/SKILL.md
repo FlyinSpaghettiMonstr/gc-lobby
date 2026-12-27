@@ -15,6 +15,12 @@ Use **$reforger** for source research, scripting, Workbench and live verificatio
 
 **Local files.** Keep all non-Reforger mission work (notes, documents, references, drafts, scratch scripts, screenshots, logs and reports) under one local folder, `gc-reforger-missions/external/`. Use per-mission subfolders as useful. Before writing, ensure the Missions root `.gitignore` contains `/external/`, verify with `git check-ignore` and create the folder if absent. Never use Lobby's tracked `external/` for these files. Keep required game assets, metadata and catalogues in their native locations.
 
+## Required mission checks
+
+- **Use the smallest official GC set.** Start with base game and the required GC chain. Prefer existing assets from the official GC Workshop collection. Before using any addon outside its explicit list, obtain [explicit approval in chat](references/mods.md#addon-approval) for this mission. Explain that it is outside the core pack and everyone needs it when the server starts the mission.
+- **Keep scripts scenario-specific.** Use authored settings, Lobby conditions, events and actions first. Require a concrete unmet scenario need for custom code. Apply [mission isolation](#mission-isolation) to new work, ports, existing examples and incoming PRs.
+- **Review and list every custom script and prefab change in every Missions PR.** Follow the [mandatory PR review](references/submission.md#script-and-prefab-review) before submitting, updating, approving or merging. Missing disclosure, unapproved addons and shared overrides block acceptance.
+
 ## Mod scope
 
 Before planning edits, assign each change to the mod that owns the affected behavior or resource. Split requests across mods when needed. Recheck ownership when scope changes and before delivery.
@@ -40,6 +46,10 @@ Activate controls only for the relevant mission and interaction. Release listene
 **An individual mission owns only its scenario.** Mounting GC Missions, playing another mission on the same terrain or running a different game mode must leave existing behavior unchanged. A mission may use another mod's supported features on its own entities. Changing that mod's behavior, shared defaults or other consumers is outside mission scope, even if the change would help this scenario. Route genuinely shared work to its owner for separate review.
 
 Prefer components placed in the mission world and mission-local resources with unique identities. Keep global overrides, shared class patches, automatic startup work and persistent changes to player or server settings out of missions. The input exception above permits declarations only. Tie effects to the active scenario and release them on exit.
+
+Do not use `modded class` in Missions, including extensions that only add fields, methods or RPCs to Lobby or engine classes. An override of a supported callback on a new mission-owned subclass is permissible only on explicitly opted-in instances. Never depend on another scenario's injected fields, patches or internal static state. A runtime guard or disclosure does not make a shared patch acceptable.
+
+Check what scripts change even without overrides. Author group frequencies and loadouts in data. A scenario may read the selected frequency to trigger an airlift. Do not script radio issuance or retuning across player inventories, change keys, mute or route voice, or replace shared damage, respawn, spectator, faction or phase behavior. Remove unnecessary changes. Route missing mode features to GC Lobby for separate review as opt-in capabilities, third-party patches and pack-wide behavior to Core, and shared equipment to Units.
 
 Apply the [mission isolation checks](references/verification.md#mission-isolation) during design, review and before submission, push or merge. Block changes that leak beyond the scenario or lack evidence for affected shared behavior. Passing dependency checks alone does not establish runtime isolation.
 
@@ -84,4 +94,4 @@ Follow relevant repo instructions. Use `burn0ut7/gc-lobby` on `main` for Lobby s
 
 For a build, deliver a saved playable mission. Check the result against the standards and applicable verification steps. Fix unexplained deviations in scope or flag them in a review. Retest changes and distinguish evidence from untested assumptions.
 
-Require strong evidence for shared changes. Preview extra addons before submission. Include the preview and every related PR URL in the mission PR body and verify it afterward. Keep publishing, merging and deployment separate from mission creation.
+Require strong evidence for shared changes. Verify the script and prefab inventory and chat approvals, then preview extra addons before submission. Include the preview and every related PR URL in the mission PR body and verify it afterward. Keep publishing, merging and deployment separate from mission creation.

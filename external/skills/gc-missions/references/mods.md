@@ -1,6 +1,16 @@
 # Select, load and preview mission mods
 
-Explore off-pack content freely. Compare the gameplay benefit with the additional download for the whole dependency chain, including custom loadouts. Keep distinctive assets that make the mission fun. Avoid pulling in a large provider for an incidental item with an equivalent already loaded. No fixed size cap applies. Shared pack changes remain a separate decision.
+## Addon approval
+
+Choose the smallest dependency chain that meets the scenario need. Reuse base game and required GC content first, then the fewest official GC Workshop providers. Check terrain, inherited resources, loadouts, scripted spawns and indirect dependencies before choosing assets. Keep the full collection out of the server baseline.
+
+1. Verify the current official player-facing GC Workshop collection and its explicit entries by GUID and version. Exclude the base game itself. Installed content, Dev manifests, other collections, previous missions and server availability do not establish membership. Treat unverified or transitive-only entries as requiring approval. Read-only research and diff inspection may proceed.
+2. **Before downloading, mounting for the mission, authoring, porting, testing or retaining an unlisted requirement for submission**, ask the user in chat. Name each addon, GUID, reason, in-pack alternative, indirect requirements and estimated additional download or unknowns. Group requests when useful. Explain the impact plainly.
+
+   > [Addon and GUID] is outside the official GC Workshop core pack. It provides [feature]. We could use [in-pack option] instead. When the server starts [mission], everyone needs this addon and its dependencies. Players missing them must download them before playing, and cached copies may need updates. The estimated extra download is [size or unknown]. Do you approve [named addons] for this mission?
+
+3. Wait for explicit chat approval covering the mission and named addons. Silence, a feature request, a PR description or prior use elsewhere is insufficient. Continue independent work with official content. If declined, substitute approved content or omit the feature. Recheck after every dependency change and ask only for newly uncovered requirements. Hold incoming PRs with unresolved extras.
+4. Record the approved scope in the PR without copying private chat. Compare **explicit membership** for permission separately from **full dependency coverage** for transfer size. A covered indirect dependency may add zero bytes. A different comparison pack cannot waive approval. Shared collection changes need separate review.
 
 ## Dependency isolation
 
@@ -10,6 +20,8 @@ Explore off-pack content freely. Compare the gameplay benefit with the additiona
 4. Separately load the affected mission with its declared extras and exercise the integration. Record the revision, loaded sets, control scenario, diagnostics and mission result in the review or submission. Recheck affected results after changes. For batch merges verify the combined candidate too. Hold any candidate with missing evidence, unresolved symbols or new baseline failures and continue independent reviews.
 
 ## Load the correct content
+
+Apply [addon approval](#addon-approval) before loading extra content.
 
 1. Identify the intended player pack, actual server baseline and target game build. Record the exact Workshop GUID, provider version and dependency chain for each candidate. Check availability for the intended clients and dedicated server. Distinguish a published pack from a local Dev proposal. Compare by GUID, since titles can collide.
 2. Follow `$reforger` to check Workbench identity. Use `workbench_project_context` with `scope=available` to find installed providers and `scope=loaded` to confirm the mounted ones. Page the results. Check project roots, source vs Workshop copies, conflicting release/Dev IDs, duplicate resource overrides and version drift. An installed or indexed resource may be inactive.
@@ -43,5 +55,5 @@ Report each package's size and the unique additional total for someone who has t
 
 - Test the actual candidate header with the intended server baseline and mission dependencies only. Inspect the launch receipt, verified mounted GUIDs, missing resources, script errors, startup and performance versus a known working setup. Exercise the extra assets, including their delayed or conditional uses, on dedicated authority and remote clients. Check join, JIP, replication near the asset and end-of-mission behavior. Where possible test a client missing the extras in an isolated profile without deleting the user's cache.
 - If a mod causes crashes, join failures, broken gameplay, repeated errors or unacceptable performance, isolate the provider, replace or remove it and repeat the scan and tests. A successful metadata scan says nothing about server stability. Disclose incomplete testing and never claim a safe launch without evidence.
-- **Before submission** show the user the Markdown comparison plus tested versions, what each extra enables, download impact, actual server/client results and the distribution recommendation. This is a preview, not a new mandatory confirmation step. Redact local paths and sensitive data. Include the same information under **Extra mission mods** in the [mission PR description](submission.md). Include verified Workshop links when available. If none are extra, say so and identify the baseline. If comparison is incomplete, state the gaps explicitly. Verify the posted body after submission or update.
+- **Before submission** show the user the Markdown comparison plus tested versions, what each extra enables, download impact, actual server/client results and the distribution recommendation. Verify prior chat approval covers every unlisted addon. The preview cannot substitute for approval. Do not ask twice for unchanged approvals. Redact local paths and sensitive data. Include the same information under **Extra mission mods** in the [mission PR description](submission.md). Include verified Workshop links when available. If none are extra, say so and identify the baseline. If comparison is incomplete, state the gaps explicitly. Verify the posted body after submission or update.
 - Recommend **main pack** for broadly reusable content, **separate Workshop pack** for themed or occasional sets, or **Seeder mission** for pre-session downloads. Name any existing pack that already covers the extras. Ensure the proposed collection includes the necessary dependencies for Workshop updates, or verify the Seeder actually requests them and a new client can obtain them. A mission PR does not itself publish a collection or schedule a Seeder. Do not change shared packs or deploy anything solely to create the preview.
