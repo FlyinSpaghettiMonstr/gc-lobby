@@ -100,7 +100,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected SCR_VoNComponent m_LobbyObservedVoice;
 	protected ref map<int, ref GC_ReceivedLobbyVoice> m_mReceivedVoices = new map<int, ref GC_ReceivedLobbyVoice>();
 	protected GC_LobbyManager m_VoiceMixManager;
-	ref ScriptInvoker<int, bool, bool> m_OnVoiceActivity = new ScriptInvoker<int, bool, bool>();
+	// Player, observed Lobby dial (or -1 for ordinary speech), active.
+	ref ScriptInvoker<int, int, bool> m_OnVoiceActivity = new ScriptInvoker<int, int, bool>();
 	ref ScriptInvoker m_OnLobbyRadioChanged = new ScriptInvoker();
 	ref ScriptInvoker<bool, int> m_OnScenarioParameterResult = new ScriptInvoker<bool, int>();
 	protected int m_iScenarioParameterRequest;
@@ -472,28 +473,36 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		if (m_LobbyCapture)
 		{
 			if (m_bLobbyVoiceHeld)
-				m_OnVoiceActivity.Invoke(GetPlayerId(), m_iLobbyVoiceSlot == GC_LobbyRadio.ADMIN, true);
+				m_OnVoiceActivity.Invoke(GetPlayerId(), m_iLobbyVoiceSlot, true);
 			return;
 		}
 		if (GRAY_SpectatorVoice.Active(GetControlledEntity()) || IsLobbyAdminTransceiver(transmitter))
 			return;
-		m_OnVoiceActivity.Invoke(GetPlayerId(), false, true);
+		m_OnVoiceActivity.Invoke(GetPlayerId(), -1, true);
 	}
 
 	protected void OnLobbyVoiceReceived(int playerId, BaseTransceiver receiver, int frequency, float quality)
 	{
 		if (receiver && receiver.IsMuted())
 			return;
+		// Use the receiving dial. The reported frequency can differ from its tuning.
+		int slot = -1;
+		if (IsLobbyTransceiver(receiver, GC_LobbyRadio.CHAT))
+			slot = GC_LobbyRadio.CHAT;
+		else if (IsLobbyTransceiver(receiver, GC_LobbyRadio.FACTION))
+			slot = GC_LobbyRadio.FACTION;
+		else if (IsLobbyAdminTransceiver(receiver) && SCR_Global.IsAdmin(playerId))
+			slot = GC_LobbyRadio.ADMIN;
 		if (GRAY_SpectatorVoice.Active(GetControlledEntity()))
 		{
 			// Nearby speech and monitored field radios are not room activity.
 			if (!receiver || !m_SpectatorRadio || receiver.GetRadio() != m_SpectatorRadio)
 				return;
-			UpdateLobbyVoiceGain(playerId, receiver);
+			UpdateLobbyVoiceGain(playerId, slot);
 		}
 		else if (!IsLobbyAdminTransceiver(receiver))
 			GC_LobbyPlayerController.Cast(this).GC_ReceiveLanguage(playerId);
-		m_OnVoiceActivity.Invoke(playerId, IsLobbyAdminTransceiver(receiver) && SCR_Global.IsAdmin(playerId), true);
+		m_OnVoiceActivity.Invoke(playerId, slot, true);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -545,7 +554,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void UpdateLobbyVoiceGain(int playerId, BaseTransceiver receiver)
+	protected void UpdateLobbyVoiceGain(int playerId, int slot)
 	{
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		if (!manager || GetGame().GetPlayerController() != this)
@@ -561,13 +570,6 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			manager.m_OnPriorityVoiceChanged.Insert(RefreshLobbyVoiceMix);
 			GetGame().GetCallqueue().CallLater(ExpireLobbyVoices, 100, true);
 		}
-
-		// The callback frequency may differ from the tuned receiver.
-		int slot = -1;
-		if (IsLobbyTransceiver(receiver, GC_LobbyRadio.CHAT))
-			slot = GC_LobbyRadio.CHAT;
-		else if (IsLobbyTransceiver(receiver, GC_LobbyRadio.FACTION))
-			slot = GC_LobbyRadio.FACTION;
 
 		GC_ReceivedLobbyVoice voice = m_mReceivedVoices.Get(playerId);
 		float expiry = GetGame().GetWorld().GetWorldTime() + 500;
@@ -639,7 +641,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 
 	protected void StopLobbyVoice(bool releaseNativeVoice = false)
 	{
-		bool endingBroadcast = m_LobbyCapture && m_iLobbyVoiceSlot == GC_LobbyRadio.ADMIN;
+		int endingSlot = m_iLobbyVoiceSlot;
 		if (m_bLobbyVoiceHeld && GetGame().GetPlayerController() == this)
 			Rpc(RpcAsk_ReleaseLobbyVoice);
 		m_iLobbyVoiceRequest++;
@@ -650,9 +652,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		{
 			m_LobbyCapture.GRAY_EndSpectatorTransmission();
 			m_LobbyCapture = null;
+			m_OnVoiceActivity.Invoke(GetPlayerId(), endingSlot, false);
 		}
-		if (endingBroadcast)
-			m_OnVoiceActivity.Invoke(GetPlayerId(), true, false);
 		IEntity body = GetControlledEntity();
 		if (m_bLobbyDisabledNativeVoice && (releaseNativeVoice || !GC_LobbyGameMode.GetGameMode() || !body || !body.FindComponent(GC_LobbySpectatorBodyComponent)))
 		{

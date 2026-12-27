@@ -14,9 +14,11 @@ class GC_SpectatorRadio
 			return;
 		array<IEntity> items = {};
 		inventory.GetItems(items);
+		// Older Slider builds do not have private speaker or crew receivers.
+		typename listener = "GRAY_SpeakerReceiver".ToType();
 		foreach (IEntity item : items)
 		{
-			if (!item)
+			if (!item || (listener && item.FindComponent(listener)))
 				continue;
 			BaseRadioComponent radio = BaseRadioComponent.Cast(item.FindComponent(BaseRadioComponent));
 			if (!radio || !item.GetPrefabData() || item.GetPrefabData().GetPrefabName() == GC_LobbyRadio.PREFAB)

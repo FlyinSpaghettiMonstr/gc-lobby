@@ -3,7 +3,7 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 {
     protected int m_iPlayerId = -1;
     protected bool m_bSpeaking;
-	protected bool m_bAdminBroadcast;
+	protected int m_iSpeakingSlot = -1;
 	protected bool m_bShowLifeState;
     protected GC_LobbyPlayerController m_VoiceController;
 	protected GC_LobbyManager m_SelectionManager;
@@ -29,12 +29,12 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
         super.HandlerDeattached(w);
     }
 
-    protected void OnVoiceActivity(int playerId, bool adminBroadcast, bool active)
+    protected void OnVoiceActivity(int playerId, int slot, bool active)
     {
         if (playerId != m_iPlayerId)
             return;
         GetGame().GetCallqueue().Remove(EndVoiceActivity);
-		m_bAdminBroadcast = adminBroadcast;
+		m_iSpeakingSlot = slot;
 		m_bSpeaking = active;
 		UpdateVoiceVisuals();
 		if (active)
@@ -196,10 +196,11 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 		Widget idleIcon = m_wRoot.FindAnyWidget("VoiceIcon");
 		Widget priorityIcon = m_wRoot.FindAnyWidget("VoicePriorityIcon");
 		Widget speakingIcon = m_wRoot.FindAnyWidget("VoiceSpeakingIcon");
+		Widget factionIcon = m_wRoot.FindAnyWidget("VoiceFactionIcon");
 		Widget disabledIcon = m_wRoot.FindAnyWidget("VoiceDisabledIcon");
 		Widget broadcastIcon = m_wRoot.FindAnyWidget("VoiceAdminBroadcastIcon");
 		Widget adminMuteIcon = m_wRoot.FindAnyWidget("VoiceAdminMutedIcon");
-		if (!idleIcon || !priorityIcon || !speakingIcon || !disabledIcon || !adminMuteIcon || !broadcastIcon)
+		if (!idleIcon || !priorityIcon || !speakingIcon || !factionIcon || !disabledIcon || !adminMuteIcon || !broadcastIcon)
 			return;
 
 		bool adminMuted = assignment && assignment.IsAdminMuted();
@@ -218,10 +219,12 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 		bool priorityActive = transmitting && !broadcast;
 		bool speaking = m_bSpeaking || priorityActive;
 		Widget visibleIcon = idleIcon;
-		if ((broadcast && !local) || (m_bSpeaking && m_bAdminBroadcast))
+		if ((broadcast && !local) || (m_bSpeaking && m_iSpeakingSlot == GC_LobbyRadio.ADMIN))
 			visibleIcon = broadcastIcon;
 		else if (adminMuted || priorityBlocked)
 			visibleIcon = adminMuteIcon;
+		else if (m_bSpeaking && m_iSpeakingSlot == GC_LobbyRadio.FACTION)
+			visibleIcon = factionIcon;
 		else if (speaking && (prioritySpeaker || priorityActive))
 			visibleIcon = priorityIcon;
 		else if (speaking)
@@ -244,6 +247,7 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 		adminMuteIcon.SetVisible(visibleIcon == adminMuteIcon);
 		idleIcon.SetVisible(visibleIcon == idleIcon);
 		speakingIcon.SetVisible(visibleIcon == speakingIcon);
+		factionIcon.SetVisible(visibleIcon == factionIcon);
 		disabledIcon.SetVisible(visibleIcon == disabledIcon);
 	}
 
