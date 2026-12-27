@@ -4,11 +4,17 @@ The model depicts the GPS-equipped handheld from the original U.S. AN/PRC-152 fa
 
 ## Open the files
 
-- [H152_PRC152.blend](H152_PRC152.blend) is the detailed assembly. Play frames 1–276 at 30 fps for the 9.2-second inspection. Frame 1 shows the assembled radio. The markers locate the function selector at 32, mode at 58, keypad at 96, preset rocker at 126, volume at 151, PTT at 164, monitor at 179 and whip at 228. Frame 248 exposes the threaded TNC.
+- [H152_PRC152.blend](H152_PRC152.blend) is the detailed assembly. Play frames 1–276 at 30 fps for the 9.2-second inspection. Frame 1 shows the assembled radio. The markers locate the function selector at 32, mode at 58, keypad at 96, backlight at 115, preset rocker at 126, volume at 151, PTT at 164, monitor at 179 and whip at 228. Frame 248 exposes the threaded TNC.
 - [H152_Reforger.blend](H152_Reforger.blend) opens on the receiver at LOD 0. Unhide H152_Rig and assign H152_Controls_Preview in the Action Editor. Play frames 1–162 at 30 fps. Unlink the action and clear the pose before exporting. The GPS and whip are hidden at the origin for separate export. Use one LOD at a time for inspection.
 - [Reforger](Reforger/) contains three rest-pose FBX files. Keep Data beside the FBXs. The packed Blender files open without external textures.
 
 Both files use metres and display millimetres. The base centre is the origin, +Z is up and the inspection model faces −Y. The game source faces +Y. Move Radio in the inspection scene to place the assembly. To pose an individual control, work on a copy, unlink its inspection action at frame 1 and choose its **152 / [part] / Single** action. The blank LCD is a separate surface. No radio logic or readout is active.
+
+## Inspect the lighting
+
+In either file use **Material Preview** or **Rendered** shading. Set **Scene Properties → Custom Properties → Backlight** between 0 and 1. The saved manual setting is off. In the detailed scene, **Play LT cue** adds an automatic fade when the 2/LT key is pressed. At frame 125 you can see the lit panel. Disable the cue to compare brightness settings at that same frame.
+
+The [PRC-152 student guide, page 27](https://studylib.net/doc/26288460/prc-152-manual) identifies 2/LT as the control for backlight intensity and contrast. The [manufacturer sheet](https://tcpremier.l3harris.com/pdf/datasheets/AN-PRC-152.pdf#page=2) specifies CARC Green 383. The finish is a photographic match to the supplied dark green example. The lit photo shows a TRI replica, so the yellow-green light guide, green silicone rims, dimmer legends and their relative brightness are visual approximations. All 15 front controls light together, including both ends of the PRE rocker. Housing markings, black key faces, selectors, side switches, antenna fittings and connector insulators remain unlit. The LCD stays blank.
 
 ## Control rig
 
@@ -46,14 +52,20 @@ Align the separate FBXs to the following sockets with no local rotation or trans
 | GPS | 156 | 76 | 16 | 8 |
 | **Assembled** | **5,116** | **1,946** | **302** | **128** |
 
-The detailed Blender file uses packed 4096² textures. The game materials use the following MatPBRBasic pairs. BCR stores sRGB color in RGB and roughness in alpha. Keep the surface opaque. NMO stores linear DirectX normal XY in red and green, metalness in blue and ambient occlusion in alpha. Bind both maps in Workbench. FBX references the base color map by relative path.
+The detailed Blender file uses packed 4096² textures. The game materials use the following MatPBRBasic maps. BCR stores sRGB color in RGB and roughness in alpha. Keep the surface opaque. NMO stores linear DirectX normal XY in red and green, metalness in blue and ambient occlusion in alpha. The [EM textures](https://community.bistudio.com/wiki/Arma_Reforger%3ATextures) are 24-bit linear RGB. Black means no emission. FBX references the base color texture by relative path. Assign the NMO and EmissiveMap slots in Workbench.
 
-| Surface | BCR | NMO |
-| --- | --- | --- |
-| Housing, controls and antennas, 2048 × 2048 | H152_BCR.tif | H152_NMO.tif |
-| Blank LCD, 512 × 256 | H152_LCD_BCR.tif | H152_LCD_NMO.tif |
+| Surface | BCR | NMO | EmissiveMap |
+| --- | --- | --- | --- |
+| Housing, controls and antennas, 2048 × 2048 | H152_BCR.tif | H152_NMO.tif | H152_EM.tif |
+| Blank LCD, 512 × 256 | H152_LCD_BCR.tif | H152_LCD_NMO.tif | H152_LCD_EM.tif |
 
 Use **H152_LCD** on Radio_H152_LCD_LOD0 through LOD2 for the future display. Each quad has two triangles and uses the entire 0–1 UV rectangle. The visible area measures about 50.8 × 14.7 mm. Match its aspect ratio when drawing text. LOD 3 has a blank glass patch in the body atlas.
+
+### Reforger integration
+
+The maps define where the light comes through. The radio prefab can own the power state, brightness and timing. The installed Radio_RF_10_main.emat provides an example of a radio using MatPBRBasic and an EmissiveMap. Set a white emissive tint, calibrate EmissiveLV in the target scene and start the receiver's [ParametricMaterialInstanceComponent](https://community.bistudio.com/wikidata/external-data/arma-reforger/ArmaReforgerScriptAPIPublic/interfaceParametricMaterialInstanceComponent.html) with EmissiveMultiplier at zero. Use SetEmissiveMultiplier on that instance to drive both materials together. Restore zero on power-off. The installed Flashlight_base.et and SCR_FlashlightComponent.c illustrate this pattern.
+
+The key carriers use a dedicated texture island. LOD 2 samples baked key legends and rims, and LOD 3 also samples the blank light guide in the main atlas. No extra geometry, light entity or third game material is required. These source files include the masks and Blender controls. The game will need its own material bindings, prefab and user input when the screen simulation is integrated.
 
 Export the receiver group, all receiver and LCD levels, the rig and UBX_Radio_H152 together. The box uses ItemFireView and the gadget_metal game material. Export each antenna's four levels as its own FBX at the origin. Preserve custom properties, split normals, skin weights and triangulation. Disable added leaf bones and animation baking.
 
