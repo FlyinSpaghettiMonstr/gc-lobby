@@ -10,6 +10,16 @@ The mode inherits `GameMode_Lobby.et` and bundles perception, faction manager, c
 
 Keep systems in `default.layer`. Organize other layers by side or purpose. Give referenced entities unique names. Set actual time and weather via `SCR_TimeAndWeatherHandlerComponent`. The cloud preview is editor-only. Save, reload, inspect the diff and remove test/demo content.
 
+## Group radio presets
+
+On the mission instance of the Lobby mode, expand the inherited faction manager. Set the relevant faction's `m_iFactionRadioFrequency` in kHz for the common net. Set each playable group's `m_iGroupRadioFrequency` for its own net. Use distinct, tunable frequencies. The native wheel reads these two sources. Changing a dial alone cannot create a wheel entry. Do not create dummy groups.
+
+In the group's **GC Lobby** category, add one `GC_GroupRadioPreset` to `m_aGC_RadioPresets` per radio prefab and channel. Pick the exact prefab in the loadout, use a channel number starting at 1 and check `m_bFactionNet` for the faction net. Leave it unchecked for the group net. For example, set faction 48000 and squad 49000, then target the handheld on channel 1 for the group and the command radio on channel 1 for the faction. Set up the equipment in the loadout first. Matching uses the exact resource GUID, so check variants, channel count and tuning range.
+
+Lobby applies the preset at slot spawn. It does not issue missing equipment, monitor inventories or reset manual tuning. Leave the list empty for native behavior. Keep scripts that request mission events read-only with respect to radio state. For a mission-specific call, use a `GC_MissionRadioCallComponent` on the mode, validate the caller, faction, powered dial and event state on the server, and call `RequestMissionRadioCall()` on the owning Lobby controller.
+
+Verify a normal slot and command slot in Play. Check faction keys, starting channels, wheel labels and cycling both ways. Retune manually, wait and confirm the setting holds. Include late join, replacement bodies, remote reception and an unconfigured control. Record results and gaps in the PR.
+
 ## Setup and AO
 
 Use closed polygons from `Prefabs/Logic/Mission/`. Inspect the relevant component on the placed instance.

@@ -5,6 +5,58 @@
 //! the GC Lobby behavior is active only while GC_LobbyGameMode is the active mode.
 modded class SCR_AIGroup : ChimeraAIGroup
 {
+	[Attribute("", UIWidgets.Auto, "Initial radio channels for newly spawned Lobby slots. Use one entry per radio prefab and channel.", category: "GC Lobby")]
+	protected ref array<ref GC_GroupRadioPreset> m_aGC_RadioPresets;
+
+	//------------------------------------------------------------------------------------------------
+	//! Native group registration queues TuneAgentsRadio. Finish once after it,
+	//! using the gadget registry without enumerating inventory or watching pickups.
+	void GC_QueueRadioPresets(GC_LobbyManager manager, IEntity body)
+	{
+		if (m_aGC_RadioPresets && !m_aGC_RadioPresets.IsEmpty())
+			GetGame().GetCallqueue().CallLater(GC_ApplyRadioPresets, 1, false, manager, SCR_ChimeraCharacter.Cast(body));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GC_ApplyRadioPresets(GC_LobbyManager manager, SCR_ChimeraCharacter body)
+	{
+		if (!Replication.IsServer() || !manager || manager != GC_LobbyManager.GetManager() || !body || body.IsDeleted())
+			return;
+
+		SCR_Faction faction = SCR_Faction.Cast(GetFaction());
+		AIControlComponent control = AIControlComponent.Cast(body.FindComponent(AIControlComponent));
+		if (!faction || body.GetFaction() != faction || !control || !control.GetAIAgent() || control.GetAIAgent().GetParentGroup() != this)
+			return;
+
+		SCR_GadgetManagerComponent gadgets = SCR_GadgetManagerComponent.GetGadgetManager(body);
+		if (!gadgets)
+			return;
+
+		GC_TuneDevices(gadgets.GetGadgetsByType(EGadgetType.RADIO), faction);
+		GC_TuneDevices(gadgets.GetGadgetsByType(EGadgetType.RADIO_BACKPACK), faction);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GC_TuneDevices(array<SCR_GadgetComponent> devices, SCR_Faction faction)
+	{
+		if (!devices)
+			return;
+
+		foreach (SCR_GadgetComponent device : devices)
+		{
+			SCR_RadioComponent gadget = SCR_RadioComponent.Cast(device);
+			if (!gadget || !gadget.GetRadioComponent() || !gadget.GetOwner().GetPrefabData())
+				continue;
+
+			string guid = SCR_ConfigHelper.GetGUID(gadget.GetOwner().GetPrefabData().GetPrefabName());
+			foreach (GC_GroupRadioPreset preset : m_aGC_RadioPresets)
+			{
+				if (preset && !guid.IsEmpty() && guid == SCR_ConfigHelper.GetGUID(preset.m_sRadio))
+					preset.Apply(gadget.GetRadioComponent(), faction, GetRadioFrequency());
+			}
+		}
+	}
+
 	[Attribute("", UIWidgets.EditBox, "Description shown below the group call sign, for example Weapons team.", category: "GC Lobby")]
 	protected string m_sGC_Description;
 
@@ -223,6 +275,7 @@ modded class SCR_AIGroup : ChimeraAIGroup
 			m_iMaxMembers = source.m_iMaxMembers;
 			m_eGroupRole = source.GetGroupRole();
 			m_iGroupRadioFrequency = 0;
+			m_aGC_RadioPresets = source.m_aGC_RadioPresets;
 			m_bSpawnImmediately = false;
 			Replication.BumpMe();
 		}

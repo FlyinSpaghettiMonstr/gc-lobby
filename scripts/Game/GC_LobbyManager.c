@@ -1524,6 +1524,7 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 		}
 
 		slot.SetEntity(entity);
+		group.GC_QueueRadioPresets(this, entity);
 		if (slot.HasClaim())
 			slot.SetState(GC_SlotState.LOCKED);
 		else

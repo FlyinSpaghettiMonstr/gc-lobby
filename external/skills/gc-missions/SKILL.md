@@ -77,6 +77,7 @@ Read all matching sections before acting and revisit the table when scope change
 | --- | --- |
 | Start a design, build, port or review | [GC standards](references/standards.md) |
 | World, AO, setup or map | [Lobby and worlds](references/lobby.md) |
+| Radio presets, platoon nets or radio wheel | [Group radio presets](references/lobby.md#group-radio-presets) |
 | Write or debug briefings | [Page defaults](references/lobby.md#standard-gc-briefings), [live checks](references/lobby.md#marker-links-and-live-checks) |
 | Slots, loadouts, vehicles or AI | [Units and placement](references/content.md) |
 | Replayability, random events or AI reactions | [Dynamic missions](references/dynamic.md) |
