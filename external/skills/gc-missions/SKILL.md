@@ -17,6 +17,7 @@ Use **$reforger** for source research, scripting, Workbench and live verificatio
 
 ## Required mission checks
 
+- **Prove the mission is playable before submission.** Before submitting through GC Tools, pushing a mission directly or opening or updating a GC Missions PR, require a [Dedicated Server Tool pass](references/verification.md#dedicated-server-tool-pass) on the final saved candidate. A connected player must deploy and reach playable `GAME` on the dedicated server. Hold submission if proof is missing or a major playability issue remains. Prefer testing setup, AO limits and end conditions too. Report any gaps.
 - **Use the smallest official GC set.** Start with base game and the required GC chain. Prefer existing assets from the official GC Workshop collection. Before using any addon outside its explicit list, obtain [explicit approval in chat](references/mods.md#addon-approval) for this mission. Explain that it is outside the core pack and everyone needs it when the server starts the mission.
 - **Keep scripts scenario-specific.** Use authored settings, Lobby conditions, events and actions first. Require a concrete unmet scenario need for custom code. Apply [mission isolation](#mission-isolation) to new work, ports, existing examples and incoming PRs.
 - **Review and list every custom script and prefab change in every Missions PR.** Follow the [mandatory PR review](references/submission.md#script-and-prefab-review) before submitting, updating, approving or merging. Missing disclosure, unapproved addons and shared overrides block acceptance.

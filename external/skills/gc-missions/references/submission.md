@@ -26,6 +26,8 @@ Read Missions `.github/pull_request_template.md`, Lobby `external/source/tools/S
 
 Before a direct mission push or PR, require [Create Mission Data](verification.md#save-and-register) success on the final revision and accurate saved fields. Report the header, player range, captured slots and verified addon count. Re-export after changes. GC Tools cannot generate the world snapshot.
 
+**Before submitting through GC Tools, pushing directly, or opening or updating a GC Missions PR**, verify the [Dedicated Server Tool pass](verification.md#dedicated-server-tool-pass) for the exact candidate. Require the same evidence when reviewing for merge. The upstream checklist combines Dedicated Server Tool and Peer Tool, so verify the actual run. Keep the candidate local if the required evidence is missing or a major gameplay problem remains.
+
 **Local-only boundary.** In Missions, `git ls-files -- external` must be empty. Check the staged diff and submission file list for stray working files. Never force-add, attach or upload local artifacts. Summarize relevant findings in the PR. Git ignores do not control Workshop packaging. Keep `external/` out of resource references and release staging, and verify its absence before publishing.
 
 1. Always work and push directly on **main** for `burn0ut7/gc-lobby`. Do not create Lobby branches. For Missions, Units and Core under `Global-Conflicts-ArmA` and for `burn0ut7/gc-reforger-workshop`, target **dev**. Use scoped branches and contributor forks for submissions to those repositories unless Gray requests a direct push. Verify each upstream and target. Never force push.
@@ -33,7 +35,7 @@ Before a direct mission push or PR, require [Create Mission Data](verification.m
 3. Fetch reviewer changes. Update only the matching open request. Resolve ambiguous requests before writing. After mission closure or merge start a fresh mission branch and PR. Check remote state before retrying a failed operation.
 4. Submit required dependencies first. Verify each head, target, status and merge order. Resolve conflicting, changed or closed-unmerged dependencies and retest the merged candidate. Units submission can succeed independently of Missions.
 5. Show the [extra-mod preview](mods.md) for the exact candidate before submission. Refresh on rescan or revision. Put it in the PR description along with **every related PR's full URL**, including merged work. GC Tools may add Units automatically. Use reviewer comments if there is no Dependencies field. Resolve missing required links before upload. Keep review URLs out of player-facing data.
-6. Read back the PR. Verify base, head, scope, checklist, checks, links, script and prefab review, addon approvals and mod preview. Correct omissions while preserving reviewer edits. Return URLs, test gaps and remaining review or packaging steps. A PR does not publish the mission.
+6. Read back the PR. Verify base, head, scope, checklist, dedicated gameplay evidence, checks, links, script and prefab review, addon approvals and mod preview. Correct omissions while preserving reviewer edits. Return URLs, test gaps and remaining review or packaging steps. A PR does not publish the mission.
 
 ## Mission PR body
 
@@ -52,7 +54,8 @@ Use the current upstream template first. Preserve its exact checklist and add de
 - [ ] End conditions
 - [ ] Playable in Dedicated Server Tool / Peer Tool
 
-<Build, runtime scan, actual host and peer coverage, outcomes and omissions.>
+<Dedicated Server Tool run with candidate revision, world/header, build, runtime addons, player role, server GAME log excerpt or timestamp and observed client spawn and control.>
+<Setup release, AO safety, objectives and end conditions exercised. Include results, fixes, retests and anything untested.>
 
 ## Comments for the reviewer
 <Reproduction steps, choices worth checking, exceptions and known limitations.>
