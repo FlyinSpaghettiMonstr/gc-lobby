@@ -5,10 +5,10 @@ class GC_StaticSentryComponentClass : ScriptComponentClass
 
 class GC_StaticSentryComponent : ScriptComponent
 {
-	protected GC_LobbyGameMode m_Mode;
-	protected CharacterControllerComponent m_Controller;
-	protected AIControlComponent m_AI;
-	protected bool m_bOwnsMovementLock;
+	[Attribute("", UIWidgets.Object, "Optional extras for posts in trenches, bunkers and behind sandbags. Leave empty to only lock movement.")]
+	protected ref GC_StaticSentrySettings m_Settings;
+
+	protected ref GC_StaticSentryPost m_Post;
 
 	override protected void OnPostInit(IEntity owner)
 	{
@@ -19,57 +19,15 @@ class GC_StaticSentryComponent : ScriptComponent
 
 	protected void Start()
 	{
-		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(GetOwner());
-		m_Mode = GC_LobbyGameMode.GetGameMode();
-		if (!character || !m_Mode || character.GetWorld() != m_Mode.GetWorld() || !Replication.IsServer())
-			return;
-
-		m_Controller = character.GetCharacterController();
-		m_AI = AIControlComponent.Cast(character.FindComponent(AIControlComponent));
-		if (!m_Controller || !m_AI)
-			return;
-
-		GetGame().GetCallqueue().CallLater(UpdateMovementLock, 250, true);
-		UpdateMovementLock();
-	}
-
-	protected void UpdateMovementLock()
-	{
-		IEntity owner = GetOwner();
-		if (!owner || !m_Mode || m_Mode != GC_LobbyGameMode.GetGameMode() || !Replication.IsServer())
-		{
-			GetGame().GetCallqueue().Remove(UpdateMovementLock);
-			ReleaseMovementLock();
-			return;
-		}
-
-		// Game Master possession and other changes of controller can occur without respawning the character.
-		PlayerManager players = GetGame().GetPlayerManager();
-		if (!m_AI.IsAIActivated() || !players || players.GetPlayerIdFromControlledEntity(owner) > 0)
-		{
-			ReleaseMovementLock();
-			return;
-		}
-
-		if (!m_bOwnsMovementLock && !m_Controller.GetDisableMovementControls())
-		{
-			m_Controller.SetDisableMovementControls(true);
-			m_bOwnsMovementLock = true;
-		}
-	}
-
-	protected void ReleaseMovementLock()
-	{
-		if (m_bOwnsMovementLock && m_Controller)
-			m_Controller.SetDisableMovementControls(false);
-		m_bOwnsMovementLock = false;
+		m_Post = GC_StaticSentryPost.Hold(GetOwner(), m_Settings);
 	}
 
 	override void OnDelete(IEntity owner)
 	{
 		GetGame().GetCallqueue().Remove(Start);
-		GetGame().GetCallqueue().Remove(UpdateMovementLock);
-		ReleaseMovementLock();
+		if (m_Post)
+			m_Post.Stop();
+		m_Post = null;
 		super.OnDelete(owner);
 	}
 }

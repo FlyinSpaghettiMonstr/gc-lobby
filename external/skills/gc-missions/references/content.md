@@ -26,6 +26,10 @@ Use `GC_StaticSentryComponent` when a guard must stay at a specific window, insi
 3. Keep the standard AI behavior tree. No waypoint is required. In GC Lobby the server locks movement while AI controls the character. Native AI still detects threats, turns and fires. The lock releases when AI is disabled or a player takes control.
 4. In Play, check the guard's position before and during contact. Confirm it can turn and return fire through the opening, then reacquire a target after losing sight of it. If the sill or railing blocks the view, adjust the placement and retest.
 
+For trenches, bunkers and sandbags, add **Settings** on the component. Each option is off by default: fire from the post without the usual run to cover, duck, walk back when moved away, watch a sector, and let go while the group has a waypoint.
+
+For characters spawned by a script, call `GC_StaticSentryPost.Hold(character, settings)` on the server once the character stands at its post. Keep the result while the post is needed and call `Stop()` at mission end. Do not write a mission-local sentry.
+
 For a saved example, search for `GC_StaticSentryComponent` in `gc-reforger-missions/worlds/Til/OwlsPrey/OwlsPrey_Layers/ai.layer`.
 
 ## Placement and optional features
