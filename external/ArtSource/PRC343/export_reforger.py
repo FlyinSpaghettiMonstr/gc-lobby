@@ -1,10 +1,14 @@
 import math
 import pathlib
+import sys
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector, Matrix
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from lod_geometry import aerial, bake_covers, distant_receiver, prep_dial
 
 out = pathlib.Path(bpy.data.filepath).parent / "Reforger"
 (out / "Data").mkdir(parents=True, exist_ok=True)
@@ -72,11 +76,6 @@ polymer(3408, 1920, 680, 680, 0.91, 0.044, True)
 polymer(0, 3190, 512, 300, 0.86, 0.037)
 polymer(512, 3190, 512, 300, 0.91, 0.045, True)
 polymer(2560, 3490, 512, 300, 0.87, 0.037, True)
-nmo.pixels.foreach_set(normal_pixels)
-nmo.update()
-nmo.file_format = "TIFF"
-nmo.save(filepath=str(out / "Data/M343_NMO.tif"))
-
 # Moulded AA recesses use a continuous projection on both covers.
 Y, X = np.mgrid[1810:2496, :1170]
 mm = (X - 12) / 1704 * 91 - 2
@@ -97,6 +96,12 @@ for z, side in [(9.45, -1), (23.25, 1)]:
         - 0.19 * np.exp(-((edge / 0.22) ** 2))
     )
     img[1810:2496, :1170, :3] *= shade[:, :, None]
+bake_covers(img, normal)
+nmo.pixels.foreach_set(normal_pixels)
+nmo.update()
+nmo.file_format = "TIFF"
+nmo.save(filepath=str(out / "Data/M343_NMO.tif"))
+
 i.pixels.foreach_set(pix)
 i.update()
 i.file_format = "TIFF"
@@ -184,47 +189,17 @@ def seal(side):
     return obj
 
 
-# Tactile pip on the knob skirt, at the broad end of the cap marking.
-def volume_pip(lod):
-    angle = math.radians(144)
-    direction = Vector((math.sin(angle), -math.cos(angle), 0))
-    centre = parts["Volume"].translation + direction * 0.00962
-    centre.z += 0.0085
-    bpy.ops.mesh.primitive_uv_sphere_add(
-        segments=[16, 12, 8][lod], ring_count=[8, 6, 4][lod], radius=1
-    )
-    obj = bpy.context.object
-    me = obj.data
-    me.transform(Matrix.Translation(centre) @ Matrix.Rotation(angle, 4, "Z")
-                 @ Matrix.Diagonal((0.00086, 0.00038, 0.00086, 1)))
-    me.materials.append(mat)
-    layer = me.uv_layers.active
-    layer.name = meshes[0].data.uv_layers.active.name
-    for loop in layer.data:
-        u, v = loop.uv
-        loop.uv = ((2670 + u * 20) / 4096, 1 - (3910 + v * 20) / 4096)
-    for f in me.polygons:
-        f.use_smooth = True
-    obj.vertex_groups.new(name="i_volume").add(range(len(me.vertices)), 1, "REPLACE")
-    return obj
-
-
-for l, r in enumerate([0.48, 0.18, 0.048, 0.009]):
+def close_receiver(lod):
     obs = []
     for o in meshes:
         if o.name == "Antenna":
-            continue
-        if l >= 2 and o.name in [
-            "ContactCarrier",
-            "BlockSelector",
-            "CaptiveScrew",
-            "DialBushings",
-        ]:
             continue
         m = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
         m.transform(parts[o.name])
         m.materials.clear()
         m.materials.append(mat)
+        if o.name in ("Channel", "Volume"):
+            prep_dial(m, o.name == "Channel")
         a = bpy.data.objects.new("part", m)
         s.collection.objects.link(a)
         a.vertex_groups.new(
@@ -232,18 +207,18 @@ for l, r in enumerate([0.48, 0.18, 0.048, 0.009]):
         ).add(range(len(m.vertices)), 1, "REPLACE")
         bpy.context.view_layer.objects.active = a
         dec = a.modifiers.new("reduce", "DECIMATE")
-        dec.ratio = r
+        dec.ratio = [0.48, 0.18][lod]
         # At normal carry distance retain the skirt, flutes and button edges.
         if o.name in ("Channel", "Volume", "PTT"):
-            dec.ratio = [1.0, 0.85, 0.35, 0.05][l]
+            dec.ratio = [1.0, 0.85][lod]
         if o.name in ("Radio", "SwitchPack"):
-            dec.ratio = [0.72, 0.36, 0.10, 0.02][l]
+            dec.ratio = [0.72, 0.36][lod]
         src = a.copy()
         src.data = m.copy()
         s.collection.objects.link(src)
         src.modifiers.clear()
         bpy.ops.object.modifier_apply(modifier=dec.name)
-        if l < 3 and o.name in ("Channel", "Volume"):
+        if o.name in ("Channel", "Volume"):
             # Recompute from the actual bevels. Nearest-face transfer can sample
             # the adjoining rib and pull a dark triangle across the flat cap.
             a.data.normals_split_custom_set([(0, 0, 0)] * len(a.data.loops))
@@ -254,14 +229,14 @@ for l, r in enumerate([0.48, 0.18, 0.048, 0.009]):
             weighted.keep_sharp = True
             weighted.weight = 65
             bpy.ops.object.modifier_apply(modifier=weighted.name)
-        elif l < 3:
+        else:
             dt = a.modifiers.new("Source normals", "DATA_TRANSFER")
             dt.object = src
             dt.use_loop_data = True
             dt.data_types_loops = {"CUSTOM_NORMAL"}
             dt.loop_mapping = "POLYINTERP_NEAREST"
             bpy.ops.object.modifier_apply(modifier=dt.name)
-        if l < 3 and o.name in ("Radio", "SwitchPack"):
+        if o.name in ("Radio", "SwitchPack"):
             bm = bmesh.new()
             bm.from_mesh(a.data)
             bm.normal_update()
@@ -295,12 +270,32 @@ for l, r in enumerate([0.48, 0.18, 0.048, 0.009]):
             mesh.normals_split_custom_set(normals)
         bpy.data.objects.remove(src, do_unlink=True)
         obs.append(a)
-    bpy.ops.object.select_all(action="DESELECT")
     obs.extend([seal(-1), seal(1)])
-    if l < 3:
-        active = bpy.context.view_layer.objects.active
-        obs.append(volume_pip(l))
-        bpy.context.view_layer.objects.active = active
+    return obs
+
+
+def check_corners(mesh):
+    # Decimation can fold the UV of a tiny contact or transfer a perpendicular
+    # normal from an adjacent wall. Repair only the affected triangle corners.
+    normals = [n.vector.copy() for n in mesh.corner_normals]
+    uv = mesh.uv_layers.active.data
+    for face in mesh.polygons:
+        a, b, c = face.loop_indices
+        for k in (a, b, c):
+            if normals[k].dot(face.normal) < .08:
+                normals[k] = face.normal.copy()
+        if abs((uv[b].uv - uv[a].uv).cross(uv[c].uv - uv[a].uv)) < 1e-13:
+            center = (uv[a].uv + uv[b].uv + uv[c].uv) / 3
+            uv[a].uv = center
+            uv[b].uv = center + Vector((.001, 0))
+            uv[c].uv = center + Vector((0, .001))
+    mesh.normals_split_custom_set(normals)
+
+
+for l in range(4):
+    obs = close_receiver(l) if l < 2 else distant_receiver(l, mat)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = obs[0]
     for a in obs:
         a.select_set(True)
     bpy.ops.object.join()
@@ -309,6 +304,7 @@ for l, r in enumerate([0.48, 0.18, 0.048, 0.009]):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.quads_convert_to_tris(quad_method="BEAUTY", ngon_method="BEAUTY")
     bpy.ops.object.mode_set(mode="OBJECT")
+    check_corners(a.data)
     a.name = "Radio_M343_LOD" + str(l)
     a.parent = rig
     a.modifiers.new("Rig", "ARMATURE").object = rig
@@ -337,18 +333,8 @@ bpy.ops.export_scene.fbx(
 )
 
 bpy.ops.object.select_all(action="DESELECT")
-o = bpy.data.objects["Antenna"]
-for l, r in enumerate([0.25, 0.08, 0.027, 0.009]):
-    m = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-    m.transform(parts[o.name].to_3x3().to_4x4())
-    m.materials.clear()
-    m.materials.append(mat)
-    a = bpy.data.objects.new("Antenna_M343_LOD" + str(l), m)
-    s.collection.objects.link(a)
-    bpy.context.view_layer.objects.active = a
-    dec = a.modifiers.new("reduce", "DECIMATE")
-    dec.ratio = r
-    bpy.ops.object.modifier_apply(modifier=dec.name)
+for l in range(4):
+    a = aerial(l, mat)
     print(a.name, len(a.data.loop_triangles))
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.03))
 c = bpy.context.object

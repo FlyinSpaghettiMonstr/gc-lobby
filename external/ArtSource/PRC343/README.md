@@ -1,5 +1,11 @@
 # Markoni H4855 · PRC-343
 
+## Inspect the game model
+
+Run `blender --background M343_H4855.blend --python review_reforger.py -- <new-file.blend>` in this directory. Choose a new output file outside the addon. This builds a portable inspection copy from the exported FBXs and packs the game BCR and NMO maps. The inspection scene opens at frame 175 with the switch pack turned against the back of the set. Scrub to frame 1 for the assembled radio, 78 for channel 10 and full volume, 127 for screw release, 220 for the selector and 266 for refitting. The **Four LODs** scene shows all four models at the same scale, highest detail on the left. The character grip runs in Reforger.
+
+## Original modelling scene
+
 Open [M343_H4855.blend](M343_H4855.blend) in Blender 5.3.1. Press Space in camera view for a 9.8-second demonstration at 30 fps. To examine an individual part, pause, exit camera view with Numpad 0, select the part in the Outliner and press Numpad Period. The source opens assembled. Frame 165 presents both contact faces and frame 188 looks into the block selector.
 
 ## Controls
@@ -36,4 +42,13 @@ This is a high-detail, 12-mesh art source with 155,182 visual triangles. Checks 
 
 The Blender actions are for inspection. This source is outside the Workshop release. The Reforger export is in [Reforger](Reforger/). Run Blender 5.3.1 in background mode with this blend and `--python export_reforger.py` to regenerate the two FBXs and the BCR and NMO textures. The Blender exporter adds matched moulding grain, roughness variation and dielectric control surfaces. It preserves the metal hardware and rebuilds the bevel normals on both knobs. The export retains the inspection source unchanged.
 
-The game meshes separate the SMA stub from the skinned receiver. The four combined visual LODs contain 95,765, 48,287, 13,091 and 2,799 triangles. Separate normals at planar boundaries keep the AA recesses and screw surround flat in game. The case, switch pack, moulded details and lip use a muted green variant of the source finish. The radio prefabs, controls and compiled materials live in Voice Volume Slider.
+The game meshes separate the SMA stub from the skinned receiver. Separate normals at planar boundaries keep the AA recesses and screw surround flat in game. The case, switch pack, moulded details and lip use a muted green variant of the source finish. The radio prefabs, controls and compiled materials live in Voice Volume Slider.
+
+| LOD | Receiver triangles | Antenna triangles | Combined |
+| --- | ---: | ---: | ---: |
+| 0 | 91,425 | 4,956 | 96,381 |
+| 1 | 46,857 | 2,076 | 48,933 |
+| 2 | 2,532 | 604 | 3,136 |
+| 3 | 1,032 | 156 | 1,188 |
+
+`lod_geometry.py` builds the two distant receivers from the housing and pack outlines. The cover projections bake the two tags, plate, ribs and seam onto the low-detail surfaces. Each level keeps a separate antenna taper and tip. The close meshes have recessed dial fasteners and sixteen evenly spaced skirt positions. The [close-up of the controls](https://www.pa3esy.nl/military/nl/H4855/pics/_MG_9937.jpg) shows the side hardware and two moulded case indices. The socket depths and angular registration are modelling choices.
