@@ -1,6 +1,6 @@
 # Motovola Talkalong FR50
 
-Open [Motovola FR50.blend](Motovola%20FR50.blend) in Blender 5.3.1. The scene opens assembled and powered off. Press **Space** over the viewport for a 25-second inspection at 30 fps. Press **Numpad 0** to leave the camera and orbit the model. Select a part in the Outliner and press **Numpad Period** to frame it. The Blender text block **START HERE** contains the controls and shot list.
+Open [Motovola FR50.blend](Motovola%20FR50.blend) in Blender 5.3.1. The scene opens assembled and powered off. Press **Space** over the viewport for a 25-second inspection at 30 fps. The 16 camera moves have independent cuts. Press **Numpad 0** to leave the camera and orbit the model. Select a part in the Outliner and press **Numpad Period** to frame it. The Blender text block **START HERE** contains the controls and shot list.
 
 ## Try the controls
 
@@ -24,7 +24,7 @@ The Action Editor contains 21 reusable action assets. Each has a `controller` pr
 
 ## Display and finish
 
-The `LCD` mesh sits behind the independent `Window` and `Fascia`. Its `Surface` UV maps the active area for future graphics. The `FR50 / LCD` material reads the dial angle to switch the backlight. The screen stays blank in both states. The indicator flashes at startup on the inspection timeline. No menu, sound or radio logic is included.
+The `LCD` mesh sits behind the independent `Window` and `Fascia`. Its `Surface` UV maps a 19.46 × 13.86 mm rectangle, with U increasing to the right and V increasing upward. The printed aperture is 18.85 × 13.23 mm with a 1.92 mm corner radius. A 1946 × 1386 px canvas gives 100 pixels per millimetre for future artwork. The `FR50 / LCD` material reads the dial angle to switch the backlight. The screen stays blank in both states. The indicator flashes at startup on the inspection timeline. No menu, sound or radio logic is included.
 
 Use Cycles to inspect the refractive polycarbonate cover. Material Preview and EEVEE use a transparent cover with a Fresnel reflection. The 43 packed images include physically scaled colour, roughness and tangent-space normal maps, plus printing and wear masks. `Surface` registers those masks. `Finish` repeats the material grain every 25.6 mm. Normals use +Y. The split-V emblem and italic Motovola lettering follow the V60 identity. Talkalong, the serials and the barcodes are fictional.
 
