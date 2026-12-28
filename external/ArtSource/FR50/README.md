@@ -1,5 +1,27 @@
 # Motovola Talkalong FR50
 
+## Game model
+
+Open [FR50_Reforger.blend](FR50_Reforger.blend) to inspect the game geometry. It opens in Material Preview with LOD 0 visible. Press Space to play 222 frames at 30 fps. Pause at frame 1 to use **FR50_Rig → Object Properties → Custom Properties**. The inspection keys those sliders, so changing frames restores the preview values. Use frame 34 for power on, 45 for Monitor, 62 for Call, 79 for Channel, 96 and 114 for the rocker, 137 for push-to-talk, 173 for volume and 208 for power off.
+
+The [Reforger folder](Reforger/) contains the rest-pose [FBX](Reforger/Radio_FR50.fbx) and its Data folder. These seven files total 2.33 MB before engine import. Keep Data beside the FBX. The radio faces +Y with Z up and uses metres. Its fixed aerial matches the [FR50 specification](https://www.rigpix.com/licensefree/motorola_fr50.htm). The dial turns in place. The clip, latch and closed back are fixed. The game meshes omit the antenna winding, battery compartment, springs, service fittings and disassembly actions.
+
+| Visual triangles | LOD 0 | LOD 1 | LOD 2 | LOD 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Body and fixed aerial | 6,916 | 2,776 | 648 | 148 |
+| Blank LCD | 46 | 20 | 34 | 0 |
+| **Total** | **6,962** | **2,796** | **682** | **148** |
+
+Every skinned vertex follows one bone. Keep the seven-bone rig and ItemFireView collision box. The front buttons use local Y travel of 0.672 mm on `i_key_mon` and `i_key_chan`, and 0.723 mm on `i_key_call`. Move `i_side_ptt` 0.953 mm along local Y. Rotate `i_scroll` −4° for up and +4° for down about local Y. The `i_volume` bone turns 0 to −247° around local Y with the light switching on past −8°. The keys move on LODs 0 and 1. The dial moves through LOD 2. At the farthest level the set uses one static surface.
+
+The FR50 material uses 1024² BCR and NMO maps and a 128² pilot emission mask. FR50_LCD has three 64² placeholders and independent Surface UVs for the future display. BCR stores sRGB colour and roughness in alpha. NMO stores linear DirectX tangent XY, metalness and occlusion. EM stores linear RGB. Keep both surfaces opaque. The Blender preview drives the blank LCD and pilot separately. The FBX excludes preview animation, cameras and lights. In-game power, control bindings and readout behaviour belong to later integration.
+
+The game files were reopened and the FBX reimported in Blender 5.3.1. Checks covered scale, weights, UVs, triangle counts, the collider and texture paths. These are import sources outside the Workshop package. Workbench compilation and in-game tests are pending.
+
+## Archived high-detail model
+
+The following instructions apply only to the detailed teardown study. Its custom removable parts stay in the archive.
+
 Open [Motovola FR50.blend](Motovola%20FR50.blend) in Blender 5.3.1. The scene opens assembled and powered off. Press **Space** over the viewport for a 25-second inspection at 30 fps. The 16 camera moves have independent cuts. Press **Numpad 0** to leave the camera and orbit the model. Select a part in the Outliner and press **Numpad Period** to frame it. The Blender text block **START HERE** contains the controls and shot list.
 
 ## Try the controls
