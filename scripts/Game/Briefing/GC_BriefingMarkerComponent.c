@@ -229,6 +229,50 @@ class GC_BriefingMarkerComponent : ScriptComponent
 	protected int m_iDirectionArrowColor;
 	protected ref GC_MapMarkerPreview m_EditorPreview;
 
+	protected static const ResourceName MARKER_PREFAB = "{924D4B5FA0B24B22}Prefabs/Logic/Mission/MapMarker.et";
+	protected static const float UPRIGHT_YAW = 90;
+
+	//------------------------------------------------------------------------------------------------
+	//! Map icons are drawn at yaw minus 90, so give newly placed markers an upright heading.
+	//! The editor does not send this event while loading a world: saved markers keep their heading.
+	override void _WB_OnCreate(IEntity owner, IEntitySource src)
+	{
+		super._WB_OnCreate(owner, src);
+
+		// Children keep the heading authored in their composition.
+		if (!owner || !src || src.GetParent() || !IsMarkerPrefab(src))
+			return;
+
+		GenericEntity entity = GenericEntity.Cast(owner);
+		if (!entity)
+			return;
+
+		// Undoing a deletion must restore the marker exactly as it was.
+		WorldEditorAPI api = entity._WB_GetEditorAPI();
+		if (!api || api.UndoOrRedoIsRestoring())
+			return;
+
+		// The source stores pitch, yaw, roll. Copies of rotated markers keep their rotation.
+		vector angles;
+		src.Get("angles", angles);
+		if (!float.AlmostEqual(angles[1], 0))
+			return;
+
+		api.SetVariableValue(src, null, "angles", string.Format("%1 %2 %3", angles[0], UPRIGHT_YAW, angles[2]));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The component can also sit on vehicles and props, whose own heading must not change.
+	protected bool IsMarkerPrefab(IEntitySource src)
+	{
+		for (BaseContainer item = src.GetAncestor(); item; item = item.GetAncestor())
+		{
+			if (item.GetResourceName() == MARKER_PREFAB)
+				return true;
+		}
+		return false;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	override void _WB_SetTransform(IEntity owner, inout vector mat[4], IEntitySource src)
 	{
