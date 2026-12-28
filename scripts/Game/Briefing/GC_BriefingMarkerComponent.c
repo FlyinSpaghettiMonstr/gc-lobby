@@ -233,12 +233,18 @@ class GC_BriefingMarkerComponent : ScriptComponent
 	protected static const float UPRIGHT_YAW = 90;
 
 	//------------------------------------------------------------------------------------------------
-	//! Map icons are drawn at yaw minus 90, so give newly placed markers an upright heading.
-	//! The editor does not send this event while loading a world: saved markers keep their heading.
+	//! Sent for new entities only, never while loading a world: saved markers keep their heading.
 	override void _WB_OnCreate(IEntity owner, IEntitySource src)
 	{
 		super._WB_OnCreate(owner, src);
+		SetUprightHeading(owner, src, false);
+	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Map icons are drawn at yaw minus 90, so give a newly placed marker the heading that shows it upright.
+	//! Placement in the viewport overwrites the heading after _WB_OnCreate, so it is handled in _WB_SetTransform.
+	protected void SetUprightHeading(IEntity owner, IEntitySource src, bool placingInWindow)
+	{
 		// Children keep the heading authored in their composition.
 		if (!owner || !src || src.GetParent() || !IsMarkerPrefab(src))
 			return;
@@ -249,7 +255,7 @@ class GC_BriefingMarkerComponent : ScriptComponent
 
 		// Undoing a deletion must restore the marker exactly as it was.
 		WorldEditorAPI api = entity._WB_GetEditorAPI();
-		if (!api || api.UndoOrRedoIsRestoring())
+		if (!api || api.UndoOrRedoIsRestoring() || api.IsCreatingEntityInWindow() != placingInWindow)
 			return;
 
 		// The source stores pitch, yaw, roll. Copies of rotated markers keep their rotation.
@@ -258,7 +264,10 @@ class GC_BriefingMarkerComponent : ScriptComponent
 		if (!float.AlmostEqual(angles[1], 0))
 			return;
 
-		api.SetVariableValue(src, null, "angles", string.Format("%1 %2 %3", angles[0], UPRIGHT_YAW, angles[2]));
+		// Editing through the editor API would recreate the entity while this component is still running.
+		angles[1] = UPRIGHT_YAW;
+		src.Set("angles", angles);
+		owner.SetYawPitchRoll(Vector(angles[1], angles[0], angles[2]));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -283,6 +292,8 @@ class GC_BriefingMarkerComponent : ScriptComponent
 		vector position = mat[3];
 		position[1] = owner.GetWorld().GetSurfaceY(position[0], position[2]);
 		mat[3] = position;
+
+		SetUprightHeading(owner, src, true);
 	}
 
 	override int _WB_GetAfterWorldUpdateSpecs(IEntity owner, IEntitySource src)
