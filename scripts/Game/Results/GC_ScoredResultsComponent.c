@@ -340,9 +340,10 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! \return Started minutes, counted the same way as in a time objective
 	int GetMinutes()
 	{
-		return Math.Round(m_aValues[0] / 60.0);
+		return Math.Ceil(m_aValues[0] / 60.0);
 	}
 
 	//------------------------------------------------------------------------------------------------

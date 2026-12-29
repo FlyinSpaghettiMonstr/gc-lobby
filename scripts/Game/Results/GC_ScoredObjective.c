@@ -385,10 +385,10 @@ class GC_AreaObjective : GC_ScoredObjective
 [BaseContainerProps(), BaseContainerCustomTitleField("m_sTitle")]
 class GC_TimeObjective : GC_ScoredObjective
 {
-	[Attribute("", UIWidgets.Auto, "Titles of this side's objectives that have to be completed, exactly as written there. The clock stops when the last one is done. An objective is completed at its Needed Percent. Objectives for keeping something cannot be used, because they are only settled at the end.")]
+	[Attribute("", UIWidgets.Auto, "Optional. Titles of this side's objectives that have to be completed, exactly as written there. Without them the time points do not depend on any other objective. The clock stops when the last one is done. An objective is completed at its Needed Percent. Objectives for keeping something cannot be used, because they are only settled at the end.")]
 	ref array<string> m_aObjectives;
 
-	[Attribute("", UIWidgets.Auto, "Names from the manager's Mission Flags that have to be set as well. Use this if the side has to finish more than its objectives, such as getting back to camp: let the event that finds out set a flag, before it ends the mission. The clock then stops at the flag.")]
+	[Attribute("", UIWidgets.Auto, "Optional if there are Objectives. Names from the manager's Mission Flags that have to be set. Use this for something that is no objective, such as getting back to camp: let the event that finds out set a flag, before it ends the mission. The clock then stops at the flag.")]
 	ref array<string> m_aFlags;
 
 	[Attribute("0", UIWidgets.EditBox, "Minutes from the start of the match. 0: the Time Limit of the results component.", params: "0 1440")]

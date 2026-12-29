@@ -46,21 +46,24 @@ The report always says how long the mission took. Everything else about time is 
 
 **Time Limit** on the component is in minutes from the start of the match. The report then shows the time against it, such as "The mission took 52 of 90 minutes." It gives no points and does not end the mission. To end the mission when the time is up, add a mission event with a **Timer Condition** of the same length and an End Mission With Results Action.
 
-**A time objective** gives extra points for being done within its **Minutes**. With 0 minutes it uses the Time Limit. It has its own points, apart from the objectives it is tied to. You decide when the clock stops:
+**A time objective** gives extra points for being done within its **Minutes**. With 0 minutes it uses the Time Limit. It has its own points. Decide what has to be done in time, and whether the points depend on another objective:
 
-- **When an objective is completed**, such as capturing the hill. Enter its title under **Objectives**.
-- **When the side has finished the whole task**, such as destroying the truck and getting back to camp. Enter the title under **Objectives** and a mission flag such as `back_at_camp` under **Flags**. In the event that finds out that the side is back, put a **Flag Action** that calls the flag before the End Mission With Results Action. It does not matter when the truck was destroyed.
-
-Do not set that flag when time runs out or a side is wiped out. Then the time objective shows "Not done".
-
-Example with 30 minutes, "Destroy the fuel truck" for 150 points and a time objective for 100:
-
-| What happened | Truck | Time, truck only | Time, truck and `back_at_camp` |
+| Example | Objectives | Flags | Time points |
 | --- | --- | --- | --- |
-| Destroyed after 24 minutes, back after 28 | 150 | 100, "24 min (limit 30)" | 100, "28 min (limit 30)" |
-| Destroyed after 24 minutes, back after 41 | 150 | 100, "24 min (limit 30)" | 0, "41 min (limit 30)" |
-| Destroyed after 24 minutes, never back | 150 | 100, "24 min (limit 30)" | 0, "Not done" |
-| Not destroyed | 0 | 0, "Not done" | 0, "Not done" |
+| **Extract in time.** The raiders have to be back at camp, whatever they achieved. | empty | `back_at_camp` | For being back in time, even if every other objective failed |
+| **Capture the hill in time.** Being in time is pointless without the hill. | `Capture the hill` | empty | Only if the hill was captured in time |
+| **Destroy and extract in time.** Both have to be done. | `Destroy the fuel truck` | `back_at_camp` | Only if the truck is destroyed and they are back in time. It does not matter when the truck was destroyed. |
+
+For the flag, put a **Flag Action** in the event that finds out that the side is back, before the End Mission With Results Action. Do not set the flag when time runs out or a side is wiped out. Then the time objective shows "Not done".
+
+Example: "Destroy the fuel truck" for 150 points and "Extract in time" for 100, with 60 minutes and only the flag:
+
+| What happened | Truck | Extract in time |
+| --- | --- | --- |
+| Destroyed, back after 52 minutes | 150 | 100, "52 min (limit 60)" |
+| Destroyed, back after 71 minutes | 150 | 0, "71 min (limit 60)" |
+| Not destroyed, back after 52 minutes | 0 | 100, "52 min (limit 60)" |
+| Destroyed, never back | 150 | 0, "Not done" |
 
 - The server checks every two seconds and rounds in the players' favour.
 - Everything listed under Objectives and Flags has to be done, so the last one decides.

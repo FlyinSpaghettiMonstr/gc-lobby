@@ -82,7 +82,8 @@ class GC_ScoredResultsView
 		if (results.IsOverTime())
 		{
 			duration = string.Format("The mission took %1 minutes, over the limit of %2 minutes.", results.GetMinutes(), results.GetTimeLimit());
-			if (results.GetMinutes() <= results.GetTimeLimit())
+			// The timer that ends the mission fires just after the limit.
+			if (results.GetMinutes() <= results.GetTimeLimit() + 1)
 				duration = string.Format("The time limit of %1 minutes ran out.", results.GetTimeLimit());
 		}
 
