@@ -62,18 +62,18 @@ public static class TelemetryContract
         switch (type)
         {
             case "turret-state":
-                if (version != 2) Fail();
+                if (version != 2) Fail("turret_version");
                 Entity(data);
                 var available = data.GetProperty("available").GetBoolean();
                 var turrets = data.GetProperty("turrets");
-                if (turrets.GetArrayLength() > 64 || (!available && turrets.GetArrayLength() != 0)) Fail();
+                if (turrets.GetArrayLength() > 64 || (!available && turrets.GetArrayLength() != 0)) Fail("turret_count");
                 var slots = new HashSet<(int, int)>();
                 foreach (var turret in turrets.EnumerateArray())
                 {
                     UniqueFields(turret);
                     var managerId = Integer(turret, "managerId", int.MinValue);
                     var slotId = Integer(turret, "slotId", 0);
-                    if (!slots.Add((managerId, slotId))) Fail();
+                    if (!slots.Add((managerId, slotId))) Fail("duplicate_turret");
                     Integer(turret, "seatIndex", 0);
                     Integer(turret, "compartmentType", 0);
                     turret.GetProperty("hasWeapon").GetBoolean();
@@ -81,17 +81,17 @@ public static class TelemetryContract
                     {
                         Vector(turret, "direction");
                         var lengthSquared = turret.GetProperty("direction").EnumerateArray().Sum(v => v.GetDouble() * v.GetDouble());
-                        if (Math.Abs(lengthSquared - 1) > 0.001) Fail();
+                        if (Math.Abs(lengthSquared - 1) > 0.001) Fail("turret_direction_length");
                     }
-                    else if (turret.TryGetProperty("direction", out _)) Fail();
+                    else if (turret.TryGetProperty("direction", out _)) Fail("unexpected_turret_direction");
                 }
                 break;
             case "voice-start":
             case "voice-refresh":
             case "voice-stop":
                 Entity(data);
-                if (Text(data, "channel", 16) is not ("local" or "radio")) Fail();
-                if (Text(data, "source", 32) != "client-capture") Fail();
+                if (Text(data, "channel", 16) is not ("local" or "radio")) Fail("voice_channel");
+                if (Text(data, "source", 32) != "client-capture") Fail("voice_source");
                 Integer(data, "validForMs", type == "voice-stop" ? 0 : 1500, type == "voice-stop" ? 0 : 1500);
                 break;
             case "map-state":
@@ -99,14 +99,14 @@ public static class TelemetryContract
                 data.GetProperty("markersAvailable").GetBoolean();
                 data.GetProperty("drawingsAvailable").GetBoolean();
                 var shapes = data.GetProperty("shapes");
-                if (shapes.GetArrayLength() > 384) Fail();
+                if (shapes.GetArrayLength() > 384) Fail("shape_count");
                 foreach (var shape in shapes.EnumerateArray())
                 {
                     UniqueFields(shape);
                     var points = shape.GetProperty("points");
-                    if (points.GetArrayLength() < 4 || points.GetArrayLength() > 512 || points.GetArrayLength() % 2 != 0) Fail();
+                    if (points.GetArrayLength() < 4 || points.GetArrayLength() > 512 || points.GetArrayLength() % 2 != 0) Fail("shape_points");
                     foreach (var point in points.EnumerateArray())
-                        if (!point.TryGetDouble(out var coordinate) || !double.IsFinite(coordinate) || Math.Abs(coordinate) > 1000000) Fail();
+                        if (!point.TryGetDouble(out var coordinate) || !double.IsFinite(coordinate) || Math.Abs(coordinate) > 1000000) Fail("shape_coordinate");
                     shape.GetProperty("lineColor").GetInt32();
                     shape.GetProperty("fillColor").GetInt32();
                     Number(shape, "width", 0, 256);
@@ -115,7 +115,7 @@ public static class TelemetryContract
                     shape.GetProperty("worldWidth").GetBoolean();
                 }
                 var markers = data.GetProperty("markers");
-                if (markers.GetArrayLength() > 512) Fail();
+                if (markers.GetArrayLength() > 512) Fail("marker_count");
                 foreach (var marker in markers.EnumerateArray())
                 {
                     UniqueFields(marker);
@@ -138,7 +138,7 @@ public static class TelemetryContract
             case "spawn":
                 Entity(data);
                 var kind = Text(data, "kind", 16);
-                if (kind is not ("player" or "ai" or "vehicle")) Fail();
+                if (kind is not ("player" or "ai" or "vehicle")) Fail("spawn_kind");
                 if (version == 2 && kind == "vehicle" && data.TryGetProperty("engineOn", out var engineOn))
                     engineOn.GetBoolean();
                 // Runtime entities can have no prefab resource. The producer records an empty name.
@@ -158,9 +158,9 @@ public static class TelemetryContract
                 Text(data, "playerIdentity", 256);
                 break;
             case "character-status":
-                if (version != 2) Fail();
+                if (version != 2) Fail("character_version");
                 Entity(data);
-                if (Text(data, "status", 16) is not ("conscious" or "unconscious" or "dead")) Fail();
+                if (Text(data, "status", 16) is not ("conscious" or "unconscious" or "dead")) Fail("character_status");
                 break;
             case "appearance":
                 Entity(data);
@@ -168,7 +168,7 @@ public static class TelemetryContract
                 Integer(data, "revision", 0);
                 Text(data, "visualResource", 4096, false);
                 // Opaque native gear tree, not an invented web model format.
-                if (Text(data, "loadoutFormat", 64) != "SCR_PlayerArsenalLoadout") Fail();
+                if (Text(data, "loadoutFormat", 64) != "SCR_PlayerArsenalLoadout") Fail("appearance_format");
                 Text(data, "loadout", 65536, false);
                 break;
             case "state":
@@ -176,7 +176,7 @@ public static class TelemetryContract
                 RootTransform(data, version);
                 Vector(data, "velocity");
                 if (version == 1) Number(data, "speedMps", 0, 2000);
-                else if (data.TryGetProperty("speedMps", out _)) Fail();
+                else if (data.TryGetProperty("speedMps", out _)) Fail("state_speed");
                 Vector(data, "aimRadians");
                 Vector(data, "lookRadians");
                 Integer(data, "stance", 0, 2);
@@ -186,11 +186,11 @@ public static class TelemetryContract
                 Number(data, "dynamicStance", 0, 1);
                 Number(data, "movement", 0, 3);
                 if (version == 1) Equipment(data);
-                else if (data.TryGetProperty("weaponPrefab", out _) || data.TryGetProperty("weaponIndex", out _) || data.TryGetProperty("sightsIndex", out _)) Fail();
+                else if (data.TryGetProperty("weaponPrefab", out _) || data.TryGetProperty("weaponIndex", out _) || data.TryGetProperty("sightsIndex", out _)) Fail("state_equipment");
                 data.GetProperty("discontinuity").GetBoolean();
                 break;
             case "engine-state":
-                if (version != 2) Fail();
+                if (version != 2) Fail("engine_version");
                 Entity(data);
                 data.GetProperty("engineOn").GetBoolean();
                 break;
@@ -199,7 +199,7 @@ public static class TelemetryContract
                 RootTransform(data, version);
                 Vector(data, "velocity");
                 if (version == 1) Number(data, "speedMps", 0, 2000);
-                else if (data.TryGetProperty("speedMps", out _)) Fail();
+                else if (data.TryGetProperty("speedMps", out _)) Fail("vehicle_speed");
                 data.GetProperty("discontinuity").GetBoolean();
                 break;
             case "seat":
@@ -207,34 +207,34 @@ public static class TelemetryContract
                 var vehicle = Text(data, "vehicle", 128);
                 var seat = Integer(data, "seatIndex", -1);
                 var compartment = Integer(data, "compartmentType", -1);
-                if ((vehicle == "") != (seat == -1 && compartment == -1) || (vehicle != "" && (seat < 0 || compartment < 0))) Fail();
+                if ((vehicle == "") != (seat == -1 && compartment == -1) || (vehicle != "" && (seat < 0 || compartment < 0))) Fail("seat_assignment");
                 break;
             case "equipment":
-                if (version != 2) Fail();
+                if (version != 2) Fail("equipment_version");
                 Entity(data);
                 Equipment(data);
                 break;
             case "skeleton":
-                if (version != 1) Fail();
+                if (version != 1) Fail("skeleton_version");
                 Text(data, "skeletonId", 128, false);
                 Text(data, "visualResource", 4096, false);
                 var bones = data.GetProperty("bones");
-                if (bones.GetArrayLength() is < 1 or > 512) Fail();
+                if (bones.GetArrayLength() is < 1 or > 512) Fail("bone_count");
                 var names = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var bone in bones.EnumerateArray())
                 {
                     var name = bone.GetString();
-                    if (string.IsNullOrEmpty(name) || name.Length > 256 || name.Contains('\0') || !names.Add(name)) Fail();
+                    if (string.IsNullOrEmpty(name) || name.Length > 256 || name.Contains('\0') || !names.Add(name)) Fail("bone_name");
                 }
                 break;
             case "pose":
-                if (version != 1) Fail();
+                if (version != 1) Fail("pose_version");
                 Entity(data);
                 Text(data, "skeletonId", 128, false);
                 // Same order as the skeleton record; native local matrices,
                 // not animation names or presumed normalized quaternions.
                 var matrices = data.GetProperty("localMatrices");
-                if (matrices.GetArrayLength() is < 1 or > 512) Fail();
+                if (matrices.GetArrayLength() is < 1 or > 512) Fail("matrix_count");
                 foreach (var matrix in matrices.EnumerateArray()) Values(matrix, 12);
                 if (data.TryGetProperty("weaponRelativeTransform", out var weaponTransform)) Values(weaponTransform, 12);
                 break;
@@ -260,7 +260,7 @@ public static class TelemetryContract
                 Vector(data, "position");
                 Vector(data, "normal");
                 // A last observed position is not a verified hit.
-                if (Text(data, "evidence", 32) != "engine-event") Fail();
+                if (Text(data, "evidence", 32) != "engine-event") Fail("impact_evidence");
                 if (type == "detonation" && data.TryGetProperty("visualSize", out _))
                     Number(data, "visualSize", 0, 256);
                 if (type == "detonation" && data.TryGetProperty("blastRadiusM", out _))
@@ -292,7 +292,7 @@ public static class TelemetryContract
                 Integer(data, "droppedRecords", 1);
                 break;
             default:
-                Fail();
+                Fail("unknown_event");
                 break;
         }
     }
@@ -302,7 +302,7 @@ public static class TelemetryContract
         if (version == 1) Matrix(data, "transform");
         else
         {
-            if (data.TryGetProperty("transform", out _)) Fail();
+            if (data.TryGetProperty("transform", out _)) Fail("unexpected_transform");
             Vector(data, "position");
             Vector(data, "anglesDegrees");
         }
@@ -321,39 +321,56 @@ public static class TelemetryContract
 
     private static void Values(JsonElement value, int count)
     {
-        if (value.GetArrayLength() != count) Fail();
+        if (value.GetArrayLength() != count) Fail("vector_length");
         foreach (var number in value.EnumerateArray())
-            if (!double.IsFinite(number.GetDouble()) || Math.Abs(number.GetDouble()) > float.MaxValue) Fail();
+            if (!double.IsFinite(number.GetDouble()) || Math.Abs(number.GetDouble()) > float.MaxValue) Fail("vector_value");
     }
 
     private static void UniqueFields(JsonElement value)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var property in value.EnumerateObject())
-            if (!names.Add(property.Name)) Fail();
+            if (!names.Add(property.Name)) Fail("duplicate_field");
     }
 
     private static int Integer(JsonElement value, string name, int min, int max = int.MaxValue)
     {
         var result = value.GetProperty(name).GetInt32();
-        if (result < min || result > max) Fail();
+        if (result < min || result > max)
+            Fail(name == "command" && result == -1 ? "command_unset" : name + (result < min ? "_low" : "_high"));
         return result;
     }
 
     private static double Number(JsonElement value, string name, double min, double max = float.MaxValue)
     {
         var result = value.GetProperty(name).GetDouble();
-        if (!double.IsFinite(result) || result < min || result > max) Fail();
+        if (!double.IsFinite(result)) Fail(name + "_nonfinite");
+        if (result < min || result > max)
+        {
+            var side = result < min ? "_low" : "_high";
+            var delta = result < min ? min - result : result - max;
+            Fail(name + side + (delta <= 0.01 ? "_small" : delta <= 1 ? "_within_unit" : "_large"));
+        }
         return result;
     }
 
     private static string Text(JsonElement value, string name, int max, bool empty = true)
     {
         var result = value.GetProperty(name).GetString();
-        if (result is null || result.Length > max || result.Contains('\0') || (!empty && result.Length == 0)) Fail();
+        if (result is null || result.Length > max || result.Contains('\0') || (!empty && result.Length == 0)) Fail(name + "_text");
         return result!;
     }
 
-    private static void Fail() => throw new InvalidDataException("Invalid telemetry batch.");
+    // Optimized runtimes can merge unrelated throw sites. Only expose schema-defined
+    // rules and field names, never recorded event names, payloads or exception text.
+    private static readonly object RuleKey = new();
+    public static string? FailureRule(Exception error) => error.Data[RuleKey] as string;
+
+    private static void Fail(string? rule = null)
+    {
+        var error = new InvalidDataException("Invalid telemetry batch.");
+        if (rule is not null) error.Data[RuleKey] = rule;
+        throw error;
+    }
 }
 

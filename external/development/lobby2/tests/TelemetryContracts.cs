@@ -21,10 +21,15 @@ static byte[] Batch(int schemaVersion, params (string type, object data)[] event
         records = events.Select((e, i) => new { sequence = i + 1, timeMs = i * 200, e.type, e.data })
     });
 
-static void Reject(string test, byte[] bytes)
+static void Reject(string test, byte[] bytes, string? expectedRule = null)
 {
     try { using var batch = LobbyBatch.Read(bytes); }
-    catch (Exception error) when (LobbyBatch.IsInvalid(error)) { return; }
+    catch (Exception error) when (LobbyBatch.IsInvalid(error))
+    {
+        if (expectedRule != null && TelemetryContract.FailureRule(error) != expectedRule)
+            throw new Exception($"Wrong validation rule for {test}.");
+        return;
+    }
     throw new Exception($"Accepted invalid telemetry: {test}");
 }
 
@@ -58,7 +63,9 @@ Reject("nonboolean engineOn", Batch(2, ("engine-state", new { entity = vehicle, 
 Reject("missing entity", Batch(2, ("engine-state", new { engineOn = true })));
 Reject("empty entity", Batch(2, ("engine-state", new { entity = "", engineOn = true })));
 Reject("schema 1 transition", Batch(1, ("engine-state", start)));
-Reject("unknown event", Batch(2, ("unknown-event", start)));
+Reject("unknown event", Batch(2, ("unknown-event", start)), "unknown_event");
+Reject("invalid state", Batch(2, ("state", playerState with { movement = 80, previousSampleMs = 0 })), "movement_high_large");
+Reject("invalid status", Batch(2, ("character-status", new { entity = vehicle, status = "private" })), "character_status");
 spawn["engineOn"] = "false";
 Reject("nonboolean initial state", Batch(2, ("spawn", spawn)));
 
