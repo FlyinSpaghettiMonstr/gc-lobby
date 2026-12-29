@@ -22,7 +22,7 @@ Require this review in the **body of every GC Missions PR**, including updates a
 
 ## Route and submit
 
-Read Missions `.github/pull_request_template.md`, Lobby `external/source/tools/Submission.md` and applicable AGENTS.md. Stay within the user's submission authorization.
+Read Missions `.github/pull_request_template.md`, Lobby `external/source/tools/Submission.md` and applicable AGENTS.md. Stay within the user's submission authorization. Reuse the [final branch check](mods.md#sync-active-branches) for up to an hour unless the branch or upstream changed.
 
 Before a direct mission push or PR, require [Create Mission Data](verification.md#save-and-register) success on the final revision and accurate saved fields. Report the header, player range, captured slots and verified addon count. Re-export after changes. GC Tools cannot generate the world snapshot.
 
@@ -30,7 +30,7 @@ Before a direct mission push or PR, require [Create Mission Data](verification.m
 
 **Local-only boundary.** In Missions, `git ls-files -- external` must be empty. Check the staged diff and submission file list for stray working files. Never force-add, attach or upload local artifacts. Summarize relevant findings in the PR. Git ignores do not control Workshop packaging. Keep `external/` out of resource references and release staging, and verify its absence before publishing.
 
-1. Always work and push directly on **main** for `burn0ut7/gc-lobby`. Do not create Lobby branches. For Missions, Units and Core under `Global-Conflicts-ArmA` and for `burn0ut7/gc-reforger-workshop`, target **dev**. Use scoped branches and contributor forks for submissions to those repositories unless Gray requests a direct push. Verify each upstream and target. Never force push.
+1. Verify the [upstream and target branch](../SKILL.md#gc-project-directory). Always work and push directly on **main** for GC Lobby. Do not create Lobby branches or worktrees. For Missions, Units, Core and Workshop, use scoped branches and contributor forks targeting **dev** unless Gray requests a direct push. Never force push.
 2. Review one mission world per PR, with its metadata, catalogue, assets and scripts. GC Tools includes **all saved, unignored changes** and can combine them with a pending submission. It cannot save or export the world. Inspect Units and Missions first. Use an isolated Git/GitHub workflow if necessary to exclude unrelated changes or target the correct base.
 3. Fetch reviewer changes. Update only the matching open request. Resolve ambiguous requests before writing. After mission closure or merge start a fresh mission branch and PR. Check remote state before retrying a failed operation.
 4. Submit required dependencies first. Verify each head, target, status and merge order. Resolve conflicting, changed or closed-unmerged dependencies and retest the merged candidate. Units submission can succeed independently of Missions.

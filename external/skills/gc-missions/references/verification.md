@@ -2,6 +2,8 @@
 
 ## Save and register
 
+Run the [final branch check](mods.md#sync-active-branches) before export so the dedicated test uses the updated mods.
+
 Before final export, check the submission list, diff and untracked files for large assets, duplicates, backups, test layers and temporary settings. Remove only confirmed leftovers from this work. Check references by GUID and path, inheritance, scripted choices and shared users first. Preserve required sources, imports, metadata and catalogues. Recheck the file list after export.
 
 **GC → Create Mission Data is mandatory.** Use the script below with the correct mods and saved, registered Missions Dev child subscene active in World Editor edit mode. Check for pending unrelated edits first. The exporter saves the world. Look for an existing registered header referencing that world under both `Missions/` and `Configs/Missions/`.

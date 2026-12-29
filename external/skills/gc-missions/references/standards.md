@@ -16,7 +16,7 @@ Start with every applicable standard below. Where the brief is silent, follow th
 
 Workbench checkouts normally live under `~/Documents/My Games/ArmaReforgerWorkbench/addons`. Check active mounts, manifests, branches and existing edits. Keep Dev and release identities separate.
 
-Apply the [mod scope rules](../SKILL.md#mod-scope) to each change. Keep the full Workshop collection out of the server baseline.
+Check [project ownership and branch targets](../SKILL.md#gc-project-directory). Keep the full Workshop collection out of the server baseline.
 
 | Checkout | Dev GUID | Mod |
 | --- | --- | --- |

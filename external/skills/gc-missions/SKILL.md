@@ -1,13 +1,36 @@
 ---
 name: gc-missions
-description: Design, build, port, test, review and submit Global Conflicts Arma Reforger missions with GC Lobby, GC Units, scenario logic, mission metadata and Workshop mod previews. Use $reforger alone for generic modding or standalone framework work.
+description: Find the right Global Conflicts GitHub project and branch, make GC Website 2 changes, sync GC mods on contributor branches, or work on GC Lobby, Tools, Core, Units, Missions, Workshop and other GC projects. Design, build, port, test, review and submit Arma Reforger missions. Use $reforger for generic modding.
 ---
 
 # GC Missions
 
-**Mod sync.** Only sync automatically when starting a new mission or major project, at most once per local day across chats. Check and record the attempt date in `gc-reforger-missions/external/last-mod-sync.txt` before fetching. Never trigger on chat start, skill invocation, resumed work or a date change alone. Honor explicit sync requests anytime.
+## GC project directory
 
-Fetch and verify each GitHub upstream (`dev` for Core, Units, Missions and Workshop, `main` for Lobby). Apply safe updates, preserving local work. Flag blocked updates and group questions about conflicts or squashes for Gray before resolving them. Offer individual review on request and continue unaffected work.
+Choose the owner by what changes. Verify the checkout's origin, working tree and branch, then read its instructions and README. Use the development targets below even when GitHub defaults to `master`. Reforger checkouts normally sit beside `gc-lobby` in `~/Documents/My Games/ArmaReforgerWorkbench/addons/`. Split cross-project changes by owner and test the handoff.
+
+| Project on GitHub | Target | Owns |
+| --- | --- | --- |
+| [GC Website 2](https://github.com/burn0ut7/GC-Website-2) | `main` directly | Current website, pages, APIs, database, worker, accounts, events, mission catalogue, server integration and offline map extractor. |
+| [GC Lobby](https://github.com/burn0ut7/gc-lobby) | `main` directly | Game mode, roles, briefing, match and AAR. Also GC Tools, Workbench authoring plugins, installers, mission launcher and this skill. |
+| [GC Missions](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions) | `dev` | Scenario worlds, layers, headers, catalogues, one-off prefabs, loadouts, data and scripts. |
+| [GC Units](https://github.com/Global-Conflicts-ArmA/gc-reforger-units) | `dev` | Reusable factions, groups, characters, vehicles, equipment and loadouts. |
+| [GC Core](https://github.com/Global-Conflicts-ArmA/gc-reforger-core) | `dev` | Shared configuration and integrations. Changes to third-party behavior or UI, even when specific to Lobby matches. |
+| [GC Workshop](https://github.com/burn0ut7/gc-reforger-workshop) | `dev` | Collection dependency declarations only. Scripts, assets and gameplay settings belong with their owners. |
+| [GC Training](https://github.com/Global-Conflicts-ArmA/gc-reforger-training) | `master` | Standalone Reforger training resources and scenarios. |
+| [GC Suppression](https://github.com/burn0ut7/GC-Suppression) | `dev` → `main` | Suppression mechanics, ammunition response and visual effects. Core owns GC-specific integration. |
+
+See [other GC projects](references/projects.md) for standalone addons, community services, earlier websites, Arma 3, forks and private project lookup. For work outside mission authoring, follow the owning project's workflow. Apply only the relevant sections below.
+
+**Website changes.** Default to GC Website 2 at `~/Documents/VS/GC-Website-2` unless the request names an earlier site. Work from that checkout on `main`. Follow its `AGENTS.md` for implementation, testing and delivery. Skip mod sync, Workbench and mission submission for site-only work. Keep website, Lobby and Reforger MCP implementations separate.
+
+**Example.** A mission card's layout belongs to Website 2. An incorrect value in the saved mission header belongs to Missions. A bug generating that field belongs to Lobby's authoring tools.
+
+## Reforger mission workflow
+
+**[Sync the active mod branches](references/mods.md#sync-active-branches)** before starting or resuming substantive mission work, including existing missions. Check Core, Units, Missions, Workshop and Lobby. For standalone mod work, check only the relevant checkouts. Compare the actual contributor branch with the canonical target above and integrate safe updates into that branch. Updating a separate local `dev` leaves the contributor behind.
+
+Reuse successful fetches across chats for 8 hours. Recompare locally after a branch switch or resolved blocker. Refresh at the next work milestone when stale and [before final verification](references/mods.md#sync-active-branches). Skip routine prompts, commands and read-only questions. Honor explicit sync requests immediately.
 
 Keep Workbench and World Editor at full native resolution throughout launch, Play, Reload and capture. Preserve the monitor, maximized state, window bounds, dock layout and UI scale. For MCP screenshots use `maxDimension=3840` and verify that output dimensions match the source. If the source exceeds the capture limit, report it and leave the editor unchanged. Only change resolution when Gray explicitly requests it.
 
@@ -28,15 +51,7 @@ The mission maker can explicitly override any of this skill's mission choices or
 
 ## Mod scope
 
-Before planning edits, assign each change to the mod that owns the affected behavior or resource. Split requests across mods when needed. Recheck ownership when scope changes and before delivery.
-
-| Mod | What belongs here |
-| --- | --- |
-| GC Core | GC-wide base-game configuration, patches to third-party mods and dependencies, and integrations between them. Core owns changes to another mod's behavior or UI even when only Lobby matches use them. |
-| GC Lobby | The Lobby game mode, its phases, roles, briefing, after-action report and authoring tools. Extend Lobby when a mission needs a capability from the mode itself. Keep unrelated features out. |
-| GC Units | Reusable factions, group and character prefabs, vehicles, equipment and loadouts for use across missions. |
-| GC Missions | Scenario worlds, layers, headers, one-off prefabs and loadouts, data and custom scripts. Use existing Lobby capabilities for scenario rules. |
-| GC Workshop | Dependency declarations only. The collection lets users download, update and load the full mod set together. Keep scripts, assets, patches and gameplay configuration out. |
+Use existing Lobby capabilities for scenario rules. Extend Lobby when the mode itself needs a capability. Recheck [ownership](#gc-project-directory) when scope changes and before delivery.
 
 **Never mod or override an existing prefab in GC Missions.** For a mission-specific variant, inherit from or duplicate the source into a new resource with its own path and GUID. Reference the variant from the mission. Verify the source stays unchanged and still resolves for other consumers.
 
@@ -76,7 +91,7 @@ Put new GC Missions content under the creator's name. Use their existing spellin
 - Keep one-off prefabs under `worlds/<Author>/<Name>/Prefabs/`. Use **Save to → World** for mission-only loadouts and their gear. Keep generated companions with their resources.
 - Apply the creator rule to configs, previews and other mission assets. Shared GC Units content follows its faction and unit folders. Preserve existing paths and identities unless a migration is requested.
 
-## Task routing
+## Mission guides
 
 Read all matching sections before acting and revisit the table when scope changes. Keep links current.
 
@@ -94,9 +109,9 @@ Read all matching sections before acting and revisit the table when scope change
 | Create or refresh mission headers, save, register, test or deliver | [Verification](references/verification.md) |
 | Change shared mods or submit a PR | [Submission](references/submission.md) |
 
-## Delivery
+## Mission delivery
 
-Follow relevant repo instructions. Use `burn0ut7/gc-lobby` on `main` for Lobby source, examples, authoring tools and tests. The addon still uses its Dev identity. Prefer existing capabilities, active source, resolved resources and live behavior when examples disagree.
+Keep the Lobby addon's Dev identity. Prefer existing capabilities, active source, resolved resources and live behavior when examples disagree.
 
 **Last authoring step before delivery, push or PR.** For every new or updated mission, use the [Create Mission Data workflow](references/verification.md#save-and-register). Run `mission_data.py choices`, review the create or refresh request with `--dry-run`, then stage it, reload through Reforger MCP and run `finish`. Require native success and verify the saved fields, roster and addon scan against the final mission. Repeat after any mission change.
 

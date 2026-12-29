@@ -1,5 +1,14 @@
 # Select, load and preview mission mods
 
+## Sync active branches
+
+From the GC Lobby root run `& ./external/skills/gc-missions/scripts/check_mods.ps1`. It checks the five [Dev checkouts](standards.md#project-and-review) against their [canonical targets](../SKILL.md#gc-project-directory), even with a fork or no tracking branch. Use `-Only Units,Missions` to narrow scope. Verify actual mounts and check nonstandard paths directly with Git. Exit 0 means current, 2 means behind and 1 means at least one check failed. Read all rows.
+
+- **Timing.** The helper caches the fetched tip per checkout and target for 8 hours and always compares the current HEAD. Use `-Final` before final export and testing, and again at submission if over an hour has passed. Use `-Fresh` on request or known upstream movement. A failed fetch leaves that mod unverified. Retry at the next checkpoint or once connectivity returns.
+- **Protect work.** Before integrating, confirm the branch and HEAD still match. Stop that update for overlapping or unsaved edits, concurrent writes, an unfinished Git operation, a detached or unexpected branch, diverged shared branches, suspected squashes or conflicts. Never auto-switch, stash, reset, rebase, discard edits or push as part of sync. Group blockers with the branch, target, missing count if known and next action. Ask before resolving conflicts or squashes. Continue independent work.
+- **Act on the result.** The helper only checks. For each row with missing commits and zero ahead, run `git merge --ff-only --no-squash --no-autostash --no-overwrite-ignore <tip>` in that checkout. For a clean personal branch with both counts positive, preflight `git merge-tree --write-tree HEAD <tip>`. If clean, merge the tip into that branch with `git merge --no-edit --no-squash --no-autostash --no-overwrite-ignore <tip>`. Preserve local commits and branch tracking.
+- **Verify.** Require `git merge-base --is-ancestor <tip> HEAD` to succeed on the working branch. Reload affected content before testing. Repeat affected export and verification if inputs changed. Flag unresolved dependencies before relying on test results.
+
 ## Addon approval
 
 Choose content for the gameplay, setting and atmosphere the mission maker wants. Consider mods from the outset. A single vehicle that makes an assault memorable can justify a large pack. For a minor prop with equally good alternatives, favor the smaller [actual download](#measure-what-players-would-add). Keep the better experience when quality differs.
