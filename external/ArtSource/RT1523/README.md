@@ -45,13 +45,17 @@ For an individual clip, work on a copy. At frame 1, unhide **Inspection** and un
 1. **01 / Reforger meshes** opens on the receiver and LCD at LOD 0 in bind pose. Toggle the eye icons in the Outliner to inspect a loose part or a different level. Keep the LCD and body on the same level. Set **Scene Properties → Custom Properties → Backlight** to preview illumination. Unhide an armature and assign a matching preview action for isolated motion. The rigs have 28 such actions in total. Unlink the action and clear the pose before export.
 2. **02 / Assembled inspection** plays the same 1,200 frames using the game meshes. Use Numpad 0 for the cut cameras. Set **Scene Properties → Custom Properties → LOD** from 0 through 4. The Placement actions move the separate modules. The Inspection actions drive the joints, including the ten-joint gooseneck and the 28 sections of the cord.
 
-The nine [Reforger FBXs](Reforger/) are rest-pose exports. Keep [Data](Reforger/Data/) alongside them. The long antenna and vehicle shelf have separate source files, [Antenna_AS4266.blend](Antenna_AS4266.blend) and [Shelf_ASIP_Humr.blend](Shelf_ASIP_Humr.blend). The shelf, mounting adapter and receiver share the front-casting origin. Align their roots directly. Choose one whip and either the carrier or the mount.
+The ten [Reforger FBXs](Reforger/) are rest-pose exports. Keep [Data](Reforger/Data/) alongside them. The long antenna and vehicle shelf have separate source files, [Antenna_AS4266.blend](Antenna_AS4266.blend) and [Shelf_ASIP_Humr.blend](Shelf_ASIP_Humr.blend). The shelf, mounting adapter and receiver share the front-casting origin. Align their roots directly. Use the loose whip and handset for the portable installation.
+
+[Audio_LS671.blend](Audio_LS671.blend) fits the LS-671, clipped H-250, coil, RF elbow and vehicle leads to that same origin. The receiver, shelf and adapter in the reference collection are for checking fit. Export only the audio rig and its five meshes. The controls use `i_ls_switch`, `i_ls_lamp`, `i_ls_volume` (turn and pull), `i_handset` and `i_ptt`. Use the matching MX12275 and H250 maps. The darker game paint and satin hardware share those existing texture sets. The updated MX12275 maps include the speaker markings.
 
 | Visual triangles, excluding collision | LOD 0 | LOD 1 | LOD 2 | LOD 3 | LOD 4 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Receiver and LCD](Reforger/Radio_RT1523.fbx) | 26,970 | 8,018 | 950 | 254 | 12 |
 | [MX-12275 mount](Reforger/Mount_MX12275.fbx) | 25,186 | 9,620 | 1,240 | 352 | 36 |
 | [HMMWV shelf](Reforger/Shelf_ASIP_Humr.fbx) | 6,540 | 3,264 | 248 | 60 | 36 |
+| [LS-671, H-250 and vehicle leads](Reforger/Audio_LS671.fbx) | 26,092 | 8,266 | 872 | 192 | 48 |
+| Complete vehicle assembly | 84,788 | 29,168 | 3,310 | 858 | 132 |
 | [ASIP carrier](Reforger/Carrier_ASIP.fbx) | 14,504 | 3,824 | 616 | 156 | 12 |
 | [AS-3683 whip](Reforger/Antenna_AS3683.fbx) | 4,052 | 1,810 | 200 | 96 | 38 |
 | [AS-4266 whip](Reforger/Antenna_AS4266.fbx) | 5,988 | 2,364 | 292 | 104 | 34 |
