@@ -23,6 +23,7 @@ class GC_StaticSentrySettings
 class GC_StaticSentryPost : Managed
 {
 	protected static const int UPDATE_MS = 250;
+	protected static const float RETURN_RETRY_SECONDS = 5;
 
 	protected ref GC_StaticSentrySettings m_Settings;
 	protected GC_LobbyGameMode m_Mode;
@@ -35,6 +36,7 @@ class GC_StaticSentryPost : Managed
 	protected float m_fHeading;
 	protected float m_fDownUntil;
 	protected float m_fNextDuck;
+	protected float m_fNextReturn;
 
 	// Set while the extra settings act on the character's AI.
 	protected SCR_AIUtilityComponent m_Utility;
@@ -86,12 +88,6 @@ class GC_StaticSentryPost : Managed
 		if (GetGame() && GetGame().GetCallqueue())
 			GetGame().GetCallqueue().Remove(Update);
 		Release();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	vector GetPost()
-	{
-		return m_vPost;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -160,15 +156,18 @@ class GC_StaticSentryPost : Managed
 		if (m_bAtPost)
 		{
 			LockMovement();
-			if (m_Settings.m_bFightFromPost)
-			{
-				DropErrands();
-				StayReady();
-			}
 		}
 		else
 		{
 			ReleaseMovementLock();
+			WalkBack();
+		}
+
+		// Also on the way back, or a fight draws him further and further away.
+		if (m_Settings.m_bFightFromPost)
+		{
+			DropErrands();
+			StayReady();
 		}
 
 		if (m_Settings.m_bDuck && !m_Controller.IsUnconscious())
@@ -213,7 +212,18 @@ class GC_StaticSentryPost : Managed
 		if (vector.DistanceXZ(m_Character.GetOrigin(), m_vPost) > m_Settings.m_fReturnDistance)
 			return false;
 
-		return m_bAtPost || !m_Utility.FindActionOfType(SCR_AIMoveIndividuallyBehavior);
+		return m_bAtPost || !m_Utility.FindActionOfType(GC_StaticSentryReturnBehavior);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void WalkBack()
+	{
+		float now = GetGame().GetWorld().GetWorldTime() / 1000;
+		if (now < m_fNextReturn || m_Utility.FindActionOfType(GC_StaticSentryReturnBehavior))
+			return;
+
+		m_fNextReturn = now + RETURN_RETRY_SECONDS;
+		m_Utility.AddAction(new GC_StaticSentryReturnBehavior(m_Utility, null, m_vPost, GC_StaticSentryReturnBehavior.PRIORITY, radius: 0.5));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -232,7 +242,7 @@ class GC_StaticSentryPost : Managed
 			config.m_Reaction_RetreatFromTarget = null;
 		}
 
-		if (m_Settings.m_fReturnDistance > 0 || m_Settings.m_fWatchAngle > 0)
+		if (m_Settings.m_fWatchAngle > 0)
 		{
 			GC_StaticSentryBehavior behavior = new GC_StaticSentryBehavior(utility, null);
 			behavior.m_Post = this;
@@ -246,6 +256,7 @@ class GC_StaticSentryPost : Managed
 		if (m_Utility)
 		{
 			m_Utility.SetStateAllActionsOfType(GC_StaticSentryBehavior, EAIActionState.FAILED);
+			m_Utility.SetStateAllActionsOfType(GC_StaticSentryReturnBehavior, EAIActionState.FAILED);
 			SCR_AIConfigComponent config = m_Utility.m_ConfigComponent;
 			if (m_AttackReaction && config && config.m_Reaction_SelectedTargetChanged == m_AttackReaction)
 			{
@@ -303,11 +314,13 @@ class GC_StaticSentryPost : Managed
 		m_Utility.SetStateAllActionsOfType(SCR_AIMoveAndInvestigateBehavior, EAIActionState.FAILED);
 		m_Utility.SetStateAllActionsOfType(SCR_AIMoveInFormationBehavior, EAIActionState.FAILED);
 		m_Utility.SetStateAllActionsOfType(SCR_AIAvoidCharacterBehavior, EAIActionState.FAILED);
-		m_Utility.SetStateAllActionsOfType(SCR_AIMoveFromDangerBehavior, EAIActionState.FAILED, true);
+		// Off the post he is free to run from a grenade.
+		if (m_bAtPost)
+			m_Utility.SetStateAllActionsOfType(SCR_AIMoveFromDangerBehavior, EAIActionState.FAILED, true);
 
 		// Covering fire and watching for the source of a shot include a search for cover.
 		SCR_AIBehaviorBase behavior = m_Utility.GetCurrentBehavior();
-		if (behavior)
+		if (behavior && !SCR_AIMoveFromDangerBehavior.Cast(behavior))
 			behavior.m_bUseCombatMove = false;
 	}
 
@@ -371,7 +384,18 @@ class GC_StaticSentryTargetReaction : SCR_AITargetReaction_SelectedTargetChanged
 	}
 }
 
-//! What a sentry does while nothing else is going on: walk back to the post and watch the sector.
+//! The walk back to the post. Enemies he can shoot at come first, looking for the source of shots doesn't.
+class GC_StaticSentryReturnBehavior : SCR_AIMoveIndividuallyBehavior
+{
+	static const float PRIORITY = PRIORITY_BEHAVIOR_ATTACK_NOT_SELECTED + 1;
+
+	//------------------------------------------------------------------------------------------------
+	void GC_StaticSentryReturnBehavior(SCR_AIUtilityComponent utility, SCR_AIActivityBase groupActivity, vector pos, float priority = PRIORITY_BEHAVIOR_MOVE_INDIVIDUALLY, float priorityLevel = PRIORITY_LEVEL_NORMAL, IEntity ent = null, float radius = 1.0)
+	{
+	}
+}
+
+//! What a sentry does while nothing else is going on: watch the sector.
 class GC_StaticSentryBehavior : SCR_AIWaitBehavior
 {
 	// Above idling, below looking for the source of a shot.
@@ -379,7 +403,6 @@ class GC_StaticSentryBehavior : SCR_AIWaitBehavior
 
 	GC_StaticSentryPost m_Post;
 	protected float m_fNextLook;
-	protected float m_fNextReturn;
 
 	//------------------------------------------------------------------------------------------------
 	void GC_StaticSentryBehavior(SCR_AIUtilityComponent utility, SCR_AIActivityBase groupActivity)
@@ -398,17 +421,6 @@ class GC_StaticSentryBehavior : SCR_AIWaitBehavior
 		GC_StaticSentrySettings settings = m_Post.GetSettings();
 		float now = GetGame().GetWorld().GetWorldTime() / 1000;
 		vector place = m_Utility.m_OwnerEntity.GetOrigin();
-		vector post = m_Post.GetPost();
-		if (settings.m_fReturnDistance > 0 && vector.DistanceXZ(place, post) > settings.m_fReturnDistance)
-		{
-			if (now < m_fNextReturn)
-				return;
-
-			m_fNextReturn = now + 20;
-			m_Utility.AddAction(new SCR_AIMoveIndividuallyBehavior(m_Utility, null, post, PRIORITY + 0.5, radius: 0.5));
-			return;
-		}
-
 		if (settings.m_fWatchAngle <= 0 || now < m_fNextLook || !m_Utility.m_LookAction)
 			return;
 
