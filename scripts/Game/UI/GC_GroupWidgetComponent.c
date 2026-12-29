@@ -100,7 +100,7 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 
 	//------------------------------------------------------------------------------------------------
 	//! Binds this presentation to one authoritative base-game group.
-	void SetGroup(SCR_AIGroup group, GC_Slot previewedSlot = null)
+	void SetGroup(SCR_AIGroup group, GC_Slot previewedSlot, GC_Lobby_SlottingMenu menu)
 	{
 		m_PreviewedSlot = null;
 		if (previewedSlot && previewedSlot.GetGroup() == group)
@@ -115,6 +115,7 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 		m_Group = group;
 		if (m_GroupHeaderContext)
 			m_GroupHeaderContext.SetGroup(group, this);
+		GC_GroupVehicleComponent.Populate(m_wRoot.FindAnyWidget("SquadVehicleStrip"), group, menu);
 		SetCollapsed(false);
 		Refresh();
 	}

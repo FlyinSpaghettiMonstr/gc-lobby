@@ -15,6 +15,9 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	protected ImageWidget m_wSlotViewToggleImage;
     protected FactionKey m_SelectedFactionKey;
     protected ItemPreviewWidget m_wPlayerRender;
+	protected ItemPreviewWidget m_wVehicleRender;
+	protected TextWidget m_wVehicleName;
+	protected GC_GroupVehicleComponent m_PreviewedVehicle;
     protected Widget m_wPreviewInteractionArea;
     protected Widget m_wLoadoutInventory;
 	protected GC_LobbyInventoryPreviewComponent m_InventoryPreview;
@@ -500,8 +503,14 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			return;
 		}
 
-        if (m_wPlayerRender && m_wPlayerRender.IsVisible())
-            CenterPlayerPreview();
+		if (m_PreviewedVehicle)
+		{
+			CenterPreview(m_wVehicleRender);
+			return;
+		}
+
+		if (m_wPlayerRender && m_wPlayerRender.IsVisible())
+			CenterPreview(m_wPlayerRender);
 
         if (!m_CharacterWidgetHelper || !m_PreviewManager || !m_PlayerRenderAttributes)
             return;
@@ -614,6 +623,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusLost()
 	{
+		EndVehiclePreview();
 		HideGuide();
 		if (m_CharacterWidgetHelper)
 			m_CharacterWidgetHelper.ResetInput();
@@ -683,6 +693,9 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			m_LobbyManager.m_OnPlayerRoleChanged.Remove(OnPlayerRoleChanged);
 		}
 
+		EndVehiclePreview();
+		m_wVehicleRender = null;
+		m_wVehicleName = null;
         m_PreviewEntity = null;
 		m_PreviewedSlot = null;
 		m_InspectedSlot = null;
@@ -1030,7 +1043,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 
 			groupWidget.m_OnSlotHovered.Insert(OnSlotHovered);
 			groupWidget.m_OnSlotHoverEnded.Insert(OnSlotHoverEnded);
-			groupWidget.SetGroup(group, m_PreviewedSlot);
+			groupWidget.SetGroup(group, m_PreviewedSlot, this);
 			groupWidget.SetCollapsed(m_aCollapsedGroups.Contains(group));
 			groupWidget.m_OnCollapseChanged.Insert(UpdateSlotViewToggle);
             m_aGroupCards.Insert(groupCard);
@@ -1101,6 +1114,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 
 	protected void ClearGroupCards()
 	{
+		EndVehiclePreview();
 		foreach (Widget groupCard : m_aGroupCards)
 		{
 			if (groupCard)
@@ -1151,6 +1165,8 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		}
 
         m_wPlayerRender = ItemPreviewWidget.Cast(m_wRoot.FindAnyWidget("playerRender"));
+		m_wVehicleRender = ItemPreviewWidget.Cast(m_wRoot.FindAnyWidget("VehicleRender"));
+		m_wVehicleName = TextWidget.Cast(m_wRoot.FindAnyWidget("VehicleName"));
         m_wPreviewInteractionArea = m_wRoot.FindAnyWidget("LoadoutPreview");
         if (!m_wPlayerRender)
         {
@@ -1188,6 +1204,52 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		RefreshLoadoutPreview();
     }
 
+	//------------------------------------------------------------------------------------------------
+	//! Keep the inspected character and its camera intact underneath the temporary vehicle view.
+	void ShowVehiclePreview(GC_GroupVehicleComponent vehicle, ResourceName prefab, string name)
+	{
+		if (!vehicle || vehicle == m_PreviewedVehicle || !m_PreviewManager || !m_wVehicleRender || !m_wVehicleName)
+			return;
+
+		if ((m_InventoryDetail && m_InventoryDetail.IsOpen()) || (m_CharacterWidgetHelper && m_CharacterWidgetHelper.IsManipulatingPreview()))
+			return;
+
+		if (m_PreviewedVehicle)
+			m_PreviewedVehicle.SetHighlighted(false);
+		else if (m_PreviewedSlot)
+			HighlightSlot(null);
+		m_PreviewedVehicle = vehicle;
+		vehicle.SetHighlighted(true);
+		m_PendingHoveredSlot = null;
+		m_wPlayerRender.SetVisible(false);
+		if (m_wLoadoutInventory)
+			m_wLoadoutInventory.SetVisible(false);
+
+		CenterPreview(m_wVehicleRender);
+		m_wVehicleName.SetText(name);
+		m_wVehicleName.SetVisible(true);
+		m_wVehicleRender.SetVisible(true);
+		m_PreviewManager.SetPreviewItemFromPrefab(m_wVehicleRender, prefab, null, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void EndVehiclePreview(GC_GroupVehicleComponent vehicle = null)
+	{
+		if (!m_PreviewedVehicle || (vehicle && m_PreviewedVehicle != vehicle))
+			return;
+
+		m_PreviewedVehicle.SetHighlighted(false);
+		m_PreviewedVehicle = null;
+		m_wVehicleRender.SetVisible(false);
+		m_wVehicleName.SetVisible(false);
+		if (m_PreviewedSlot)
+			HighlightSlot(m_PreviewedSlot);
+		m_wPlayerRender.SetVisible(m_PreviewedSlot != null);
+		if (m_wLoadoutInventory)
+			m_wLoadoutInventory.SetVisible(m_PreviewedSlot != null);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnSlotHovered(GC_Slot slot)
 	{
 		if (!slot)
@@ -1203,6 +1265,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		}
 
 		m_PendingHoveredSlot = null;
+		EndVehiclePreview();
 		m_InspectedSlot = slot;
 		ShowSlotPreview(slot);
 	}
@@ -1260,10 +1323,10 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 
 		SetPreviewedSlot(slot);
 		ResetPreviewState();
-		CenterPlayerPreview();
-		m_wPlayerRender.SetVisible(true);
+		CenterPreview(m_wPlayerRender);
+		m_wPlayerRender.SetVisible(!m_PreviewedVehicle);
 		if (m_wLoadoutInventory)
-			m_wLoadoutInventory.SetVisible(true);
+			m_wLoadoutInventory.SetVisible(!m_PreviewedVehicle);
 
 		m_PreviewManager.SetPreviewItemFromPrefab(m_wPlayerRender, prefab, null, true);
 		m_PreviewEntity = m_PreviewManager.ResolvePreviewEntityForPrefab(prefab);
@@ -1284,6 +1347,13 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			return;
 
 		m_PreviewedSlot = slot;
+		if (!m_PreviewedVehicle)
+			HighlightSlot(slot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HighlightSlot(GC_Slot slot)
+	{
 		foreach (Widget card : m_aGroupCards)
 		{
 			GC_GroupWidgetComponent group = GC_GroupWidgetComponent.Cast(card.FindHandler(GC_GroupWidgetComponent));
@@ -1331,7 +1401,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 
 	//------------------------------------------------------------------------------------------------
 	//! The renderer and hit area live in separate layers. Follow the actual column after layout and DPI changes.
-	protected void CenterPlayerPreview()
+	protected void CenterPreview(ItemPreviewWidget render)
 	{
 		if (!m_wPreviewInteractionArea)
 			return;
@@ -1345,10 +1415,10 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			return;
 
 		float layerX, layerY;
-		m_wPlayerRender.GetParent().GetScreenPos(layerX, layerY);
+		render.GetParent().GetScreenPos(layerX, layerY);
 		float centerX = GetGame().GetWorkspace().DPIUnscale(columnX + columnWidth * 0.5 - layerX);
-		if (!float.AlmostEqual(FrameSlot.GetPosX(m_wPlayerRender), centerX))
-			FrameSlot.SetPosX(m_wPlayerRender, centerX);
+		if (!float.AlmostEqual(FrameSlot.GetPosX(render), centerX))
+			FrameSlot.SetPosX(render, centerX);
 	}
 
     protected void LoadPreviewAttributes(IEntity entity)

@@ -292,6 +292,17 @@ symbol from the default set, leave **Icon** blank and enter a name such as
 Groups have an optional **GC Lobby > GC Description** field (`m_sGC_Description`)
 for labels such as "Weapons team". Slotting cards show it below the callsign in
 smaller text; blank descriptions are hidden. It does not replace the callsign.
+
+For squad vehicles, select a playable group in World Editor and add one vehicle
+`.et` per entry under **GC Lobby > GC Vehicle Previews** (`m_aGC_VehiclePreviews`).
+Pick the prefab directly. You don't need to place or name a vehicle for the
+preview. Repeating the same prefab adds to its count. An empty list falls back
+to the group's existing **Group Vehicles** assignments, if any.
+
+Hover or focus a vehicle icon beside the player count to see the model and
+its name. Moving away restores the previous loadout view. These previews
+don't spawn vehicles in the mission, reserve seats or restrict access.
+
 Use **Plugins > GC > Open Wiki** to open the
 [GC mission-making wiki](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions/wiki)
 in your default browser.

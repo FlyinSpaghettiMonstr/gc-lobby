@@ -105,6 +105,19 @@ VerticalLayoutWidgetClass {
                 }
                }
               }
+              SizeLayoutWidgetClass {
+               Name "SquadVehicleStrip"
+               Slot LayoutSlot { VerticalAlign 1 Padding 4 0 12 0 }
+               "Is Visible" 0
+               AllowMaxDesiredWidth 1
+               MaxDesiredWidth 190
+               {
+                WrapLayoutWidgetClass {
+                 Name "SquadVehicles"
+                 Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 1 }
+                }
+               }
+              }
               VerticalLayoutWidgetClass "{6A2500010000000F}" {
                Name "PlayerCounter"
                "Ignore Cursor" 1

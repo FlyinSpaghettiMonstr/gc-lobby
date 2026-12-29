@@ -1,0 +1,70 @@
+ButtonWidgetClass {
+ Name "SquadVehicle"
+ Slot WrapLayoutWidgetSlot { Padding 0 0 3 0 }
+ Color 1 1 1 0
+ components {
+  GC_GroupVehicleComponent {}
+ }
+ {
+  OverlayWidgetClass {
+   Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+   "Ignore Cursor" 1
+   {
+    ImageWidgetClass {
+     Name "VehicleHighlight"
+     Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+     "Is Visible" 0
+     "Ignore Cursor" 1
+     Color 0.9 0.68 0.27 0.45
+     Size 0 0
+    }
+    HorizontalLayoutWidgetClass {
+     Slot OverlayWidgetSlot { HorizontalAlign 1 VerticalAlign 1 }
+     "Ignore Cursor" 1
+     {
+      SizeLayoutWidgetClass {
+       Slot LayoutSlot { VerticalAlign 1 }
+       "Ignore Cursor" 1
+       AllowWidthOverride 1
+       WidthOverride 58
+       AllowHeightOverride 1
+       HeightOverride 44
+       {
+        FrameWidgetClass {
+         Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 3 }
+         "Ignore Cursor" 1
+         Clipping False
+         {
+          ImageWidgetClass {
+           Name "VehicleIcon"
+           Slot FrameWidgetSlot {
+            Anchor 0.5 0.5 0.5 0.5
+            Alignment 0.5 0.5
+            OffsetLeft 0
+            OffsetTop 0
+            SizeX 76
+            SizeY 76
+            OffsetRight -76
+            OffsetBottom -76
+           }
+           "Ignore Cursor" 1
+           Texture "{943873C801ED95B8}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Offroad.edds"
+          }
+         }
+        }
+       }
+      }
+      TextWidgetClass {
+       Name "VehicleCount"
+       Slot LayoutSlot { VerticalAlign 1 Padding 0 0 9 0 }
+       "Ignore Cursor" 1
+       "Is Visible" 0
+       "Font Size" 19
+       Text ""
+      }
+     }
+    }
+   }
+  }
+ }
+}

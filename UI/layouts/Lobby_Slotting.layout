@@ -76,6 +76,24 @@ FrameWidgetClass {
          "Ignore Cursor" 1
          "Is Visible" 0
         }
+        ItemPreviewWidgetClass {
+         Name "VehicleRender"
+         Slot FrameWidgetSlot {
+          Anchor 0 0.46 0 0.46
+          Alignment 0.48 0.5
+          OffsetLeft 0
+          OffsetTop 0
+          SizeX 1810
+          SizeY 925
+          OffsetRight -1810
+          OffsetBottom -925
+         }
+         "Ignore Cursor" 1
+         "Is Visible" 0
+         "Use clear color" 1
+         "Clear Color" 0 0 0 0
+         "Blend mode" Blend
+        }
        }
       }
       HorizontalLayoutWidgetClass "{6A16118381DD1F08}" {
@@ -228,6 +246,17 @@ FrameWidgetClass {
                "Is Visible" 0
               }
              }
+            }
+            TextWidgetClass {
+             Name "VehicleName"
+             Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 2 Padding 14 0 14 42 }
+             "Ignore Cursor" 1
+             "Is Visible" 0
+             Text ""
+             "Horizontal Alignment" Center
+             "Font Size" 28
+             "Min Font Size" 20
+             FontProperties FontProperties { OutlineSize 1 OutlineColor 0 0 0 1 }
             }
             SizeLayoutWidgetClass : "{6A73000000000001}UI/layouts/Admin/Lobby_AllSlotLocks.layout" {
              Name "SlotControls"

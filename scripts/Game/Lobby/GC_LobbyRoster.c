@@ -56,11 +56,25 @@ class GC_JipGroupPresentation
 	string m_sCompany;
 	string m_sPlatoon;
 	string m_sSquad;
+	ref array<ResourceName> m_aVehiclePreviews;
 
 	bool Read(ScriptBitReader reader)
 	{
-		return reader.ReadString(m_sCallsign) && reader.ReadString(m_sDescription)
-			&& reader.ReadString(m_sCompany) && reader.ReadString(m_sPlatoon) && reader.ReadString(m_sSquad);
+		int count;
+		if (!reader.ReadString(m_sCallsign) || !reader.ReadString(m_sDescription)
+			|| !reader.ReadString(m_sCompany) || !reader.ReadString(m_sPlatoon) || !reader.ReadString(m_sSquad)
+			|| !reader.ReadInt(count) || count < 0)
+			return false;
+
+		m_aVehiclePreviews = {};
+		for (int i; i < count; i++)
+		{
+			ResourceName prefab;
+			if (!reader.ReadResourceName(prefab))
+				return false;
+			m_aVehiclePreviews.Insert(prefab);
+		}
+		return true;
 	}
 }
 

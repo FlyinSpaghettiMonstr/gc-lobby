@@ -60,6 +60,9 @@ modded class SCR_AIGroup : ChimeraAIGroup
 	[Attribute("", UIWidgets.EditBox, "Description shown below the group call sign, for example Weapons team.", category: "GC Lobby")]
 	protected string m_sGC_Description;
 
+	[Attribute("", UIWidgets.ResourceNamePicker, "Vehicles shown in the squad header. Add one prefab per vehicle. These previews do not spawn or reserve vehicles. Leave empty to show the group's existing Group Vehicles.", "et", category: "GC Lobby")]
+	protected ref array<ResourceName> m_aGC_VehiclePreviews;
+
 	[Attribute("", UIWidgets.EditBox, "Display this name instead of the faction call sign. Company, platoon and squad indices still determine roster and spawn order.", category: "GC Lobby")]
 	protected string m_sGC_ManualCallsign;
 
@@ -116,6 +119,10 @@ modded class SCR_AIGroup : ChimeraAIGroup
 		writer.WriteString(m_iGC_CallsignCompany);
 		writer.WriteString(m_iGC_CallsignPlatoon);
 		writer.WriteString(m_iGC_CallsignSquad);
+		array<ResourceName> vehicles = GC_GetVehiclePreviews();
+		writer.WriteInt(vehicles.Count());
+		foreach (ResourceName prefab : vehicles)
+			writer.WriteResourceName(prefab);
 	}
 
 	void GC_ApplyGroupPresentation(GC_JipGroupPresentation presentation)
@@ -125,6 +132,39 @@ modded class SCR_AIGroup : ChimeraAIGroup
 		m_iGC_CallsignCompany = presentation.m_sCompany;
 		m_iGC_CallsignPlatoon = presentation.m_sPlatoon;
 		m_iGC_CallsignSquad = presentation.m_sSquad;
+		m_aGC_VehiclePreviews = presentation.m_aVehiclePreviews;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Only the authority can reliably resolve placed vehicles outside the client's streaming range.
+	array<ResourceName> GC_GetVehiclePreviews()
+	{
+		array<ResourceName> vehicles = {};
+		if (!GC_LobbyGameMode.GetGameMode() || m_bGC_Duplicate)
+			return vehicles;
+
+		if (m_aGC_VehiclePreviews && !m_aGC_VehiclePreviews.IsEmpty())
+			return m_aGC_VehiclePreviews;
+
+		if (!Replication.IsServer() || !m_aStaticVehicles || m_aStaticVehicles.IsEmpty())
+			return vehicles;
+
+		array<Vehicle> seen = {};
+		foreach (string name : m_aStaticVehicles)
+		{
+			if (name.IsEmpty())
+				continue;
+
+			Vehicle vehicle = Vehicle.Cast(GetWorld().FindEntityByName(name));
+			if (!vehicle || seen.Contains(vehicle))
+				continue;
+
+			seen.Insert(vehicle);
+			ResourceName prefab = SCR_ResourceNameUtils.GetPrefabName(vehicle);
+			if (!prefab.IsEmpty())
+				vehicles.Insert(prefab);
+		}
+		return vehicles;
 	}
 
 	//------------------------------------------------------------------------------------------------
