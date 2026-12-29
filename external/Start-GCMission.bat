@@ -192,6 +192,13 @@ public sealed class GcNativeBlock
         return result.ToArray();
     }
 
+    public string[] ProjectDependencies()
+    {
+        // Chernarus Minus and Minus Building Pack serialize unused slots as "".
+        // Mission requirements and nonempty project dependencies still need valid GUIDs.
+        return Array.FindAll(Strings("Dependencies"), id => id.Length != 0);
+    }
+
     public IEnumerable<GcNativeBlock> Rows(string type)
     {
         for (int i = first; i < end; i++)
@@ -559,7 +566,7 @@ function Get-GitHubMission($requested) {
         Set-Field $data githubOwner $ownerId
         Set-Field $data githubHeaderTextHash (Get-SourceTextHash $headerFile)
         $owner = [GcNativeBlock]::Read($projectFile,'GameProject')
-        Set-Field $data githubOwnerDependencies @($owner.Strings('Dependencies') | Sort-Object -Unique)
+        Set-Field $data githubOwnerDependencies @($owner.ProjectDependencies() | Sort-Object -Unique)
         Write-Host "Using GC Missions Dev header at $revision (Workshop addon $ownerId)."
         return $data
     } catch {
@@ -833,7 +840,7 @@ function Get-Projects($paths, $directories) {
         if ($index.ContainsKey($id) -or $name -notmatch '^[a-z0-9_.-]{1,128}$' -or $name -in @('.','..')) {
             throw "Invalid or duplicate addon project $name/$id"
         }
-        $index[$id] = [pscustomobject]@{name=$name; directory=(Split-Path $path); dependencies=$native.Strings('Dependencies')}
+        $index[$id] = [pscustomobject]@{name=$name; directory=(Split-Path $path); dependencies=$native.ProjectDependencies()}
     }
     $index
 }

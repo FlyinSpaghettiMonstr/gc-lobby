@@ -46,6 +46,15 @@ class ServerPlanTests(unittest.TestCase):
         return make_plan(self.assignment, self.deployment, self.installed, ["0000000000000001"],
                          {"bindPort": 2010, "game": {"name": "test", "mods": [{"modId": "OLD"}]}}, mode)
 
+    def test_only_empty_project_dependency_slots_are_ignored(self):
+        original = self.paths[0].read_text()
+        self.paths[0].write_text(original.replace('Dependencies {', 'Dependencies { ""').replace(' } }', ' "" } }'))
+        self.assertEqual(projects(self.paths)["0000000000000001"]["dependencies"], ["0000000000000002"])
+        for bad in ('" "', '"invalid"'):
+            self.paths[0].write_text(original.replace('Dependencies {', 'Dependencies { ' + bad))
+            with self.assertRaisesRegex(ValueError, "Invalid addon GUID"):
+                projects(self.paths)
+
     def test_ace_and_rhs_do_not_add_compat_patch(self):
         ace, rhs, patch = "65AD7D0D9941A380", "595F2BF2F44836FB", "69D0C0E789FF456C"
         for key in (ace, rhs):

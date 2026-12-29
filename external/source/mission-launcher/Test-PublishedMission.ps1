@@ -115,6 +115,26 @@ try {
     $latest = '1.0.16'
     Assert-WorkshopMissionReady $root $launch
     Assert-WorkshopMissionReady (Join-Path $root 'cold') $launch
+
+    # Grey Dawn's terrain and its building pack both have empty dependency slots.
+    $terrain = Join-Path $root 'terrain.gproj'
+    $buildings = Join-Path $root 'buildings.gproj'
+    [IO.File]::WriteAllText($terrain, 'GameProject { ID "ChernarusMinus" GUID "665D1AA55B5D8076" Dependencies { "" "672166DE5926F11F" "" } }')
+    [IO.File]::WriteAllText($buildings, 'GameProject { ID "MinusBuildingPack" GUID "672166DE5926F11F" Dependencies { "" } }')
+    $installed = Get-Projects @($terrain,$buildings) @()
+    $resolved = Get-Dependencies $installed @('665D1AA55B5D8076')
+    if ($resolved.Count -ne 2 -or !$resolved.ContainsKey('672166DE5926F11F')) { throw 'Lost a real terrain dependency' }
+    [IO.File]::WriteAllText($buildings, 'GameProject { ID "MinusBuildingPack" GUID "672166DE5926F11F" Dependencies { " " } }')
+    try {
+        $installed = Get-Projects @($terrain,$buildings) @()
+        Get-Dependencies $installed @('665D1AA55B5D8076')
+        throw 'Accepted a nonempty malformed project dependency'
+    } catch { if ($_.Exception.Message -ne "Invalid addon GUID ' '") { throw } }
+    try {
+        Get-Dependencies $installed @('')
+        throw 'Accepted an empty mission requirement'
+    } catch { if ($_.Exception.Message -ne "Invalid addon GUID ''") { throw } }
+
     $config = Join-Path $root 'server.json'
     [IO.File]::WriteAllText($config, '{"game":{"mods":[]}}')
     [IO.File]::WriteAllText((Join-Path $root 'assignment.json'), '{"scenario":"{AAAAAAAAAAAAAAAA}Missions/Test.conf","world":"{CCCCCCCCCCCCCCCC}Worlds/Test.ent"}')

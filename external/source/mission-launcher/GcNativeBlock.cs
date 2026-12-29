@@ -121,6 +121,13 @@ public sealed class GcNativeBlock
         return result.ToArray();
     }
 
+    public string[] ProjectDependencies()
+    {
+        // Chernarus Minus and Minus Building Pack serialize unused slots as "".
+        // Mission requirements and nonempty project dependencies still need valid GUIDs.
+        return Array.FindAll(Strings("Dependencies"), id => id.Length != 0);
+    }
+
     public IEnumerable<GcNativeBlock> Rows(string type)
     {
         for (int i = first; i < end; i++)
