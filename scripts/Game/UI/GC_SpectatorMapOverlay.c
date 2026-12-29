@@ -354,7 +354,13 @@ class GC_SpectatorMapOverlay
 
 		int cursorX;
 		int cursorY;
-		WidgetManager.GetMousePos(cursorX, cursorY);
+		if (SCR_MapCursorInfo.isGamepad)
+		{
+			cursorX = m_Workspace.DPIScale(SCR_MapCursorInfo.x);
+			cursorY = m_Workspace.DPIScale(SCR_MapCursorInfo.y);
+		}
+		else
+			WidgetManager.GetMousePos(cursorX, cursorY);
 		float closestDistanceSq = 1000000000.0;
 		GC_SpectatorMapCharacterSymbol hoveredSymbol;
 		foreach (GC_SpectatorMapCharacterSymbol symbol : m_aVisibleSymbols)

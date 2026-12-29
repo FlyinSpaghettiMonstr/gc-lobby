@@ -345,12 +345,6 @@ class GC_PlayerListTabsComponent : SCR_ScriptedWidgetComponent
 			m_LocalController.m_OnControlledEntityChanged.Insert(OnBodyChanged);
 		UpdateVoiceAccess();
 		SetPlayerListActive(m_bPlayerListDefault);
-		if (m_bSpectatorFactions && m_LobbyManager.SpectatesTeammatesOnly())
-		{
-			voiceButtonWidget.SetVisible(false);
-			playerButtonWidget.SetVisible(false);
-			OnFactionTab(m_FactionListButton);
-		}
 		RefreshDeafenVisuals();
 	}
 
@@ -418,7 +412,9 @@ class GC_PlayerListTabsComponent : SCR_ScriptedWidgetComponent
 	{
 		bool wasAvailable = m_bVoiceAvailable;
 		m_bVoiceAvailable = m_LocalController && m_LobbyManager.CanUseLobbyVoiceChannels(m_LocalController.GetPlayerId());
-		m_VoiceChannelsButton.GetRootWidget().SetVisible(m_bVoiceAvailable);
+		bool teamOnly = m_bSpectatorFactions && m_LobbyManager.SpectatesTeammatesOnly();
+		m_VoiceChannelsButton.GetRootWidget().SetVisible(m_bVoiceAvailable && !teamOnly);
+		m_PlayerListButton.GetRootWidget().SetVisible(!teamOnly);
 		m_DeafenButton.GetRootWidget().GetParent().SetVisible(m_bVoiceAvailable);
 		if (wasAvailable && !m_bVoiceAvailable)
 			SetPlayerListActive(true);
@@ -501,15 +497,22 @@ class GC_PlayerListTabsComponent : SCR_ScriptedWidgetComponent
 	//------------------------------------------------------------------------------------------------
 	protected void OnFactionTab(SCR_ButtonBaseComponent button)
 	{
-		SetPlayerListActive(false);
+		// A hidden list must not remain reachable behind the faction panel.
 		m_wVoiceChannelList.SetVisible(false);
+		m_wPlayerList.SetVisible(false);
 		SetTabVisuals("VoiceChannelsButtonBackground", "VoiceChannelsButtonLabel", "VoiceChannelsButtonAccent", false);
+		SetTabVisuals("PlayerListButtonBackground", "PlayerListButtonLabel", "PlayerListButtonAccent", false);
 		SetTabVisuals("FactionListButtonBackground", "FactionListButtonLabel", "FactionListButtonAccent", true);
 		m_FactionList.SetActive(true);
 	}
 
 	protected void SetPlayerListActive(bool playerListActive)
 	{
+		if (m_bSpectatorFactions && m_LobbyManager.SpectatesTeammatesOnly())
+		{
+			OnFactionTab(m_FactionListButton);
+			return;
+		}
 		if (!m_bVoiceAvailable)
 			playerListActive = true;
 		if (m_FactionList)

@@ -22,10 +22,31 @@ class GC_LobbyMenuChat
 			return;
 
 		m_Panel = SCR_ChatPanel.Cast(panelWidget.FindHandler(SCR_ChatPanel));
+		if (m_Panel && GC_LobbyPhaseMenu.Cast(menu))
+		{
+			m_Panel.GetOnChatOpen().Insert(OnPhaseChatOpen);
+			m_Panel.GetOnChatClosed().Insert(OnPhaseChatClosed);
+		}
 		m_InputManager = GetGame().GetInputManager();
 		if (m_Panel && m_InputManager)
 			m_InputManager.AddActionListener("ChatToggle", EActionTrigger.DOWN, OnToggleRequested);
 		Show();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnPhaseChatOpen()
+	{
+		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
+		if (player && player.GC_WelcomeCurrent() && m_Menu && m_Menu.IsFocused())
+			player.GC_ReleaseWelcomeFocus();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnPhaseChatClosed()
+	{
+		GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(m_Menu);
+		if (phase && phase.IsFocused())
+			phase.QueueControllerFocus();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -76,6 +97,11 @@ class GC_LobbyMenuChat
 	//------------------------------------------------------------------------------------------------
 	void Stop()
 	{
+		if (m_Panel && GC_LobbyPhaseMenu.Cast(m_Menu))
+		{
+			m_Panel.GetOnChatOpen().Remove(OnPhaseChatOpen);
+			m_Panel.GetOnChatClosed().Remove(OnPhaseChatClosed);
+		}
 		Close();
 		if (m_InputManager)
 			m_InputManager.RemoveActionListener("ChatToggle", EActionTrigger.DOWN, OnToggleRequested);

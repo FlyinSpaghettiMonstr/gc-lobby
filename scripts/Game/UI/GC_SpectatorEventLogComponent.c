@@ -278,11 +278,23 @@ class GC_SpectatorEventLogComponent : SCR_ScriptedWidgetComponent
 		float scrollX, scrollY;
 		ScrollLayoutWidget scroll = ScrollLayoutWidget.Cast(m_wRoot.FindAnyWidget("EventScroll"));
 		scroll.GetSliderPosPixels(scrollX, scrollY);
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focused = workspace.GetFocusedWidget();
+		string focusName;
+		if (focused && focused.GetParent() == scroll.GetChildren() && !GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+			focusName = focused.GetName();
 		ClearRows();
 		m_aRows.Copy(rows);
 		AppendRows(0);
 		if (!m_bEveryone || m_bFocused)
 			scroll.SetSliderPosPixels(scrollX, scrollY);
+		if (!focusName.IsEmpty())
+		{
+			Widget restored = scroll.FindAnyWidget(focusName);
+			if (!restored)
+				restored = m_wRoot.FindAnyWidget("EventEveryone");
+			workspace.SetFocusedWidget(restored);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

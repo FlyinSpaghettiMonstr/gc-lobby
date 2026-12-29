@@ -38,7 +38,7 @@ FrameWidgetClass {
        }
       }
       PanelWidgetClass { Name "TableBackground" Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0 0 0 0 style full "Ignore Cursor" 1 }
-      PanelWidgetClass { Name "TableFocus" Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.08 style full "Ignore Cursor" 1 }
+      PanelWidgetClass { Name "TableFocus" Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 1 1 1 0.85 style outline_2px "Ignore Cursor" 1 }
       TextWidgetClass {
        Name "MissionName"
        Slot FrameWidgetSlot { Anchor 0 0 1 0 OffsetLeft 14 OffsetTop 12 OffsetRight 138 OffsetBottom -93 }
@@ -49,6 +49,7 @@ FrameWidgetClass {
       TextWidgetClass { Name "History" Slot FrameWidgetSlot { Anchor 1 1 1 1 OffsetLeft -220 OffsetTop -58 OffsetRight 14 OffsetBottom 8 } "Font Size" 19 "Horizontal Alignment" Right "Vertical Alignment" Center Wrap 1 "Ignore Cursor" 1 }
       ScrollLayoutWidgetClass {
        Name "DescriptionScroll"
+       components { GC_PhaseScrollComponent { m_sFocusRegion "VoteCard" m_bTryFindNewFocus 0 } }
        Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 14 OffsetTop 100 OffsetRight 14 OffsetBottom 14 }
        "Scrollbar Always Visible" 0
        {

@@ -35,6 +35,9 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	protected Widget m_wEventPanel;
 	protected GC_SlideOutComponent m_OptionsDrawer;
 	protected GC_SlideOutComponent m_PlayerDrawer;
+	protected GC_SlideOutComponent m_GamepadDrawer;
+	protected bool m_bDrawerWasPinned;
+	protected GC_SpectatorManualCamera m_PausedCamera;
 	protected GC_PlayerListTabsComponent m_PlayerTabs;
 	protected GC_LobbyPlayerController m_HealthController;
 
@@ -64,6 +67,10 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		if (m_InputManager)
 		{
 			m_InputManager.AddActionListener("GC_ToggleSpectatorInterface", EActionTrigger.DOWN, OnToggleSpectatorInterface);
+			m_InputManager.AddActionListener("EditorToggleUI", EActionTrigger.DOWN, OnGamepadToggleInterface);
+			m_InputManager.AddActionListener("EditorEntityMenu", EActionTrigger.DOWN, OnGamepadPlayers);
+			m_InputManager.AddActionListener("EditorToolbarMenu", EActionTrigger.DOWN, OnGamepadOptions);
+			m_InputManager.AddActionListener("MenuSelectHold", EActionTrigger.DOWN, OnGamepadContext);
 			m_InputManager.AddActionListener("GC_ToggleSpectatorProjectileTracers", EActionTrigger.DOWN, OnToggleProjectileTracers);
 			m_InputManager.AddActionListener("GC_ToggleSpectatorOutlines", EActionTrigger.DOWN, OnToggleOutlines);
 			m_InputManager.AddActionListener("GC_ToggleSpectatorKilledFrom", EActionTrigger.DOWN, OnToggleKilledFrom);
@@ -73,6 +80,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 			m_InputManager.AddActionListener("GC_SpectatorContextClick", EActionTrigger.UP, OpenMarkerContext);
 			m_InputManager.AddActionListener("ManualCameraLight", EActionTrigger.DOWN, OnToggleNightMode);
 			m_InputManager.AddActionListener("GC_SpectatorTeleport", EActionTrigger.DOWN, OnTeleportToCursor);
+			m_InputManager.AddActionListener("ManualCameraTeleport", EActionTrigger.DOWN, OnGamepadTeleport);
 		}
 
 		Widget root = GetRootWidget();
@@ -105,6 +113,8 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		m_wEventPanel = eventPanel;
 		m_OptionsDrawer = InitializeDrawer(root.FindAnyWidget("SpectatorOptionsSlideOut"));
 		m_PlayerDrawer = InitializeDrawer(root.FindAnyWidget("SpectatorPlayerSlideOut"));
+		GetGame().OnInputDeviceIsGamepadInvoker().Insert(OnInputDeviceChanged);
+		OnInputDeviceChanged(m_InputManager && !m_InputManager.IsUsingMouseAndKeyboard());
 		m_PlayerTabs = GC_PlayerListTabsComponent.Cast(root.FindAnyWidget("SpectatorPlayerListPanel").FindHandler(GC_PlayerListTabsComponent));
 		if (eventPanel)
 			m_EventLog = GC_SpectatorEventLogComponent.Cast(eventPanel.FindHandler(GC_SpectatorEventLogComponent));
@@ -152,6 +162,139 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		return drawer;
 	}
 
+	//------------------------------------------------------------------------------------------------
+	protected void OnInputDeviceChanged(bool gamepad)
+	{
+		if (!gamepad)
+			CloseGamepadDrawer();
+		UpdateDrawerHints(gamepad);
+		foreach (GC_SpectatorOptionButtonComponent option : m_aOptions)
+		{
+			Widget row = option.GetRootWidget();
+			Widget hint = row.FindAnyWidget("KeyHint");
+			if (!hint)
+				continue;
+			if (row.GetName() == "SpectatorInterfaceOptionButton")
+			{
+				SCR_InputButtonComponent button = SCR_InputButtonComponent.Cast(hint.FindHandler(SCR_InputButtonComponent));
+				if (!button)
+					continue;
+				if (gamepad)
+					button.SetAction("EditorToggleUI", EInputDeviceType.GAMEPAD);
+				else
+					button.SetAction("GC_ToggleSpectatorInterface", EInputDeviceType.KEYBOARD);
+			}
+			else
+				hint.SetVisible(!gamepad || row.GetName() == "SpectatorNightModeOptionButton");
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateDrawerHints(bool gamepad)
+	{
+		UpdateDrawerHint(m_PlayerDrawer, gamepad, "PlayerShortcut", "EditorEntityMenu");
+		UpdateDrawerHint(m_OptionsDrawer, gamepad, "OptionsShortcut", "EditorToolbarMenu");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateDrawerHint(GC_SlideOutComponent drawer, bool gamepad, string name, string action)
+	{
+		if (!drawer)
+			return;
+		Widget handle = drawer.GetRootWidget().FindAnyWidget("SlideOutHandle");
+		if (!handle)
+			return;
+		RichTextWidget hint = RichTextWidget.Cast(handle.FindAnyWidget(name));
+		if (!hint)
+			return;
+		handle.SetVisible(!gamepad || (!m_bSpectatorMapOpen && (!m_GamepadDrawer || drawer == m_GamepadDrawer)));
+		handle.FindAnyWidget("SlideOutArrow").SetVisible(!gamepad);
+		if (m_GamepadDrawer == drawer)
+			action = "MenuBack";
+		hint.SetVisible(gamepad);
+		if (gamepad)
+			hint.SetText("<action name='" + action + "'/>");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnGamepadPlayers()
+	{
+		OpenGamepadDrawer(m_PlayerDrawer, "FactionListButton");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnGamepadOptions()
+	{
+		// The camera light uses a modified press of the toolbar direction.
+		if (m_InputManager.GetActionValue("ManualCameraModifier") == 0)
+			OpenGamepadDrawer(m_OptionsDrawer, "SpectatorInterfaceOptionButton");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OpenGamepadDrawer(GC_SlideOutComponent drawer, string initialButton)
+	{
+		if (!drawer || !IsFocused() || !m_bInterfaceVisible || m_bSpectatorMapOpen || m_GamepadDrawer
+			|| !GC_LobbyManager.GetManager() || m_InputManager.IsUsingMouseAndKeyboard()
+			|| GetGame().GetMenuManager().IsAnyDialogOpen() || GetGame().GetWorkspace().GetModal()
+			|| (m_ChatPanel && m_ChatPanel.IsOpen()) || GC_ContextMenuComponent.IsOpen())
+			return;
+
+		Widget button = drawer.GetRootWidget().FindAnyWidget(initialButton);
+		if (!button)
+			return;
+		m_GamepadDrawer = drawer;
+		m_bDrawerWasPinned = drawer.IsPinned();
+		drawer.SetInitialPosition(true);
+		UpdateDrawerHints(true);
+		SuspendCamera();
+		m_InputManager.ActivateContext("GC_SpectatorPanels");
+		GetGame().GetWorkspace().SetFocusedWidget(button);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CloseGamepadDrawer()
+	{
+		if (!m_GamepadDrawer)
+			return;
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focus = workspace.GetFocusedWidget();
+		if (focus && (SCR_WidgetTools.InHierarchy(focus, m_GamepadDrawer.GetRootWidget())
+			|| (m_wEventPanel && SCR_WidgetTools.InHierarchy(focus, m_wEventPanel))))
+			workspace.SetFocusedWidget(null);
+		m_GamepadDrawer.SetInitialPosition(m_bDrawerWasPinned);
+		m_GamepadDrawer = null;
+		UpdateDrawerHints(!m_InputManager.IsUsingMouseAndKeyboard());
+		HideOptionTooltip();
+		ResumeCamera();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnGamepadContext()
+	{
+		if (m_GamepadDrawer && IsFocused() && GC_LobbyManager.GetManager())
+			GC_ContextMenuComponent.OpenFocused();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SuspendCamera()
+	{
+		GC_SpectatorManualCamera camera = GC_SpectatorManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
+		if (camera && camera.IsInputEnabled())
+		{
+			m_PausedCamera = camera;
+			camera.SetInputEnabled(false);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ResumeCamera()
+	{
+		if (m_PausedCamera)
+			m_PausedCamera.SetInputEnabled(true);
+		m_PausedCamera = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
@@ -173,7 +316,8 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 			m_EventLog.SetActive(false);
 		GetGame().GetCallqueue().Remove(OpenNativeChat);
 		GetGame().GetInputManager().RemoveActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, OnPauseMenuRequested);
-		GetGame().GetCallqueue().Remove(OpenPauseMenu);
+		GetGame().GetCallqueue().Remove(ShowPauseMenu);
+		CloseGamepadDrawer();
 		super.OnMenuFocusLost();
 		if (m_ChatPanel && m_ChatPanel.IsOpen())
 			SCR_ChatPanelManager.GetInstance().CloseChatPanel(m_ChatPanel);
@@ -189,6 +333,8 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 
 	override void OnMenuClose()
 	{
+		GetGame().OnInputDeviceIsGamepadInvoker().Remove(OnInputDeviceChanged);
+		CloseGamepadDrawer();
 		if (m_HealthController)
 			m_HealthController.m_OnGC_SpectatorHealth.Remove(RefreshHealthOptions);
 		foreach (GC_SpectatorOptionButtonComponent option : m_aOptions)
@@ -216,10 +362,14 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		if (m_SpectatorMapOverlay)
 			m_SpectatorMapOverlay.Destroy();
 
-		GetGame().GetCallqueue().Remove(OpenPauseMenu);
+		GetGame().GetCallqueue().Remove(ShowPauseMenu);
 		if (m_InputManager)
 		{
 			m_InputManager.RemoveActionListener("GC_ToggleSpectatorInterface", EActionTrigger.DOWN, OnToggleSpectatorInterface);
+			m_InputManager.RemoveActionListener("EditorToggleUI", EActionTrigger.DOWN, OnGamepadToggleInterface);
+			m_InputManager.RemoveActionListener("EditorEntityMenu", EActionTrigger.DOWN, OnGamepadPlayers);
+			m_InputManager.RemoveActionListener("EditorToolbarMenu", EActionTrigger.DOWN, OnGamepadOptions);
+			m_InputManager.RemoveActionListener("MenuSelectHold", EActionTrigger.DOWN, OnGamepadContext);
 			m_InputManager.RemoveActionListener("GC_ToggleSpectatorProjectileTracers", EActionTrigger.DOWN, OnToggleProjectileTracers);
 			m_InputManager.RemoveActionListener("GC_ToggleSpectatorOutlines", EActionTrigger.DOWN, OnToggleOutlines);
 			m_InputManager.RemoveActionListener("GC_ToggleSpectatorKilledFrom", EActionTrigger.DOWN, OnToggleKilledFrom);
@@ -229,6 +379,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 			m_InputManager.RemoveActionListener("GC_SpectatorContextClick", EActionTrigger.UP, OpenMarkerContext);
 			m_InputManager.RemoveActionListener("ManualCameraLight", EActionTrigger.DOWN, OnToggleNightMode);
 			m_InputManager.RemoveActionListener("GC_SpectatorTeleport", EActionTrigger.DOWN, OnTeleportToCursor);
+			m_InputManager.RemoveActionListener("ManualCameraTeleport", EActionTrigger.DOWN, OnGamepadTeleport);
 		}
 
 		HideOptionTooltip();
@@ -260,6 +411,8 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 
 		if (IsFocused())
 		{
+			if (m_GamepadDrawer && (!m_ChatPanel || !m_ChatPanel.IsOpen()))
+				m_InputManager.ActivateContext("GC_SpectatorPanels");
 			if (m_EventLog)
 				m_EventLog.UpdateHeaderDrag();
 			UpdateSpectatorHover();
@@ -340,6 +493,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 			m_EventLog.SetActive(visible && m_bEventLogEnabled);
 		if (!visible)
 		{
+			CloseGamepadDrawer();
 			if (m_PlayerTabs)
 				m_PlayerTabs.UpdateSpectatorHeaderHover(null);
 			GetGame().GetCallqueue().Remove(OpenNativeChat);
@@ -375,12 +529,24 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	{
 		if (!IsFocused() || !m_bInterfaceVisible || !GC_LobbyManager.GetManager())
 			return;
+		CloseGamepadDrawer();
 		ShowChat();
 		super.ChatToggle();
 	}
 
+	//------------------------------------------------------------------------------------------------
+	protected void OnGamepadToggleInterface()
+	{
+		// The existing keyboard binding fires on press, while EditorToggleUI fires on click.
+		if (m_InputManager && !m_InputManager.IsUsingMouseAndKeyboard())
+			OnToggleSpectatorInterface();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnToggleSpectatorInterface()
 	{
+		if (!IsFocused() || !GC_LobbyManager.GetManager())
+			return;
 		GC_LobbyPlayerController playerController = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		if (playerController)
 			playerController.ToggleSpectatorInterface();
@@ -388,7 +554,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 
 	protected void OnToggleSpectatorMap()
 	{
-		if (m_bTeamView || !m_bInterfaceVisible || !IsFocused())
+		if (m_bTeamView || !m_bInterfaceVisible || !IsFocused() || GC_ContextMenuComponent.IsOpen() || (m_ChatPanel && m_ChatPanel.IsOpen()))
 			return;
 
 		if (m_bSpectatorMapOpen)
@@ -427,13 +593,13 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		}
 
 		m_wMapFrame.SetVisible(true);
+		CloseGamepadDrawer();
 		m_MapEntity.OpenMap(mapConfig);
 		m_bSpectatorMapOpen = true;
+		UpdateDrawerHints(!m_InputManager.IsUsingMouseAndKeyboard());
 		if (m_EventLog)
 			m_EventLog.SetMapOpen(true);
-		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
-			camera.SetInputEnabled(false);
+		SuspendCamera();
 		if (m_SpectatorMapOverlay)
 			m_SpectatorMapOverlay.Update(0.0, true);
 		PrintFormat("GC | Spectator Map | opened config=%1 markers=%2 drawings=%3", mapConfigPath, m_MapEntity.GetMapUIComponent(SCR_MapMarkersUI) != null, m_MapEntity.GetMapUIComponent(SCR_MapDrawingUI) != null);
@@ -454,15 +620,15 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		if (m_wMapFrame)
 			m_wMapFrame.SetVisible(false);
 
-		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
-			camera.SetInputEnabled(true);
+		ResumeCamera();
+		UpdateDrawerHints(!m_InputManager.IsUsingMouseAndKeyboard());
 		Print("GC | Spectator Map | closed");
 	}
 
 	protected void OnSpectatorMapSelect(float value, EActionTrigger reason)
 	{
-		if (!m_bSpectatorMapOpen || !m_SpectatorMapOverlay)
+		if (!m_bSpectatorMapOpen || !m_SpectatorMapOverlay || !IsFocused() || !GC_LobbyManager.GetManager()
+			|| !m_MapEntity || !m_MapEntity.IsOpen() || m_MapEntity.GetMapConfig().RootWidgetRef != m_wMapFrame)
 			return;
 
 		// Refresh the hit test during the input callback so a fast mouse move and
@@ -699,12 +865,26 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		UpdateBooleanOption("EventLog", m_bEventLogEnabled);
 		if (m_EventLog)
 			m_EventLog.SetActive(m_bEventLogEnabled && m_bInterfaceVisible);
+		if (m_GamepadDrawer && IsFocused())
+		{
+			Widget focus = GetRootWidget().FindAnyWidget("SpectatorEventLogOptionButton");
+			if (m_bEventLogEnabled)
+				focus = GetRootWidget().FindAnyWidget("EventEveryone");
+			GetGame().GetWorkspace().SetFocusedWidget(focus);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnGamepadTeleport()
+	{
+		if (!m_InputManager.IsUsingMouseAndKeyboard())
+			OnTeleportToCursor();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void OnTeleportToCursor()
 	{
-		if (m_bTeamView || !IsFocused() || !GC_LobbyManager.GetManager())
+		if (m_bTeamView || !IsFocused() || !GC_LobbyManager.GetManager() || !m_HealthController || m_GamepadDrawer)
 			return;
 		BaseWorld world = GetGame().GetWorld();
 		CameraManager cameraManager = GetGame().GetCameraManager();
@@ -720,13 +900,16 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 		{
 			if (!mapEntity || !mapEntity.IsOpen() || mapEntity.GetMapConfig().RootWidgetRef != m_wMapFrame)
 				return;
-			int mouseX;
-			int mouseY;
-			WidgetManager.GetMousePos(mouseX, mouseY);
-
 			float worldX;
 			float worldZ;
-			mapEntity.ScreenToWorld(mouseX, mouseY, worldX, worldZ);
+			if (m_InputManager.IsUsingMouseAndKeyboard())
+			{
+				int mouseX, mouseY;
+				WidgetManager.GetMousePos(mouseX, mouseY);
+				mapEntity.ScreenToWorld(mouseX, mouseY, worldX, worldZ);
+			}
+			else
+				mapEntity.GetMapCursorWorldPosition(worldX, worldZ);
 
 			float height = Math.Max(world.GetSurfaceY(worldX, worldZ), world.GetOceanBaseHeight());
 			vector mapWorldPosition = {worldX, height, worldZ};
@@ -753,7 +936,13 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 
 		int cursorX;
 		int cursorY;
-		WidgetManager.GetMousePos(cursorX, cursorY);
+		if (m_InputManager.IsUsingMouseAndKeyboard())
+			WidgetManager.GetMousePos(cursorX, cursorY);
+		else
+		{
+			cursorX = workspace.GetWidth() / 2;
+			cursorY = workspace.GetHeight() / 2;
+		}
 
 		vector traceDirection;
 		vector traceStart = workspace.ProjScreenToWorld(workspace.DPIUnscale(cursorX), workspace.DPIUnscale(cursorY), traceDirection, world, -1);
@@ -864,16 +1053,35 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 
 	protected void OnPauseMenuRequested()
 	{
-		if (!IsFocused())
+		if (!IsFocused() || GC_ContextMenuComponent.IsOpen() || (m_ChatPanel && m_ChatPanel.IsOpen()))
 			return;
-		HideOptionTooltip();
-		GetGame().GetCallqueue().Remove(OpenPauseMenu);
-		GetGame().GetCallqueue().CallLater(OpenPauseMenu, 0);
+		if (m_GamepadDrawer)
+		{
+			CloseGamepadDrawer();
+			return;
+		}
+		if (m_bSpectatorMapOpen && !m_InputManager.IsUsingMouseAndKeyboard())
+		{
+			CloseSpectatorMap();
+			return;
+		}
+		OpenPauseMenu();
 	}
 
 	override protected void OpenPauseMenu()
 	{
-		if (!GetGame().GetMenuManager().IsAnyDialogOpen() && IsFocused())
+		if (!IsFocused() || GC_ContextMenuComponent.IsOpen() || (m_ChatPanel && m_ChatPanel.IsOpen()))
+			return;
+		// The stock MenuOpen and MenuBack actions both include Escape.
+		HideOptionTooltip();
+		GetGame().GetCallqueue().Remove(ShowPauseMenu);
+		GetGame().GetCallqueue().CallLater(ShowPauseMenu, 0);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ShowPauseMenu()
+	{
+		if (!GetGame().GetMenuManager().IsAnyDialogOpen() && IsFocused() && GC_LobbyManager.GetManager())
 			ArmaReforgerScripted.OpenPauseMenu(false, true);
 	}
 }

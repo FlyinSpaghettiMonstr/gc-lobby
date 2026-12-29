@@ -4,6 +4,7 @@ ScrollLayoutWidgetClass {
  components {
   GC_FactionListComponent "{6A18396A1D5D2BEE}" {
   }
+  GC_PhaseScrollComponent { m_sFocusRegion "Factions" }
  }
  {
   VerticalLayoutWidgetClass "{6A16118804221B91}" {

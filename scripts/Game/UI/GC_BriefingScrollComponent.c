@@ -1,6 +1,6 @@
-//! Owns briefing-region widget wheel input. Map action listeners are guarded separately.
+//! Owns briefing-region wheel input and updates overflow for mouse and controller.
 //! Overflow state is derived from the laid-out viewport and content sizes.
-class GC_BriefingScrollComponent : SCR_ScriptedWidgetComponent
+class GC_BriefingScrollComponent : GC_PhaseScrollComponent
 {
 	[Attribute("BriefingSectionContentSize", UIWidgets.EditBox, "Widget whose laid-out height determines whether this region overflows")]
 	protected string m_sContentWidgetName;
@@ -12,7 +12,6 @@ class GC_BriefingScrollComponent : SCR_ScriptedWidgetComponent
 	protected static const float OVERFLOW_EPSILON = 1;
 	protected static const float END_EPSILON = 0.001;
 
-	protected ScrollLayoutWidget m_wScroll;
 	protected Widget m_wContent;
 	protected Widget m_wOverflowIndicator;
 	protected bool m_bOverflow;
@@ -20,7 +19,6 @@ class GC_BriefingScrollComponent : SCR_ScriptedWidgetComponent
 	override void HandlerAttached(Widget w)
 	{
 		super.HandlerAttached(w);
-		m_wScroll = ScrollLayoutWidget.Cast(w);
 		m_wContent = w.FindAnyWidget(m_sContentWidgetName);
 
 		Widget root = w;
@@ -46,6 +44,13 @@ class GC_BriefingScrollComponent : SCR_ScriptedWidgetComponent
 	{
 		GetGame().GetCallqueue().Remove(UpdateOverflowState);
 		GetGame().GetCallqueue().CallLater(UpdateOverflowState, 0);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void HandleGamepadVScrolling(float tDelta, ScrollLayoutWidget wScroll)
+	{
+		super.HandleGamepadVScrolling(tDelta, wScroll);
+		UpdateOverflowIndicator();
 	}
 
 	override bool OnMouseWheel(Widget w, int x, int y, int wheel)

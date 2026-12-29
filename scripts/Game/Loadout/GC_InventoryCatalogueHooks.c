@@ -493,6 +493,7 @@ modded class SCR_InventoryMenuUI
 	protected SCR_InputButtonComponent m_GCRoleGearButton;
 	protected GC_LobbyPlayerController m_GCRoleGearPlayer;
 	protected int m_iGCRoleGearTime = -1;
+	protected bool m_bGCRoleTaking;
 	protected float m_fGCRoleCheck;
 	protected int m_iGCRoleMenuSlot = -1;
 	protected int m_iGCRoleMenuRevision = -1;
@@ -538,15 +539,23 @@ modded class SCR_InventoryMenuUI
 			Widget button = GetGame().GetWorkspace().CreateWidgets("{08CF3B69CB1ACBC4}UI/layouts/WidgetLibrary/Buttons/WLib_NavigationButton.layout", m_pNavigationBar.GetRootWidget());
 			button.SetName("RoleGear");
 			m_GCRoleGearButton = SCR_InputButtonComponent.Cast(button.FindHandler(SCR_InputButtonComponent));
-			m_GCRoleGearButton.SetAction("GC_RoleGear", forceUpdate: true);
 			m_GCRoleGearButton.m_OnActivated.Insert(GC_OnRoleGearActivated);
 			m_GCRoleGearButton.m_OnClicked.Insert(GC_OnRoleGearClicked);
 		}
+		bool gamepad = IsUsingGamepad() && view.m_bOpen;
+		if (gamepad)
+			m_GCRoleGearButton.SetAction("Inventory_Drop");
+		else
+			m_GCRoleGearButton.SetAction("GC_RoleGear");
+		bool taking = gamepad && m_GCCataloguePanel && m_GCCataloguePanel.EntryAt(GetGame().GetWorkspace().GetFocusedWidget());
 		int seconds = lobby.GC_RoleGearSeconds(pc);
-		if (m_iGCRoleGearTime != seconds)
+		if (m_iGCRoleGearTime != seconds || m_bGCRoleTaking != taking)
 		{
 			m_iGCRoleGearTime = seconds;
+			m_bGCRoleTaking = taking;
 			string label = WidgetManager.Translate("#GC-RoleGear_Return");
+			if (taking)
+				label = WidgetManager.Translate("#GC-Gear_Add");
 			m_GCRoleGearButton.SetLabel(string.Format("%1  %2:%3", label, seconds / 60, (seconds % 60).ToString(2)));
 		}
 	}
@@ -578,7 +587,8 @@ modded class SCR_InventoryMenuUI
 	//------------------------------------------------------------------------------------------------
 	protected void GC_OnRoleGearActivated(SCR_InputButtonComponent button, string action)
 	{
-		if (!EditBoxWidget.Cast(GetGame().GetWorkspace().GetFocusedWidget()))
+		// The existing catalogue listener owns Inventory_Drop. Its navigation button is a hint only.
+		if (action == "GC_RoleGear" && !EditBoxWidget.Cast(GetGame().GetWorkspace().GetFocusedWidget()))
 			GC_OnRoleGearClicked(button);
 	}
 
@@ -811,6 +821,15 @@ modded class SCR_InventoryMenuUI
 		if (!m_GCCataloguePanel || !GC_GearSession.IsActive(m_Player) || !GetCanInteract() || m_GCGestureItem || m_bDraggingEnabled || SCR_ConfigurableDialogUi.GetCurrentDialog())
 			return;
 		Widget cursor = WidgetManager.GetWidgetUnderCursor();
+		GC_RoleGearView role = GC_RoleGearView.Active(m_Player);
+		if (role && IsUsingGamepad())
+		{
+			WorkspaceWidget workspace = GetGame().GetWorkspace();
+			cursor = workspace.GetFocusedWidget();
+			if (role.m_bPending || !IsFocused() || workspace.GetModal() || !cursor || !cursor.IsVisibleInHierarchy() || !cursor.IsEnabledInHierarchy()
+				|| !SCR_WidgetTools.InHierarchy(cursor, m_widget) || m_GCCataloguePanel.IsCoveredStorage(cursor))
+				return;
+		}
 		GC_ItemCatalogueEntry entry = m_GCCataloguePanel.EntryAt(cursor);
 		if (entry)
 		{
@@ -833,7 +852,7 @@ modded class SCR_InventoryMenuUI
 				GC_CatalogueTransferResult(false);
 			return;
 		}
-		if (GC_RoleGearView.Active(m_Player))
+		if (role)
 		{
 			GC_ReturnRoleSlot(slot);
 			return;

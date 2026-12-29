@@ -83,6 +83,9 @@ SizeLayoutWidgetClass {
       }
       ScrollLayoutWidgetClass "{6A37000000000013}" {
        Name "PlayerListScroll"
+       components {
+        GC_PhaseScrollComponent { m_sFocusRegion "PlayerListScroll" }
+       }
        Slot LayoutSlot "{6A37000000000014}" {
         HorizontalAlign 3
         SizeMode Fill

@@ -22,7 +22,6 @@ VerticalLayoutWidgetClass {
     GC_VoiceChannelHeaderComponent "{6A34000000000021}" {
     }
    }
-   "no focus" 1
    {
     OverlayWidgetClass "{6A34000000000022}" {
      Name "ChannelHeaderOverlay"
@@ -38,6 +37,14 @@ VerticalLayoutWidgetClass {
         VerticalAlign 3
        }
        Color 0.0048 0.0048 0.0048 0.78
+      }
+      PanelWidgetClass {
+       Name "Border"
+       Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+       "Ignore Cursor" 1
+       Color 1 1 1 0.85
+       Opacity 0
+       style outline_2px
       }
       HorizontalLayoutWidgetClass "{6A34000000000009}" {
        Name "ChannelHeaderContent"

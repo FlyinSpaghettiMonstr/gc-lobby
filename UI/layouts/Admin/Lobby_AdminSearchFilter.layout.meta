@@ -1,5 +1,5 @@
 MetaFileClass {
- Name "{D271A640B8000300}UI/layouts/Admin/Lobby_AdminTableFilter.layout"
+ Name "{D271A640B8000300}UI/layouts/Admin/Lobby_AdminSearchFilter.layout"
  Configurations {
   LayoutResourceClass PC {}
   LayoutResourceClass XBOX_ONE : PC {}

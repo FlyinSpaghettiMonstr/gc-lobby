@@ -85,9 +85,17 @@ class GC_HeaderButtonComponent : SCR_ButtonTextComponent
         if (IsHeaderInteractionLocked())
             return true;
 
+		SetHeaderHovered(true);
         PlaySound(SCR_SoundEvent.SOUND_FE_BUTTON_HOVER);
         return super.OnFocus(w, x, y);
     }
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnFocusLost(Widget w, int x, int y)
+	{
+		SetHeaderHovered(false);
+		return super.OnFocusLost(w, x, y);
+	}
 
 	//------------------------------------------------------------------------------------------------
 	void SetHeaderSelection(bool selected, bool currentPhase)
@@ -109,6 +117,7 @@ class GC_HeaderButtonComponent : SCR_ButtonTextComponent
             return;
 
         m_bHeaderPermissionLocked = !enabled;
+		m_wRoot.SetEnabled(enabled);
         if (!enabled)
             m_bHeaderHovered = false;
 

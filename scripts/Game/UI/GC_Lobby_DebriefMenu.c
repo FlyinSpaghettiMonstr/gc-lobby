@@ -10,7 +10,6 @@ class GC_DebriefPlayerRow
 class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 {
 	protected GC_LobbyPlayerController m_Controller;
-	protected ref GC_LobbyMenuChat m_MenuChat;
 	protected ref map<SCR_ButtonBaseComponent, string> m_mSelections = new map<SCR_ButtonBaseComponent, string>();
 	protected ref map<SCR_ButtonBaseComponent, string> m_mRows = new map<SCR_ButtonBaseComponent, string>();
 	protected ref array<SCR_ButtonBaseComponent> m_aActions = {};
@@ -99,6 +98,21 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 		ShowOverview();
 		if (m_Controller)
 			m_Controller.GC_RequestReport("ending");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected Widget GetDefaultControllerFocus()
+	{
+		Widget root = GetRootWidget();
+		if (m_sView == "players" && !m_sSubject.IsEmpty())
+		{
+			Widget player = root.FindAnyWidget("ReportPlayer_" + m_sSubject);
+			if (player && player.IsVisibleInHierarchy() && player.IsEnabledInHierarchy() && player.IsFocusable())
+				return player;
+		}
+		if ((m_sView == "combat" && m_sFaction != "activity") || (m_sView == "overview" && m_sFaction == "players"))
+			return root.FindAnyWidget("DebriefBack");
+		return root.FindAnyWidget("DebriefSelection_" + m_sFaction);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -478,9 +492,10 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 		if (!focusedRow.IsEmpty())
 		{
 			Widget restored = root.FindAnyWidget(focusedRow);
-			if (restored)
+			if (restored && IsFocused())
 				GetGame().GetWorkspace().SetFocusedWidget(restored);
 		}
+		RestoreControllerFocus();
 	}
 
 	//------------------------------------------------------------------------------------------------

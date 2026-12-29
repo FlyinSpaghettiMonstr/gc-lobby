@@ -1,4 +1,4 @@
-class GC_SlotButtonComponent : SCR_ButtonBaseComponent
+class GC_SlotButtonComponent : GC_ContextButtonComponent
 {
 	ref ScriptInvoker<GC_Slot> m_OnSlotHovered = new ScriptInvoker<GC_Slot>();
 	ref ScriptInvoker<GC_Slot> m_OnSlotHoverEnded = new ScriptInvoker<GC_Slot>();
@@ -37,13 +37,17 @@ class GC_SlotButtonComponent : SCR_ButtonBaseComponent
 		super.HandlerDeattached(w);
 	}
 
+	//------------------------------------------------------------------------------------------------
+	override void OpenContextMenu()
+	{
+		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForSlot(m_Slot), m_wRoot);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override bool OnClick(Widget w, int x, int y, int button)
 	{
 		if (button == 1)
-		{
-			GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForSlot(m_Slot), m_wRoot);
-			return true;
-		}
+			return super.OnClick(w, x, y, button);
 
 		if (button != 0 || !CanInteract())
 			return true;
@@ -97,8 +101,12 @@ class GC_SlotButtonComponent : SCR_ButtonBaseComponent
 
 	override bool OnFocus(Widget w, int x, int y)
 	{
+		super.OnFocus(w, x, y);
 		m_bSlotFocused = true;
 		UpdateSlotVisuals();
+		if (m_Slot && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+			m_OnSlotHovered.Invoke(m_Slot);
+
 		if (!CanInteract())
 			return true;
 
@@ -108,8 +116,12 @@ class GC_SlotButtonComponent : SCR_ButtonBaseComponent
 
 	override bool OnFocusLost(Widget w, int x, int y)
 	{
+		super.OnFocusLost(w, x, y);
 		m_bSlotFocused = false;
 		UpdateSlotVisuals();
+		if (m_Slot && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+			m_OnSlotHoverEnded.Invoke(m_Slot);
+
 		return true;
 	}
 

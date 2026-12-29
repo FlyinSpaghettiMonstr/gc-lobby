@@ -59,6 +59,15 @@ class GC_FactionListComponent : SCR_ScriptedWidgetComponent
 
         array<Faction> factions = m_LobbyManager.GetRegisteredFactions();
         FactionKey previousSelection = m_SelectedFactionKey;
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focused = workspace.GetFocusedWidget();
+		FactionKey focusedKey;
+		if (focused && focused.GetParent() == m_wContent && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+		{
+			GC_FactionButtonComponent previous = GC_FactionButtonComponent.Cast(focused.FindHandler(GC_FactionButtonComponent));
+			if (previous)
+				focusedKey = previous.GetFactionKey();
+		}
 
         ClearCards();
 
@@ -83,7 +92,26 @@ class GC_FactionListComponent : SCR_ScriptedWidgetComponent
         }
 
         UpdateSelectionVisuals();
+		if (!focusedKey.IsEmpty())
+		{
+			Widget restored = m_mFactionCards.Get(focusedKey);
+			if (!restored)
+				restored = GetControllerFocus();
+			if (restored)
+				workspace.SetFocusedWidget(restored);
+		}
     }
+
+	//------------------------------------------------------------------------------------------------
+	Widget GetControllerFocus()
+	{
+		Widget selected = m_mFactionCards.Get(m_SelectedFactionKey);
+		if (selected)
+			return selected;
+		if (m_wContent)
+			return m_wContent.GetChildren();
+		return null;
+	}
 
     FactionKey GetSelectedFactionKey()
     {
@@ -159,8 +187,15 @@ class GC_FactionListComponent : SCR_ScriptedWidgetComponent
         SetSelectedFaction(button.GetFactionKey());
 		// Only explicit clicks count, including confirmation of the default card.
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
-		if (player && m_SelectedFactionKey == button.GetFactionKey())
-			player.GC_NoticeFactionChoice();
+		if (!player || m_SelectedFactionKey != button.GetFactionKey())
+			return;
+		player.GC_NoticeFactionChoice();
+		if (GetGame().GetInputManager().GetLastUsedInputDevice() != EInputDeviceType.GAMEPAD)
+			return;
+
+		GC_Lobby_SlottingMenu menu = GC_Lobby_SlottingMenu.Cast(GetGame().GetMenuManager().GetTopMenu());
+		if (menu && menu.IsFocused())
+			menu.FocusFactionRoles();
     }
 
     protected bool FindFaction(FactionKey factionKey)
@@ -217,6 +252,8 @@ class GC_FactionListComponent : SCR_ScriptedWidgetComponent
 			return;
 
 		GC_FactionButtonComponent button;
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		bool restoreFocus = card && card == workspace.GetFocusedWidget() && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD;
 		if (card)
 			button = GC_FactionButtonComponent.Cast(card.FindHandler(GC_FactionButtonComponent));
 		if (button)
@@ -229,6 +266,12 @@ class GC_FactionListComponent : SCR_ScriptedWidgetComponent
 		{
 			m_SelectedFactionKey = string.Empty;
 			m_OnFactionSelected.Invoke(m_SelectedFactionKey);
+		}
+		if (restoreFocus)
+		{
+			Widget next = GetControllerFocus();
+			if (next)
+				workspace.SetFocusedWidget(next);
 		}
 	}
 

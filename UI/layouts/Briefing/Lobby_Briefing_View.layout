@@ -201,6 +201,8 @@ SizeLayoutWidgetClass {
            Name "BriefingSectionScroll"
             components {
              GC_BriefingScrollComponent "{6A41000000000045}" {
+              m_sFocusRegion "BriefingView"
+              m_bTryFindNewFocus 0
              }
             }
            Slot LayoutSlot "{6A4100000000001F}" {

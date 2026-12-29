@@ -34,6 +34,7 @@ FrameWidgetClass {
   }
   ScrollLayoutWidgetClass {
    Name "EventScroll"
+   components { GC_PhaseScrollComponent { m_sFocusRegion "SpectatorEventLog" } }
    Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 0 OffsetTop 50 OffsetRight 0 OffsetBottom 0 }
    "Scrollbar Always Visible" 0
    { VerticalLayoutWidgetClass { Name "EventRows" Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 0 } } }

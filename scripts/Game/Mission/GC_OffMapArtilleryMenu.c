@@ -11,6 +11,38 @@ class GC_OffMapArtilleryMenu : ChimeraMenuBase
 	protected int m_iLastRemaining = -1;
 
 	//------------------------------------------------------------------------------------------------
+	override void OnMenuFocusGained()
+	{
+		super.OnMenuFocusGained();
+		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, OnBack);
+		GetGame().OnInputDeviceIsGamepadInvoker().Insert(FocusShells);
+		FocusShells(GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnMenuFocusLost()
+	{
+		GetGame().GetInputManager().RemoveActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, OnBack);
+		GetGame().OnInputDeviceIsGamepadInvoker().Remove(FocusShells);
+		super.OnMenuFocusLost();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FocusShells(bool gamepad)
+	{
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (gamepad && IsFocused() && m_Shells && !workspace.GetModal() && !workspace.GetFocusedWidget())
+			workspace.SetFocusedWidget(m_Shells.GetRootWidget());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnBack()
+	{
+		if (IsFocused() && !m_bTextEditActive && !GetGame().GetWorkspace().GetModal())
+			ClosePanel();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnMenuInit()
 	{
 		super.OnMenuInit();

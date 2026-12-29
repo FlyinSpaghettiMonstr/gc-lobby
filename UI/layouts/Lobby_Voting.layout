@@ -34,6 +34,11 @@ FrameWidgetClass {
     }
    }
   }
+  OverlayWidgetClass : "{758F21AA62DC832A}UI/layouts/Voice/Lobby_VoiceHints.layout" {
+   Name "VoiceHints"
+   Slot FrameWidgetSlot "{765AC868FE226B11}" { Anchor .5 1 .5 1 OffsetLeft 0 Alignment .5 1 }
+   components { GC_GamepadVoiceComponent "{C280DBEE535259B4}" { m_bControllerOnly 1 } }
+  }
   FrameWidgetClass : "{D89BBA18F99053D6}UI/layouts/HUD/Chat/ChatHud.layout" { Name "Chat" Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 8 OffsetTop 58 OffsetRight 8 OffsetBottom 0 } }
  }
 }

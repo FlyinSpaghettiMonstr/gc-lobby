@@ -6,6 +6,12 @@ class GC_AdminModerationRowComponent : SCR_ScriptedWidgetComponent
 	{
 		if (button != 1)
 			return false;
+		return OpenContextMenu();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool OpenContextMenu()
+	{
 		Widget parent = m_wRoot.GetParent();
 		while (parent)
 		{

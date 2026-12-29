@@ -100,6 +100,9 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected int m_iLobbyVoiceRequest;
 	protected int m_iLobbyVoiceSlot = -1;
 	protected bool m_bLobbyVoiceHeld;
+	protected bool m_bGamepadVoice;
+	protected MenuBase m_GamepadVoiceMenu;
+	protected int m_iGamepadVoiceCombo;
 	protected SCR_VoNComponent m_LobbyObservedVoice;
 	protected ref map<int, ref GC_ReceivedLobbyVoice> m_mReceivedVoices = new map<int, ref GC_ReceivedLobbyVoice>();
 	protected GC_LobbyManager m_VoiceMixManager;
@@ -167,6 +170,10 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			m_LobbyInputManager.RemoveActionListener("VONDirect", EActionTrigger.UP, LobbyChatUp);
 			m_LobbyInputManager.RemoveActionListener("VONChannel", EActionTrigger.DOWN, LobbyFactionDown);
 			m_LobbyInputManager.RemoveActionListener("VONChannel", EActionTrigger.UP, LobbyFactionUp);
+			m_LobbyInputManager.RemoveActionListener("ChatToggle", EActionTrigger.DOWN, CancelGamepadVoice);
+			m_LobbyInputManager.RemoveActionListener("VONMenu", EActionTrigger.DOWN, CancelGamepadVoice);
+			m_LobbyInputManager.RemoveActionListener("VONLongRangeToggle", EActionTrigger.DOWN, CancelGamepadVoice);
+			m_LobbyInputManager.RemoveActionListener("VONTransceiverCycle", EActionTrigger.DOWN, CancelGamepadVoice);
 			m_LobbyInputManager.RemoveActionListener("GC_AdminVON", EActionTrigger.DOWN, LobbyAdminDown);
 			m_LobbyInputManager.RemoveActionListener("GC_AdminVON", EActionTrigger.UP, LobbyAdminUp);
 		}
@@ -225,6 +232,10 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			m_LobbyInputManager.AddActionListener("VONDirect", EActionTrigger.UP, LobbyChatUp);
 			m_LobbyInputManager.AddActionListener("VONChannel", EActionTrigger.DOWN, LobbyFactionDown);
 			m_LobbyInputManager.AddActionListener("VONChannel", EActionTrigger.UP, LobbyFactionUp);
+			m_LobbyInputManager.AddActionListener("ChatToggle", EActionTrigger.DOWN, CancelGamepadVoice);
+			m_LobbyInputManager.AddActionListener("VONMenu", EActionTrigger.DOWN, CancelGamepadVoice);
+			m_LobbyInputManager.AddActionListener("VONLongRangeToggle", EActionTrigger.DOWN, CancelGamepadVoice);
+			m_LobbyInputManager.AddActionListener("VONTransceiverCycle", EActionTrigger.DOWN, CancelGamepadVoice);
 			m_LobbyInputManager.AddActionListener("GC_AdminVON", EActionTrigger.DOWN, LobbyAdminDown);
 			m_LobbyInputManager.AddActionListener("GC_AdminVON", EActionTrigger.UP, LobbyAdminUp);
 		}
@@ -268,11 +279,19 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	//------------------------------------------------------------------------------------------------
 	bool CanUseLobbyFactionVoice()
 	{
+		return CanUseLobbyTalkSlot(GC_LobbyRadio.FACTION);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool CanUseLobbyTalkSlot(int slot)
+	{
+		if (slot != GC_LobbyRadio.FACTION && slot != GC_LobbyRadio.CHAT)
+			return false;
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		IEntity body = GetControlledEntity();
-		if (!manager || !body || !IsLobbyVoiceSlotAvailable(GC_LobbyRadio.FACTION, body.FindComponent(GC_LobbySpectatorBodyComponent) != null))
+		if (!manager || !body || !IsLobbyVoiceSlotAvailable(slot, body.FindComponent(GC_LobbySpectatorBodyComponent) != null))
 			return false;
-		if (!manager.GetPlayerFaction(GetPlayerId()) || !manager.CanTransmitLobbyVoice(GetPlayerId(), GC_LobbyRadio.FACTION))
+		if ((slot == GC_LobbyRadio.FACTION && !manager.GetPlayerFaction(GetPlayerId())) || !manager.CanTransmitLobbyVoice(GetPlayerId(), slot))
 			return false;
 		BaseRadioComponent radio = GC_LobbyRadio.FindRadio(body);
 		return radio && radio.IsPowered();
@@ -622,15 +641,73 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected void LobbyChatDown() { BeginLobbyVoice(GC_LobbyRadio.CHAT); }
 	protected void LobbyFactionDown()
 	{
+		// Reforger binds held radio PTT to the controller and leaves held direct speech unbound.
+		if (m_LobbyInputManager && m_LobbyInputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+		{
+			MenuBase menu = GetGame().GetMenuManager().GetTopMenu();
+			if (!CanHoldGamepadVoice(menu) || !GC_LobbyManager.GetManager())
+				return;
+
+			Widget root = menu.GetRootWidget();
+			Widget chat = root.FindAnyWidget("ChatPanel");
+			if (chat)
+			{
+				SCR_ChatPanel panel = SCR_ChatPanel.Cast(chat.FindHandler(SCR_ChatPanel));
+				if (panel && panel.IsOpen())
+					return;
+			}
+			int slot = GC_LobbyRadio.CHAT;
+			Widget hints = root.FindAnyWidget("VoiceHints");
+			if (hints)
+			{
+				GC_GamepadVoiceComponent selector = GC_GamepadVoiceComponent.Cast(hints.FindHandler(GC_GamepadVoiceComponent));
+				if (selector)
+					slot = selector.GetTarget();
+			}
+			if (CanUseLobbyTalkSlot(slot))
+				BeginLobbyVoice(slot, menu);
+			return;
+		}
 		if (CanUseLobbyFactionVoice() && !GetGame().GetMenuManager().FindMenuByPreset(ChimeraMenuPreset.GC_Lobby_PreviewMenu))
 			BeginLobbyVoice(GC_LobbyRadio.FACTION);
 	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool CanHoldGamepadVoice(MenuBase menu)
+	{
+		if (!menu || !menu.IsFocused() || GetGame().GetMenuManager().GetTopMenu() != menu || GetGame().GetPlayerController() != this
+			|| (!GC_LobbyPhaseMenu.Cast(menu) && !GC_Lobby_SpectatorMenu.Cast(menu))
+			|| GetGame().GetMenuManager().IsAnyDialogOpen() || GetGame().GetWorkspace().GetModal())
+			return false;
+		// A chord can finish before the native 200 ms hold threshold, including when closing chat.
+		if (m_iGamepadVoiceCombo && System.GetTickCount(m_iGamepadVoiceCombo) < 250)
+			return false;
+		return m_LobbyInputManager && m_LobbyInputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD
+			&& m_LobbyInputManager.GetActionTriggered("VONChannel") && !m_LobbyInputManager.GetActionTriggered("ChatToggle");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CancelGamepadVoice()
+	{
+		if (m_LobbyInputManager && m_LobbyInputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD
+			&& GetGame().GetPlayerController() == this && GC_LobbyManager.GetManager())
+			m_iGamepadVoiceCombo = System.GetTickCount();
+		if (m_bGamepadVoice)
+			StopLobbyVoice();
+	}
+
 	protected void LobbyAdminDown() { BeginLobbyVoice(GC_LobbyRadio.ADMIN); }
 	protected void LobbyChatUp() { ReleaseLobbyVoice(GC_LobbyRadio.CHAT); }
-	protected void LobbyFactionUp() { ReleaseLobbyVoice(GC_LobbyRadio.FACTION); }
+	protected void LobbyFactionUp()
+	{
+		if (m_bGamepadVoice)
+			StopLobbyVoice();
+		else
+			ReleaseLobbyVoice(GC_LobbyRadio.FACTION);
+	}
 	protected void LobbyAdminUp() { ReleaseLobbyVoice(GC_LobbyRadio.ADMIN); }
 
-	protected void BeginLobbyVoice(int slot)
+	protected void BeginLobbyVoice(int slot, MenuBase gamepadMenu = null)
 	{
 		IEntity body = GetControlledEntity();
 		if (!GC_LobbyGameMode.GetGameMode() || GetGame().GetPlayerController() != this || !body)
@@ -650,6 +727,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		StopLobbyVoice();
 		m_iLobbyVoiceSlot = slot;
 		m_bLobbyVoiceHeld = true;
+		m_bGamepadVoice = gamepadMenu != null;
+		m_GamepadVoiceMenu = gamepadMenu;
 		Rpc(RpcAsk_LobbyVoice, slot, m_iLobbyVoiceRequest);
 	}
 
@@ -666,6 +745,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 			Rpc(RpcAsk_ReleaseLobbyVoice);
 		m_iLobbyVoiceRequest++;
 		m_bLobbyVoiceHeld = false;
+		m_bGamepadVoice = false;
+		m_GamepadVoiceMenu = null;
 		m_iLobbyVoiceSlot = -1;
 		GetGame().GetCallqueue().Remove(CheckLobbyVoiceHold);
 		if (m_LobbyCapture)
@@ -725,7 +806,7 @@ class GC_LobbyPlayerController : SCR_PlayerController
 
 		if (!m_bLobbyVoiceHeld || request != m_iLobbyVoiceRequest || slot != m_iLobbyVoiceSlot)
 			return;
-		if (!allowed)
+		if (!allowed || (m_bGamepadVoice && !CanHoldGamepadVoice(m_GamepadVoiceMenu)))
 		{
 			StopLobbyVoice();
 			return;
@@ -746,7 +827,16 @@ class GC_LobbyPlayerController : SCR_PlayerController
 	protected void CheckLobbyVoiceHold()
 	{
 		string action = "GC_AdminVON";
-		if (m_iLobbyVoiceSlot == GC_LobbyRadio.CHAT)
+		if (m_bGamepadVoice)
+		{
+			if (!CanHoldGamepadVoice(m_GamepadVoiceMenu))
+			{
+				StopLobbyVoice();
+				return;
+			}
+			action = "VONChannel";
+		}
+		else if (m_iLobbyVoiceSlot == GC_LobbyRadio.CHAT)
 			action = "VONDirect";
 		else if (m_iLobbyVoiceSlot == GC_LobbyRadio.FACTION)
 			action = "VONChannel";
@@ -1498,6 +1588,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 		m_wPauseSlottingButton = GC_AdminPauseAccess.CreatePauseRow(buttonParent, "PauseSlotting", "Slotting", "players", navigationOrder + 1);
 		m_PauseSlottingButton = SCR_ButtonTextComponent.Cast(m_wPauseSlottingButton.FindHandler(SCR_ButtonTextComponent));
 		m_PauseSlottingButton.m_OnClicked.Insert(RequestOpenSlottingFromPause);
+		GC_LobbyPlayerController.Cast(this).GC_UpdateJipPauseRow();
+		GC_LobbyPlayerController.Cast(this).GC_AddDrivePauseRow(buttonParent, navigationOrder + 4);
 
 		Faction playerFaction = lobbyManager.GetPlayerFaction(GetPlayerId());
 		if (!playerFaction || !GC_LobbyPhase.IsAtOrAfter(lobbyManager.GetLobbyPhase(), SCR_EGameModeState.BRIEFING))
@@ -1580,6 +1672,8 @@ class GC_LobbyPlayerController : SCR_PlayerController
 
 	protected void RemovePauseAccessButtons()
 	{
+		GC_LobbyPlayerController.Cast(this).GC_RemoveJipPauseRow();
+		GC_LobbyPlayerController.Cast(this).GC_RemoveDrivePauseRow();
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		if (manager)
 			manager.m_OnPlayerRoleChanged.Remove(OnPauseRoleChanged);

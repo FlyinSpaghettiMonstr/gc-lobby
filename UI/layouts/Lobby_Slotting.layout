@@ -145,6 +145,9 @@ FrameWidgetClass {
            {
             ScrollLayoutWidgetClass "{6A1B462DF999F787}" {
              Name "ScrollLayout0"
+             components {
+              GC_PhaseScrollComponent { m_sFocusRegion "Slots" }
+             }
              Slot LayoutSlot "{6A1B462DF999F7A2}" {
               HorizontalAlign 3
               SizeMode Fill

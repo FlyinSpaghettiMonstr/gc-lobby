@@ -11,6 +11,9 @@ modded class GC_LobbyPlayerController
 	protected int m_iGC_LastShift;
 	protected bool m_bGC_DriveTurbo;
 	protected bool m_bGC_SentDrive;
+	protected SCR_ButtonTextComponent m_GC_DrivePauseButton;
+	protected RplId m_GC_PauseVehicle = RplId.Invalid();
+	protected bool m_bGC_PauseTakeDrive;
 	[RplProp(condition: RplCondition.OwnerOnly)]
 	protected RplId m_GC_SeatDriver = RplId.Invalid();
 
@@ -118,6 +121,58 @@ modded class GC_LobbyPlayerController
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The native pause menu provides the same optional control without a new vehicle shortcut.
+	void GC_AddDrivePauseRow(Widget parent, int order)
+	{
+		VehicleControllerComponent controller = GC_GetSeatController();
+		if (!controller || m_GC_DrivePauseButton)
+			return;
+		m_GC_PauseVehicle = Replication.FindItemId(controller.GetOwner());
+		if (!m_GC_PauseVehicle.IsValid())
+			return;
+
+		m_bGC_PauseTakeDrive = !GC_HasSeatDrive();
+		string label = "#GC-Driver_Release";
+		if (m_bGC_PauseTakeDrive)
+			label = "#GC-Driver_Take";
+		Widget row = GC_AdminPauseAccess.CreatePauseRow(parent, "PauseAIDriver", label, "player", order);
+		m_GC_DrivePauseButton = SCR_ButtonTextComponent.Cast(row.FindHandler(SCR_ButtonTextComponent));
+		m_GC_DrivePauseButton.m_OnClicked.Insert(GC_OnDrivePauseClick);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void GC_RemoveDrivePauseRow()
+	{
+		if (!m_GC_DrivePauseButton)
+			return;
+		m_GC_DrivePauseButton.m_OnClicked.Remove(GC_OnDrivePauseClick);
+		m_GC_DrivePauseButton.GetRootWidget().RemoveFromHierarchy();
+		m_GC_DrivePauseButton = null;
+		m_GC_PauseVehicle = RplId.Invalid();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GC_OnDrivePauseClick()
+	{
+		if (!m_PauseMenu || !m_PauseMenu.IsFocused() || GetGame().GetPlayerController() != this)
+			return;
+
+		VehicleControllerComponent controller = GC_GetSeatController();
+		if (controller && Replication.FindItemId(controller.GetOwner()) == m_GC_PauseVehicle && m_bGC_PauseTakeDrive != GC_HasSeatDrive())
+			GC_RequestSeatDrive(m_GC_PauseVehicle, m_bGC_PauseTakeDrive);
+		m_PauseMenu.Close();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GC_RequestSeatDrive(RplId id, bool take)
+	{
+		if (Replication.IsServer())
+			GC_RpcAskDriveControl(id, take);
+		else
+			Rpc(GC_RpcAskDriveControl, id, take);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnUpdate(float timeSlice)
 	{
 		super.OnUpdate(timeSlice);
@@ -134,10 +189,7 @@ modded class GC_LobbyPlayerController
 			driving = id.IsValid() && id == m_GC_DriveVehicle;
 			if (id.IsValid() && input.GetActionTriggered("GC_ToggleSeatDrive"))
 			{
-				if (Replication.IsServer())
-					GC_RpcAskDriveControl(id, !driving);
-				else
-					Rpc(GC_RpcAskDriveControl, id, !driving);
+				GC_RequestSeatDrive(id, !driving);
 				driving = false;
 			}
 		}

@@ -34,6 +34,9 @@ class GC_AdminToolsMenu : ChimeraMenuBase
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
+		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_SELECT_HOLD, EActionTrigger.DOWN, GC_ContextMenuComponent.OpenFocused);
+		GetGame().OnInputDeviceIsGamepadInvoker().Insert(FocusTools);
+		FocusTools(GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD);
 		if (m_MenuChat)
 			m_MenuChat.Show();
 		WidgetManager.SetCursor(0);
@@ -42,16 +45,34 @@ class GC_AdminToolsMenu : ChimeraMenuBase
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusLost()
 	{
+		GetGame().GetInputManager().RemoveActionListener(UIConstants.MENU_ACTION_SELECT_HOLD, EActionTrigger.DOWN, GC_ContextMenuComponent.OpenFocused);
+		GetGame().OnInputDeviceIsGamepadInvoker().Remove(FocusTools);
 		if (m_MenuChat)
 			m_MenuChat.Hide();
 		super.OnMenuFocusLost();
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void FocusTools(bool gamepad)
+	{
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (!gamepad || !IsFocused() || workspace.GetModal() || (m_MenuChat && m_MenuChat.IsOpen()))
+			return;
+
+		Widget focus = workspace.GetFocusedWidget();
+		if (focus && focus.IsVisibleInHierarchy() && focus.IsEnabledInHierarchy() && focus.IsFocusable())
+			return;
+
+		workspace.SetFocusedWidget(GetRootWidget().FindAnyWidget("ToolModeration"));
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnBack()
 	{
-		if (IsFocused() && (!m_MenuChat || !m_MenuChat.IsOpen()))
-			GetGame().GetCallqueue().CallLater(Close, 0);
+		if (!IsFocused() || (m_MenuChat && m_MenuChat.IsOpen()) || GC_ContextMenuComponent.IsOpen()
+			|| GC_AdminPlayerPicker.CloseControllerRoster() || GetGame().GetWorkspace().GetModal())
+			return;
+		GetGame().GetCallqueue().CallLater(Close, 0);
 	}
 
 	//------------------------------------------------------------------------------------------------

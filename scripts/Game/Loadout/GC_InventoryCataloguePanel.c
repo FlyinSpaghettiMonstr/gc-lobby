@@ -57,6 +57,8 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 	protected int m_iPageCount = -1;
 	protected float m_fVicinityOpacity;
 	protected float m_fOpenedOpacity;
+	protected bool m_bRoleGamepad;
+	protected Widget m_RoleStorageFocus;
 	protected bool m_bPagingActive;
 	protected ref array<SCR_ButtonBaseComponent> m_aButtons = {};
 	protected string m_sCategoryLabel = "All items";
@@ -240,13 +242,18 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 		}
 		if (m_Root)
 		{
+			WorkspaceWidget workspace = GetGame().GetWorkspace();
+			bool restoreStorage = m_bRoleGamepad && m_RoleStorageFocus && ContainsWidget(workspace.GetFocusedWidget()) && !workspace.GetModal();
 			m_Root.RemoveHandler(this);
 			m_Root.RemoveFromHierarchy();
 			if (m_Vicinity)
 				m_Vicinity.SetOpacity(m_fVicinityOpacity);
 			if (m_Opened)
 				m_Opened.SetOpacity(m_fOpenedOpacity);
+			if (restoreStorage && m_RoleStorageFocus && m_RoleStorageFocus.IsVisibleInHierarchy() && m_RoleStorageFocus.IsEnabledInHierarchy())
+				workspace.SetFocusedWidget(m_RoleStorageFocus);
 		}
+		m_RoleStorageFocus = null;
 		m_Root = null;
 		m_aCells.Clear();
 		m_mPreviewPrefabs.Clear();
@@ -336,7 +343,11 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 			if (m_fFeedbackTime <= 0)
 				Refresh();
 		}
+		if (m_RoleGear && !m_bEditingLists && !m_Destination)
+			UpdateRoleFocus();
 		bool pagingActive = !EditBoxWidget.Cast(GetGame().GetWorkspace().GetFocusedWidget()) && !m_Sort.IsOpened() && !m_Mod.IsOpened();
+		if (m_bRoleGamepad)
+			pagingActive = pagingActive && ContainsWidget(GetGame().GetWorkspace().GetFocusedWidget());
 		if (m_bEditingLists)
 		{
 			Widget target = WidgetManager.GetWidgetUnderCursor();
@@ -627,8 +638,15 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 		m_iIndexed = ActiveCatalogue().Count();
 		m_bFinished = m_Catalogue.IsFinished();
 		m_fRefresh = 0;
+		Widget focusedItem;
 		if (changed)
 		{
+			if (m_bRoleGamepad && !GetGame().GetWorkspace().GetModal())
+			{
+				Widget focused = GetGame().GetWorkspace().GetFocusedWidget();
+				if (focused && focused.GetName() == "SelectItem" && ContainsWidget(focused))
+					focusedItem = focused;
+			}
 			GC_CatalogueTooltip.HideCurrent();
 			ReusePageCells(previousPage);
 			m_iPreview = 0;
@@ -685,6 +703,8 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 			if (populated)
 				cell.FindAnyWidget("ItemPreview").SetVisible(m_mPreviewPrefabs.Get(cell) == m_aPage[index].m_sPrefab);
 		}
+		if (focusedItem && !focusedItem.IsVisibleInHierarchy())
+			FocusFirstRoleItem();
 		foreach (SCR_ButtonBaseComponent button : m_aButtons)
 		{
 			if (background)
@@ -841,6 +861,50 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 			}
 		}
 		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The inventory still navigates to its native loot and opened storage widgets under the catalogue.
+	bool IsCoveredStorage(Widget focused)
+	{
+		return SCR_WidgetTools.InHierarchy(focused, m_Vicinity) || SCR_WidgetTools.InHierarchy(focused, m_Opened);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateRoleFocus()
+	{
+		SCR_InventoryMenuUI menu = SCR_InventoryMenuUI.GetInventoryMenu();
+		if (!menu || !menu.IsFocused())
+			return;
+		if (m_bRoleGamepad != menu.IsUsingGamepad())
+		{
+			m_bRoleGamepad = menu.IsUsingGamepad();
+			foreach (Widget cell : m_aCells)
+				cell.FindAnyWidget("Border").SetVisible(m_bRoleGamepad);
+			if (!m_bRoleGamepad)
+				m_Root.SetNavigation(WidgetNavigationDirection.RIGHT, WidgetNavigationRuleType.ESCAPE);
+		}
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focused = workspace.GetFocusedWidget();
+		if (!m_bRoleGamepad || !focused || workspace.GetModal() || !menu.GetCanInteract() || !IsCoveredStorage(focused))
+			return;
+
+		m_RoleStorageFocus = focused;
+		// Mirror the current exit to the player's storage or attachment spin box without editing the native layout.
+		WidgetNavigationRuleType rule;
+		string target = m_Root.GetParent().FindAnyWidget("LeftArea").GetNavigation(WidgetNavigationDirection.RIGHT, rule);
+		m_Root.SetNavigation(WidgetNavigationDirection.RIGHT, rule, target);
+		FocusFirstRoleItem();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FocusFirstRoleItem()
+	{
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (m_aPage.IsEmpty())
+			workspace.SetFocusedWidget(m_Root.FindAnyWidget("CategoryAll"));
+		else
+			workspace.SetFocusedWidget(m_aCells[0].FindAnyWidget("SelectItem"));
 	}
 
 	//------------------------------------------------------------------------------------------------

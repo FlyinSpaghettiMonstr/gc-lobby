@@ -18,6 +18,7 @@ SizeLayoutWidgetClass {
       ImageWidgetClass { Slot LayoutSlot { HorizontalAlign 3 Padding 0 0 0 6 } Size 0 1 Color 1 1 1 0.17 }
       ScrollLayoutWidgetClass {
        Name "SpectatorOptionsScroll"
+       components { GC_PhaseScrollComponent { m_sFocusRegion "SpectatorOptionsPanel" } }
        Slot LayoutSlot { HorizontalAlign 3 SizeMode Fill }
        "Scrollbar Always Visible" 0
        {

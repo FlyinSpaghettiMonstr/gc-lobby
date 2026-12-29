@@ -70,14 +70,21 @@ OverlayWidgetClass {
     }
    }
    {
-    ImageWidgetClass "{6A4D000000000114}" {
-     Name "Background"
+    OverlayWidgetClass {
      Slot ButtonWidgetSlot "{6A4D000000000115}" {
       HorizontalAlign 3
       VerticalAlign 3
      }
      "Ignore Cursor" 1
-     Color 0 0 0 0
+     {
+      ImageWidgetClass "{6A4D000000000114}" {
+       Name "Background"
+       Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+       "Ignore Cursor" 1
+       Color 0 0 0 0
+      }
+      PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
+     }
     }
    }
   }

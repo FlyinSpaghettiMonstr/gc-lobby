@@ -63,6 +63,14 @@ SizeLayoutWidgetClass {
              }
              Color 0.9 0.68 0.27 0.45
             }
+            PanelWidgetClass {
+             Name "Border"
+             Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+             "Ignore Cursor" 1
+             Color 1 1 1 0.85
+             Opacity 0
+             style outline_2px
+            }
             TextWidgetClass "{6A38000000000011}" {
              Name "VoiceChannelsButtonLabel"
              Slot OverlayWidgetSlot "{6A38000000000012}" {
@@ -120,6 +128,14 @@ SizeLayoutWidgetClass {
              }
              Color 0.07 0.1 0.11 0.95
             }
+            PanelWidgetClass {
+             Name "Border"
+             Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+             "Ignore Cursor" 1
+             Color 1 1 1 0.85
+             Opacity 0
+             style outline_2px
+            }
             TextWidgetClass "{6A3800000000001D}" {
              Name "PlayerListButtonLabel"
              Slot OverlayWidgetSlot "{6A3800000000001E}" {
@@ -166,6 +182,14 @@ SizeLayoutWidgetClass {
              Name "FactionListButtonBackground"
              Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
              Color 0.07 0.1 0.11 0.95
+            }
+            PanelWidgetClass {
+             Name "Border"
+             Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+             "Ignore Cursor" 1
+             Color 1 1 1 0.85
+             Opacity 0
+             style outline_2px
             }
             TextWidgetClass {
              Name "FactionListButtonLabel"
@@ -226,6 +250,14 @@ SizeLayoutWidgetClass {
                 VerticalAlign 3
                }
                Color 0.07 0.1 0.11 0.95
+              }
+              PanelWidgetClass {
+               Name "Border"
+               Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+               "Ignore Cursor" 1
+               Color 1 1 1 0.85
+               Opacity 0
+               style outline_2px
               }
               ImageWidgetClass "{6A3800000000002B}" {
                Name "DeafenHearingIcon"

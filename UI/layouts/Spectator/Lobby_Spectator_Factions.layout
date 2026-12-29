@@ -42,6 +42,7 @@ FrameWidgetClass {
      {
       ScrollLayoutWidgetClass {
        Name "FactionRosterScroll"
+       components { GC_PhaseScrollComponent { m_sFocusRegion "SpectatorFactions" } }
        Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
        Color 1 1 1 1
        "Scrollbar Always Visible" 0

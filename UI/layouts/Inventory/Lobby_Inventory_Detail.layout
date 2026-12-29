@@ -167,6 +167,9 @@ FrameWidgetClass {
         }
         ScrollLayoutWidgetClass "{6A3200000000002A}" {
          Name "InventoryDetailScroll"
+         components {
+          GC_PhaseScrollComponent { m_sFocusRegion "InventoryDetail" }
+         }
          Slot LayoutSlot "{6A3200000000002B}" {
           SizeMode Fill
          }

@@ -1,5 +1,5 @@
 //! Populates one reusable player row from authoritative player and GC Lobby slot data.
-class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
+class GC_VoicePlayerRowComponent : GC_ContextButtonComponent
 {
     protected int m_iPlayerId = -1;
     protected bool m_bSpeaking;
@@ -122,12 +122,24 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 				return true;
 			}
 		}
-		if ((button == 0 || button == 1) && manager && local && SCR_Global.IsAdmin(local.GetPlayerId()))
+		if (button == 0 && manager && local && SCR_Global.IsAdmin(local.GetPlayerId()))
+		{
 			manager.SelectAdminPlayer(m_iPlayerId);
-		if (button == 0)
-			return manager && local && SCR_Global.IsAdmin(local.GetPlayerId());
-		if (button != 1 || m_iPlayerId < 0)
-			return false;
+			return true;
+		}
+		return super.OnClick(w, x, y, button);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OpenContextMenu()
+	{
+		if (m_iPlayerId < 0)
+			return;
+
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		PlayerController local = GetGame().GetPlayerController();
+		if (manager && local && SCR_Global.IsAdmin(local.GetPlayerId()))
+			manager.SelectAdminPlayer(m_iPlayerId);
 
 		IEntity controlledEntity;
 		PlayerManager playerManager = GetGame().GetPlayerManager();
@@ -135,7 +147,6 @@ class GC_VoicePlayerRowComponent : SCR_ScriptedWidgetComponent
 			controlledEntity = playerManager.GetPlayerControlledEntity(m_iPlayerId);
 
 		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForPlayer(m_iPlayerId, controlledEntity), m_wRoot);
-		return true;
 	}
 
     protected void Refresh()

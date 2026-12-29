@@ -145,8 +145,17 @@ FrameWidgetClass {
         OverlayWidgetClass "{7C41F8A018B24C02}" {
          Prefab "{7C41F8A018B24C02}"
          {
+          RichTextWidgetClass {
+           Name "StartShortcut"
+           Slot OverlayWidgetSlot { HorizontalAlign 0 VerticalAlign 1 Padding 10 0 0 0 }
+           "Ignore Cursor" 1
+           "Is Visible" 0
+           "Font Size" 21
+           Text "<action name='MenuSelect'/>"
+          }
           TextWidgetClass "{7C41F8A018B24C05}" {
            Prefab "{7C41F8A018B24C05}"
+           Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 Padding 40 0 8 0 }
            "Horizontal Alignment" Center
            Color 0.02 0.025 0.03 1
            FontProperties FontProperties { Font "UI/Fonts/Roboto/Roboto_Bold.fnt" }
@@ -163,7 +172,6 @@ FrameWidgetClass {
    Name "WelcomeSkip"
    Slot FrameWidgetSlot { Anchor 1 1 1 1 OffsetLeft -252 OffsetTop -80 OffsetRight 28 OffsetBottom 28 }
    "Z Order" 4
-   "Is Visible" 0
    components {
     SCR_ButtonTextComponent "{7C41F8A018B24C00}" {
      m_bCanBeToggled 0
@@ -178,8 +186,16 @@ FrameWidgetClass {
       OverlayWidgetClass "{7C41F8A018B24C02}" {
        Prefab "{7C41F8A018B24C02}"
        {
+        RichTextWidgetClass {
+         Name "SkipShortcut"
+         Slot OverlayWidgetSlot { HorizontalAlign 0 VerticalAlign 1 Padding 10 0 0 0 }
+         "Ignore Cursor" 1
+         "Font Size" 21
+         Text "<action name='MenuBack'/>"
+        }
         TextWidgetClass "{7C41F8A018B24C05}" {
          Prefab "{7C41F8A018B24C05}"
+         Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 Padding 42 0 8 0 }
          "Horizontal Alignment" Center
         }
        }

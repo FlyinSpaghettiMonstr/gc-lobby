@@ -96,6 +96,12 @@ class GC_SpectatorFactionListComponent : SCR_ScriptedWidgetComponent
 		Widget ratios = m_wRoot.FindAnyWidget("FactionRatios");
 		Widget counts = m_wRoot.FindAnyWidget("FactionCounts");
 		Widget roster = m_wRoot.FindAnyWidget("FactionRoster");
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focused = workspace.GetFocusedWidget();
+		string focusName;
+		if (focused && (focused.GetParent() == counts || focused.GetParent() == roster)
+			&& !GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+			focusName = focused.GetName();
 		m_mFactionButtons.Clear();
 		Clear(ratios);
 		Clear(counts);
@@ -181,6 +187,13 @@ class GC_SpectatorFactionListComponent : SCR_ScriptedWidgetComponent
 		}
 		ratios.GetParent().SetVisible(ratios.GetChildren() != null);
 		m_wRoot.FindAnyWidget("FactionEmpty").SetVisible(visiblePlayers == 0);
+		if (!focusName.IsEmpty())
+		{
+			Widget restored = m_wRoot.FindAnyWidget(focusName);
+			if (!restored)
+				restored = m_wRoot.FindAnyWidget("FactionLife0");
+			workspace.SetFocusedWidget(restored);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

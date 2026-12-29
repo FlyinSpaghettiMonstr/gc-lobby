@@ -17,6 +17,27 @@ ID/mount is `GlobalConflictsLobbyDev`; its addon GUID remains `6A115D5DFF7ED870`
 Existing resource GUIDs, profile paths, database schema, `Lobby2` tool argument
 keys and the `LOBBY2` compatibility define retain their existing contracts.
 
+## Playing with a controller
+
+GC Lobby uses Reforger's menu actions. With the default Xbox layout, use the
+D-pad or left stick to move, **A** to select and **B** to go back. Follow the
+in-game prompts if you have changed your bindings.
+
+- **First visit** — Select **Start tutorial** or press Back to skip. Starting
+  during Preview leaves you waiting for the lobby to open. You can still
+  open chat or skip the tutorial while you wait.
+- **Roles** — Select a faction to focus a role. Select the role to request it.
+  Moving focus previews the kit. Hold Select on a role, squad or player to
+  open its available actions. Back closes the current panel before Pause.
+- **Briefing** — Select a section and use the right stick to scroll. Use
+  **Hide briefing** to control the map and **Show briefing** to return.
+- **Voice** — Choose **Channel** or **Faction** when both are available.
+  Hold the displayed radio button to talk. Opening chat interrupts transmission.
+- **Spectating** — The edge prompts open the player list and options. Back
+  closes the open drawer or map and returns control to the camera.
+- **Voting** — Select a mission to vote. Its **Details** button opens the
+  description without casting a vote. **Debrief** opens the after-action report.
+
 ## Voice Slider Babel
 
 Babel defaults to off. To opt in, set `"Babel": true` in the host's
@@ -64,6 +85,8 @@ its own setting and one AI driver life.
 
 During the match, enter a non-driver seat with the pilot or driver seat empty.
 Press **F8** to seat the AI and take control. Press **F8** again to release it.
+The same actions are available in Pause as **Control AI driver** and
+**Release AI driver** when the seat and vehicle support them.
 In ground turrets, WASD drives and Q/E turn the turret left/right instead of
 shifting gears. Arrow keys also rotate the turret where supported. The mouse
 aims. In helicopters, Shift/Ctrl control collective, W/S pitch,
@@ -81,7 +104,8 @@ Zero opens immediately for late arrivals.
 A later opening time delays offers for players joining after two minutes.
 
 Every eligible player sees **Join squad** with the bound key and a 60-second
-countdown. Double-tap **J** by default (rebind under **Global Conflicts**).
+countdown. Use **Pause → Join squad** on a controller or double-tap **J**
+by default on a keyboard (rebind under **Global Conflicts**).
 **Automatic** tries once as soon as eligible. **Off** disables teleporting
 without blocking joins. The mission's faction list and cutoff still apply.
 
@@ -351,8 +375,9 @@ Like the tutorial, this notice stops at 900 seconds of recorded playtime.
 
 The welcome explains one-life play and Admin chat. Its Discord button opens
 the public invite from GC Core's pause menu only when the player selects it.
-The welcome can appear over any screen, including Preview. It waits for
-**Get started** or the **×** in the upper right, which skips the tutorial.
+The welcome waits for Preview, role selection or briefing to have focus.
+It opens with **Start tutorial** selected. Use **Skip tutorial** or Back
+to dismiss it. A delayed welcome never interrupts gameplay or spectating.
 In Preview, the normal pointer replaces the map crosshair while the welcome is open.
 Starting in Preview shows a waiting note until the lobby opens and the faction
 and role tips begin. Those tips have a **Skip tutorial** button.

@@ -421,7 +421,12 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 		m_Reason.SetText(m_aRows[selected + 5]);
 		m_iSelected = selected;
 		m_Status.SetText(m_mBanDetails.Get(m_aRows[selected + 2]));
-		RebuildRows();
+		// Selecting a row does not change the roster. Keep the focused widget alive.
+		foreach (SCR_ButtonBaseComponent rowButton, int index : m_mRows)
+		{
+			if (rowButton.IsToggled() != (index == selected))
+				rowButton.SetToggled(index == selected, false, false);
+		}
 		Refresh();
 	}
 

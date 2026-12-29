@@ -32,6 +32,9 @@ SizeLayoutWidgetClass {
     }
     ScrollLayoutWidgetClass "{6A35000000000007}" {
      Name "VoiceChannelScroll"
+     components {
+      GC_PhaseScrollComponent { m_sFocusRegion "VoiceChannelScroll" }
+     }
      Slot OverlayWidgetSlot "{6A35000000000008}" {
       HorizontalAlign 3
       VerticalAlign 3

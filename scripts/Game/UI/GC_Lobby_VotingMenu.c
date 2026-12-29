@@ -2,12 +2,12 @@ class GC_Lobby_VotingMenu : GC_LobbyPhaseMenu
 {
 	protected GC_LobbyPlayerController m_Controller;
 	protected int m_iClockSeconds = -1;
-	protected ref GC_LobbyMenuChat m_MenuChat;
 	protected ref array<SCR_ButtonBaseComponent> m_aCards = {};
 	protected ref array<SCR_ButtonTextComponent> m_aDetails = {};
 	protected ref array<string> m_aRendered = {};
 	protected ref GC_CountdownAudio m_VoteAudio = new GC_CountdownAudio();
 	protected SCR_ButtonTextComponent m_Continue;
+	protected bool m_bBallotAvailable;
 	protected SCR_ButtonBaseComponent m_Reroll;
 	protected SCR_ButtonBaseComponent m_Abstain;
 	protected static const ResourceName CASTLE_THUMBNAIL = "{EC0B73DC1409A326}UI/Textures/MissionLoadingScreens/CAH_Castle_UI.edds";
@@ -44,9 +44,11 @@ class GC_Lobby_VotingMenu : GC_LobbyPhaseMenu
 			FrameSlot.SetOffsets(card, 0, 0, 0, 0);
 			// Sibling buttons keep Details / Preview clicks out of the vote handler.
 			SCR_ButtonBaseComponent button = SCR_ButtonBaseComponent.Cast(card.FindAnyWidget("VoteBody").FindHandler(SCR_ButtonBaseComponent));
+			button.GetRootWidget().SetName("VoteBody" + i);
 			button.m_OnClicked.Insert(OnCard);
 			m_aCards.Insert(button);
 			SCR_ButtonTextComponent details = SCR_ButtonTextComponent.GetButtonText("DetailsButton", card);
+			details.GetRootWidget().SetName("VoteDetails" + i);
 			details.SetToggleable(false);
 			details.m_OnClicked.Insert(OnDetails);
 			m_aDetails.Insert(details);
@@ -55,6 +57,27 @@ class GC_Lobby_VotingMenu : GC_LobbyPhaseMenu
 		if (m_Controller)
 			m_Controller.m_GC_OnVoteChanged.Insert(Refresh);
 		Refresh();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected Widget GetDefaultControllerFocus()
+	{
+		Widget first;
+		foreach (int index, SCR_ButtonBaseComponent button : m_aCards)
+		{
+			Widget body = button.GetRootWidget();
+			if (!body.IsVisibleInHierarchy() || !body.IsEnabledInHierarchy() || !body.IsFocusable())
+				continue;
+			if (m_Controller && index == m_Controller.m_iGC_VoteSelected)
+				return body;
+			if (!first)
+				first = body;
+		}
+		if (first)
+			return first;
+		if (m_Continue)
+			return m_Continue.GetRootWidget();
+		return null;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -90,17 +113,17 @@ class GC_Lobby_VotingMenu : GC_LobbyPhaseMenu
 	{
 		int index = m_aDetails.Find(SCR_ButtonTextComponent.Cast(button));
 		Widget card = m_aCards[index].GetRootWidget().GetParent();
-		ShowDetails(card, !card.FindAnyWidget("DescriptionScroll").IsVisible());
+		ShowDetails(card, index, !card.FindAnyWidget("DescriptionScroll").IsVisible());
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void ShowDetails(Widget card, bool show)
+	protected void ShowDetails(Widget card, int index, bool show)
 	{
 		card.FindAnyWidget("ThumbnailFrame").SetVisible(!show);
 		card.FindAnyWidget("History").SetVisible(!show);
 		card.FindAnyWidget("Tags").SetVisible(!show);
 		card.FindAnyWidget("DescriptionScroll").SetVisible(show);
-		SCR_ButtonTextComponent button = SCR_ButtonTextComponent.GetButtonText("DetailsButton", card);
+		SCR_ButtonTextComponent button = m_aDetails[index];
 		if (show)
 		{
 			button.SetText("#GC-Vote_Preview");
@@ -195,7 +218,25 @@ class GC_Lobby_VotingMenu : GC_LobbyPhaseMenu
 				RenderCard(card, row, i);
 			}
 			RefreshChoice(m_aCards[i], i, seconds);
+			// Details overlaps the body. Spatial navigation alone can skip it.
+			Widget body = m_aCards[i].GetRootWidget();
+			Widget details = m_aDetails[i].GetRootWidget();
+			if (details.IsVisible() && body.IsEnabled())
+			{
+				body.SetNavigation(WidgetNavigationDirection.RIGHT, WidgetNavigationRuleType.EXPLICIT, details.GetName());
+				details.SetNavigation(WidgetNavigationDirection.LEFT, WidgetNavigationRuleType.EXPLICIT, body.GetName());
+			}
+			else
+			{
+				body.SetNavigation(WidgetNavigationDirection.RIGHT, WidgetNavigationRuleType.ESCAPE);
+				details.SetNavigation(WidgetNavigationDirection.LEFT, WidgetNavigationRuleType.ESCAPE);
+			}
 		}
+		// The empty ballot initially focuses Continue. Transfer it once when the choices arrive.
+		if (open && !m_bBallotAvailable && CanFocusController() && GetGame().GetWorkspace().GetFocusedWidget() == m_Continue.GetRootWidget())
+			GetGame().GetWorkspace().SetFocusedWidget(GetDefaultControllerFocus());
+		m_bBallotAvailable = open;
+		RestoreControllerFocus();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -264,8 +305,8 @@ class GC_Lobby_VotingMenu : GC_LobbyPhaseMenu
 		if (!mods.IsEmpty())
 			description += "\n\n" + WidgetManager.Translate("#GC-Loadout_RequiredMods") + "\n" + mods;
 		TextWidget.Cast(card.FindAnyWidget("Description")).SetText(description);
-		card.FindAnyWidget("DetailsButton").SetVisible(!description.IsEmpty());
-		ShowDetails(card, false);
+		m_aDetails[slot].GetRootWidget().SetVisible(!description.IsEmpty());
+		ShowDetails(card, slot, false);
 		Widget tagList = card.FindAnyWidget("Tags");
 		SCR_WidgetHelper.RemoveAllChildren(tagList);
 		GetRootWidget().Update();

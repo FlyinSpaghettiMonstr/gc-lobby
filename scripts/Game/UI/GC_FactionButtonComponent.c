@@ -1,4 +1,4 @@
-class GC_FactionButtonComponent : SCR_ButtonBaseComponent
+class GC_FactionButtonComponent : GC_ContextButtonComponent
 {
     protected FactionKey m_FactionKey;
     protected bool m_bFactionSelected;
@@ -21,13 +21,17 @@ class GC_FactionButtonComponent : SCR_ButtonBaseComponent
         UpdateFactionVisuals();
     }
 
-    override bool OnClick(Widget w, int x, int y, int button)
-    {
+	//------------------------------------------------------------------------------------------------
+	override void OpenContextMenu()
+	{
+		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForFaction(m_FactionKey), m_wRoot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnClick(Widget w, int x, int y, int button)
+	{
 		if (button == 1)
-		{
-			GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForFaction(m_FactionKey), m_wRoot);
-			return true;
-		}
+			return super.OnClick(w, x, y, button);
 
         if (button != 0 || !m_bFactionInteractable)
             return true;
@@ -66,11 +70,8 @@ class GC_FactionButtonComponent : SCR_ButtonBaseComponent
     override bool OnFocus(Widget w, int x, int y)
     {
 		m_bFactionFocused = true;
-		UpdateFactionVisuals();
-        if (m_bFactionSelected)
-            return true;
-
-        PlaySound(SCR_SoundEvent.SOUND_FE_BUTTON_HOVER);
+		if (!m_bFactionSelected)
+			PlaySound(SCR_SoundEvent.SOUND_FE_BUTTON_HOVER);
 		bool handled = super.OnFocus(w, x, y);
 		UpdateFactionVisuals();
 		return handled;

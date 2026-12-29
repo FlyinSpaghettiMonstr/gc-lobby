@@ -22,6 +22,8 @@ FrameWidgetClass {
    "Font Size" 20
   }
   ScrollLayoutWidgetClass {
+   Name "PickerScroll"
+   components { GC_PhaseScrollComponent { m_sFocusRegion "PickerScroll" m_bScrollEnabled 0 } }
    Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetTop 8 OffsetBottom 8 OffsetLeft 12 OffsetRight 12
    }
    "Scrollbar Always Visible" 1

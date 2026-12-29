@@ -63,6 +63,18 @@ class GC_SlotReservationMenu : ChimeraMenuBase
 	}
 
 	//------------------------------------------------------------------------------------------------
+	override void OnMenuFocusGained()
+	{
+		super.OnMenuFocusGained();
+		if (GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+			return;
+
+		Widget picker = GetRootWidget().FindAnyWidget("PickerField");
+		if (picker && picker.IsEnabledInHierarchy())
+			GetGame().GetWorkspace().SetFocusedWidget(picker);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void Bind(string name, string label)
 	{
 		SCR_ButtonTextComponent button = SCR_ButtonTextComponent.GetButtonText(name, GetRootWidget());
@@ -123,6 +135,12 @@ class GC_SlotReservationMenu : ChimeraMenuBase
 		identity.TrimInPlace();
 		SCR_ButtonTextComponent.GetButtonText("ReservationApply", root).SetEnabled(editable && UUID.IsUUID(identity));
 		SCR_ButtonTextComponent.GetButtonText("ReservationClear", root).SetEnabled(editable && m_Slot.IsAwaitingInitialJoin());
+		if (IsFocused() && !GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+		{
+			Widget focused = GetGame().GetWorkspace().GetFocusedWidget();
+			if (!focused || !focused.IsEnabledInHierarchy())
+				GetGame().GetWorkspace().SetFocusedWidget(root.FindAnyWidget("ReservationClose"));
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -200,7 +218,7 @@ class GC_SlotReservationMenu : ChimeraMenuBase
 	//------------------------------------------------------------------------------------------------
 	protected void OnBack()
 	{
-		if (IsFocused())
+		if (IsFocused() && !GC_AdminPlayerPicker.CloseControllerRoster())
 			GetGame().GetCallqueue().CallLater(Close, 0);
 	}
 

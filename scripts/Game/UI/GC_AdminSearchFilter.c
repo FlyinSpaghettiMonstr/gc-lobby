@@ -3,6 +3,7 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 {
 	ref ScriptInvoker m_OnFilterChanged = new ScriptInvoker();
 	protected EditBoxWidget m_Input;
+	protected SCR_ButtonTextComponent m_Field;
 	protected SCR_EventHandlerComponent m_InputEvents;
 	protected ref array<string> m_aValues = {};
 	protected ref array<string> m_aSearchTerms = {};
@@ -21,14 +22,26 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 		m_InputEvents.GetOnClick().Insert(OpenList);
 		m_InputEvents.GetOnFocus().Insert(OnInputFocus);
 		m_OnChanged.Insert(OnChoice);
-		SCR_ButtonTextComponent field = SCR_ButtonTextComponent.GetButtonText("FilterField", w);
-		field.GetRootWidget().FindAnyWidget("Text").SetVisible(false);
-		field.m_OnClicked.Insert(OnField);
+		m_Field = SCR_ButtonTextComponent.GetButtonText("FilterField", w);
+		m_Field.GetRootWidget().FindAnyWidget("Text").SetVisible(false);
+		m_Field.m_OnClicked.Insert(OnField);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void SetChoices(array<string> labels, array<string> values, array<string> searchTerms)
 	{
+		// ClearAll and every AddItem otherwise rebuild and re-add the open modal.
+		m_bBuildingList = true;
+		int focusedIndex = -1;
+		string focusedValue;
+		if (m_bOpened)
+		{
+			focusedIndex = m_aElementWidgets.Find(m_Workspace.GetFocusedWidget());
+			if (focusedIndex >= 0 && focusedIndex < m_aValues.Count())
+				focusedValue = m_aValues[focusedIndex];
+			if (m_wElementsRoot && m_Workspace.GetModal() == m_wElementsRoot)
+				m_Workspace.RemoveModal(m_wElementsRoot);
+		}
 		ClearAll();
 		m_aValues.Copy(values);
 		m_aSearchTerms.Copy(searchTerms);
@@ -46,12 +59,11 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 				SetInputText("");
 			}
 		}
+		m_bBuildingList = false;
 		if (m_bOpened)
 		{
 			CreateEntries();
-			ApplySearch();
-			m_Workspace.SetFocusedWidget(m_Input);
-			m_Input.ActivateWriteMode();
+			FocusOpenList(focusedIndex, focusedValue);
 		}
 	}
 
@@ -98,6 +110,11 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 	//------------------------------------------------------------------------------------------------
 	protected void OnInputFocus()
 	{
+		if (!m_InputManager.IsUsingMouseAndKeyboard())
+		{
+			m_Workspace.SetFocusedWidget(m_Field.GetRootWidget());
+			return;
+		}
 		// Native combo creation temporarily moves focus; finish this event before opening.
 		GetGame().GetCallqueue().CallLater(OpenFocusedList, 0);
 	}
@@ -105,7 +122,7 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 	//------------------------------------------------------------------------------------------------
 	protected void OpenFocusedList()
 	{
-		if (m_Workspace.GetFocusedWidget() == m_Input)
+		if (m_InputManager.IsUsingMouseAndKeyboard() && m_Workspace.GetFocusedWidget() == m_Input)
 			OpenList();
 	}
 
@@ -117,20 +134,40 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 		super.OpenList();
 		if (!m_bOpened)
 			return;
+		FocusOpenList();
+		GetGame().GetCallqueue().CallLater(CheckFocus, 100, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FocusOpenList(int focusedIndex = -1, string focusedValue = "")
+	{
 		ApplySearch();
+		if (!m_InputManager.IsUsingMouseAndKeyboard())
+		{
+			// Stock combo focus is the selected or first item. Only move it when
+			// a live refresh preserved a different item the player was browsing.
+			if (focusedIndex >= 0)
+			{
+				int index = m_aValues.Find(focusedValue);
+				if (index >= 0 && index < m_aElementWidgets.Count() && m_aElementWidgets[index].IsVisible())
+					m_Workspace.SetFocusedWidget(m_aElementWidgets[index]);
+			}
+			return;
+		}
 		m_Workspace.SetFocusedWidget(m_Input);
 		m_Input.ActivateWriteMode();
-		GetGame().GetCallqueue().CallLater(CheckFocus, 100, true);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override void CreateEntries()
 	{
+		if (m_bBuildingList)
+			return;
 		m_bBuildingList = true;
 		super.CreateEntries();
-		// The stock combo makes only its list modal, excluding the editable field.
-		// Keep both accessible; native Back handling and focus-out close this list.
-		if (m_wElementsRoot)
+		// Mouse users can type in the field above the list. Gamepad navigation
+		// stays in the stock modal until the player chooses an item or goes Back.
+		if (m_wElementsRoot && m_InputManager.IsUsingMouseAndKeyboard())
 			m_Workspace.RemoveModal(m_wElementsRoot);
 		m_bBuildingList = false;
 	}
@@ -155,6 +192,9 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 		super.CloseList();
 		if (!inside && focused)
 			m_Workspace.SetFocusedWidget(focused);
+		else if (inside && m_Field && !m_InputManager.IsUsingMouseAndKeyboard() && m_wRoot.IsVisibleInHierarchy()
+			&& m_wRoot.IsEnabledInHierarchy() && SCR_MenuHelper.IsInTopMenu(m_wRoot))
+			m_Workspace.SetFocusedWidget(m_Field.GetRootWidget());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -235,6 +275,9 @@ class GC_AdminSearchFilter : SCR_ComboBoxComponent
 			m_InputEvents.GetOnFocus().Remove(OnInputFocus);
 		}
 		m_OnChanged.Remove(OnChoice);
+		if (m_Field)
+			m_Field.m_OnClicked.Remove(OnField);
+		m_Field = null;
 		super.HandlerDeattached(w);
 	}
 }

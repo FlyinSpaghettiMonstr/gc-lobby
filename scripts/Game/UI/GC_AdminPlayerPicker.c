@@ -1,6 +1,7 @@
 //! Shared browsable roster with live name ranking and identity-bound selection.
 class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 {
+	protected static GC_AdminPlayerPicker s_ControllerPicker;
 	ref ScriptInvoker m_OnChanged = new ScriptInvoker();
 	ref ScriptInvoker m_OnOpened = new ScriptInvoker();
 	protected GC_LobbyManager m_Manager;
@@ -9,6 +10,7 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 	protected EditBoxWidget m_Search;
 	protected SCR_EventHandlerComponent m_SearchEvents;
 	protected Widget m_Menu;
+	protected GC_PhaseScrollComponent m_Scroll;
 	protected bool m_bMultiple;
 	protected bool m_bAllowAll;
 	protected bool m_bResettingSearch;
@@ -25,11 +27,14 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 		m_Manager = GC_LobbyManager.GetManager();
 		m_Field = SCR_ButtonTextComponent.GetButtonText("PickerField", w);
 		m_Menu = GetGame().GetWorkspace().CreateWidgets("{7C41F8A018B24B03}UI/layouts/Admin/Lobby_AdminPlayerRoster.layout", GetGame().GetWorkspace());
+		Widget scroll = m_Menu.FindAnyWidget("PickerScroll");
+		if (scroll)
+			m_Scroll = GC_PhaseScrollComponent.Cast(scroll.FindHandler(GC_PhaseScrollComponent));
 		m_Search = EditBoxWidget.Cast(w.FindAnyWidget("PickerSearch"));
 		m_SearchEvents = SCR_EventHandlerComponent.Cast(m_Search.FindHandler(SCR_EventHandlerComponent));
 		m_SearchEvents.GetOnChange().Insert(OnSearchChanged);
 		m_SearchEvents.GetOnClick().Insert(OpenRoster);
-		m_SearchEvents.GetOnFocus().Insert(OpenRoster);
+		m_SearchEvents.GetOnFocus().Insert(OnSearchFocus);
 		m_Field.GetRootWidget().FindAnyWidget("Text").SetVisible(false);
 		m_Field.GetRootWidget().FindAnyWidget("PlayerDetail").SetVisible(false);
 		m_Menu.SetVisible(false);
@@ -213,11 +218,23 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void OnSearchFocus()
+	{
+		// Moving past a picker must not open the platform keyboard.
+		if (GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+			OpenRoster();
+		else
+			GetGame().GetWorkspace().SetFocusedWidget(m_Field.GetRootWidget());
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OpenRoster()
 	{
 		if (!m_Menu.IsVisible())
 		{
 			m_Menu.SetVisible(true);
+			if (m_Scroll)
+				m_Scroll.SetEnabled(true);
 			m_OnOpened.Invoke(this);
 			WorkspaceWidget workspace = GetGame().GetWorkspace();
 			float x, y, width, height;
@@ -228,17 +245,51 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 			FrameSlot.SetSize(m_Menu, workspace.DPIUnscale(width), Math.Max(0, available));
 			Rebuild();
 		}
+		if (!GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+		{
+			WorkspaceWidget rosterWorkspace = GetGame().GetWorkspace();
+			Widget first = m_Menu.FindAnyWidget("PickerRows").GetChildren();
+			MenuBase owner = GetGame().GetMenuManager().GetOwnerMenu(m_wRoot);
+			if (GC_AdminToolsMenu.Cast(owner) || GC_SlotReservationMenu.Cast(owner))
+			{
+				if (rosterWorkspace.GetModal() != m_Menu)
+				{
+					s_ControllerPicker = this;
+					rosterWorkspace.AddModal(m_Menu, first);
+				}
+			}
+			else if (first)
+				rosterWorkspace.SetFocusedWidget(first);
+			return;
+		}
 		GetGame().GetWorkspace().SetFocusedWidget(m_Search);
 		m_Search.ActivateWriteMode();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static bool CloseControllerRoster()
+	{
+		if (!s_ControllerPicker || !s_ControllerPicker.m_Menu || GetGame().GetWorkspace().GetModal() != s_ControllerPicker.m_Menu)
+			return false;
+		s_ControllerPicker.CloseRoster();
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void CloseRoster()
 	{
 		m_bResettingSearch = true;
-		m_Menu.SetVisible(false);
 		WorkspaceWidget workspace = GetGame().GetWorkspace();
-		if (workspace.GetFocusedWidget() == m_Search)
+		bool returning = workspace.GetFocusedWidget() == m_Search || workspace.GetModal() == m_Menu;
+		if (s_ControllerPicker == this)
+		{
+			s_ControllerPicker = null;
+			workspace.RemoveModal(m_Menu);
+		}
+		m_Menu.SetVisible(false);
+		if (m_Scroll)
+			m_Scroll.SetEnabled(false);
+		if (returning && m_wRoot.IsVisibleInHierarchy() && m_wRoot.IsEnabledInHierarchy())
 			workspace.SetFocusedWidget(m_Field.GetRootWidget());
 		m_Search.SetText("");
 		m_bResettingSearch = false;
@@ -294,6 +345,15 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 	//------------------------------------------------------------------------------------------------
 	protected void Rebuild()
 	{
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		bool restoreFocus = workspace.GetModal() == m_Menu;
+		int focusedId = -1;
+		if (restoreFocus && workspace.GetFocusedWidget())
+		{
+			SCR_ButtonBaseComponent focused = SCR_ButtonBaseComponent.Cast(workspace.GetFocusedWidget().FindHandler(SCR_ButtonBaseComponent));
+			if (focused)
+				m_mRows.Find(focused, focusedId);
+		}
 		foreach (SCR_ButtonBaseComponent oldButton, int oldId : m_mRows)
 			oldButton.GetRootWidget().RemoveFromHierarchy();
 		m_mRows.Clear();
@@ -358,6 +418,14 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 			}
 		}
 		TextWidget.Cast(m_Menu.FindAnyWidget("PickerEmpty")).SetVisible(shown == 0);
+		if (restoreFocus)
+		{
+			Widget restored = m_Menu.FindAnyWidget("AdminPlayer_" + focusedId.ToString());
+			if (!restored)
+				restored = m_Menu.FindAnyWidget("PickerRows").GetChildren();
+			if (restored)
+				workspace.SetFocusedWidget(restored);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -428,7 +496,13 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 		{
 			m_SearchEvents.GetOnChange().Remove(OnSearchChanged);
 			m_SearchEvents.GetOnClick().Remove(OpenRoster);
-			m_SearchEvents.GetOnFocus().Remove(OpenRoster);
+			m_SearchEvents.GetOnFocus().Remove(OnSearchFocus);
+		}
+		if (s_ControllerPicker == this)
+		{
+			s_ControllerPicker = null;
+			if (m_Menu)
+				GetGame().GetWorkspace().RemoveModal(m_Menu);
 		}
 		if (m_Menu)
 			m_Menu.RemoveFromHierarchy();

@@ -109,6 +109,9 @@ class GC_LobbyInventoryDetailComponent : ScriptedWidgetComponent
 		Refresh();
 		m_wRoot.SetVisible(true);
 		ResetScrollPosition("open");
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (m_CloseButton && workspace.GetModal() != m_wRoot)
+			workspace.AddModal(m_wRoot, m_CloseButton.GetRootWidget());
 	}
 
 	void Close()
@@ -117,6 +120,7 @@ class GC_LobbyInventoryDetailComponent : ScriptedWidgetComponent
 			return;
 
 		ResetScrollPosition("close");
+		GetGame().GetWorkspace().RemoveModal(m_wRoot);
 		m_wRoot.SetVisible(false);
 		ClearRows();
 	}

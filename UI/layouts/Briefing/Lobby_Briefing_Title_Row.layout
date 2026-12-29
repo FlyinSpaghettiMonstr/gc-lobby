@@ -147,6 +147,14 @@ ButtonWidgetClass {
          Color 0.08 0.1 0.11 1
          Size 1 1
         }
+        PanelWidgetClass {
+         Name "Border"
+         Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+         "Ignore Cursor" 1
+         Opacity 0
+         Color 1 1 1 0.85
+         style outline_2px
+        }
        }
       }
      }

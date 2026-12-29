@@ -72,6 +72,8 @@ class GC_SlideOutComponent : SCR_ScriptedWidgetComponent
 		m_fExpandedX = FrameSlot.GetPosX(m_wRoot);
 		m_fExpandedY = FrameSlot.GetPosY(m_wRoot);
 		ConfigureChildren();
+		if (m_HandleComponent)
+			m_HandleComponent.m_OnClicked.Insert(OnHandleClicked);
 		// Read width only after the child handlers have attached.
 		SizeLayoutWidget contentSize;
 		if (m_wContent)
@@ -156,6 +158,8 @@ class GC_SlideOutComponent : SCR_ScriptedWidgetComponent
 
 		GetGame().GetCallqueue().Remove(Animate);
 		GetGame().GetCallqueue().Remove(UpdatePointerHover);
+		if (m_HandleComponent)
+			m_HandleComponent.m_OnClicked.Remove(OnHandleClicked);
 		m_HandleComponent = null;
 		m_wPointerBlocker = null;
 		m_wHandle = null;
@@ -184,6 +188,17 @@ class GC_SlideOutComponent : SCR_ScriptedWidgetComponent
 			SetHovered(false);
 			if (m_HandleComponent)
 				m_HandleComponent.SetHovered(false);
+			return;
+		}
+
+		if (!GetGame().GetInputManager().IsUsingMouseAndKeyboard())
+		{
+			SetHovered(false);
+			if (m_HandleComponent)
+			{
+				UpdateHandleOpacity(1);
+				m_HandleComponent.SetHovered(GetGame().GetWorkspace().GetFocusedWidget() == m_wHandle);
+			}
 			return;
 		}
 
@@ -255,6 +270,17 @@ class GC_SlideOutComponent : SCR_ScriptedWidgetComponent
 		m_HandleComponent.SetProximityOpacity(m_fDisplayedHandleOpacity);
 	}
 
+	//------------------------------------------------------------------------------------------------
+	protected void OnHandleClicked()
+	{
+		// The mouse pins on press, before the sliding handle can move away.
+		if (GetGame().GetInputManager().IsUsingMouseAndKeyboard() || !m_wHandle || !m_wHandle.IsVisibleInHierarchy())
+			return;
+		TogglePinned();
+		m_HandleComponent.OnPressed();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnMouseLeftDown()
 	{
 		if (!m_wHandle || !m_wHandle.IsVisibleInHierarchy())

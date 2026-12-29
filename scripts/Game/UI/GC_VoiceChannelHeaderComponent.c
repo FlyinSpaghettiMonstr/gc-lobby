@@ -1,5 +1,5 @@
 //! Server-authoritative interaction for a group voice-channel header.
-class GC_VoiceChannelHeaderComponent : SCR_ButtonBaseComponent
+class GC_VoiceChannelHeaderComponent : GC_ContextButtonComponent
 {
     protected GC_VoiceChannelWidgetComponent m_Channel;
 
@@ -28,41 +28,43 @@ class GC_VoiceChannelHeaderComponent : SCR_ButtonBaseComponent
         m_Channel = channel;
     }
 
-    override bool OnClick(Widget w, int x, int y, int button)
-    {
-        if (button != 0 && button != 1)
-        {
-            return true;
-        }
+	//------------------------------------------------------------------------------------------------
+	override void OpenContextMenu()
+	{
+		if (!m_Channel)
+			return;
 
-        if (!m_Channel)
-        {
-            Print("GC | Voice header click rejected: channel component was not resolved", level: LogLevel.ERROR);
-            return true;
-        }
-
-		if (button == 1)
+		if (m_Channel.GetChannelType() == GC_VoiceChannelType.GROUP && m_Channel.GetGroup())
 		{
-			if (m_Channel.GetChannelType() == GC_VoiceChannelType.GROUP && m_Channel.GetGroup())
-			{
-				GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForGroup(m_Channel.GetGroup(), true), m_wRoot);
-				return true;
-			}
+			GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForGroup(m_Channel.GetGroup(), true), m_wRoot);
+			return;
+		}
 
-			FactionKey contextFactionKey;
-			if (m_Channel.GetFaction())
-				contextFactionKey = m_Channel.GetFaction().GetFactionKey();
+		FactionKey contextFactionKey;
+		if (m_Channel.GetFaction())
+			contextFactionKey = m_Channel.GetFaction().GetFactionKey();
 
-			GC_ContextMenuComponent.Open(
-				GC_ContextMenuContext.ForVoiceChannel(
-					m_Channel.GetChannelType(),
-					contextFactionKey,
-					m_Channel.GetGroup(),
-					m_Channel.GetPersonalOwnerIdentity(),
-					m_Channel.GetPersonalOwnerPlayerId()
-				),
-				m_wRoot
-			);
+		GC_ContextMenuComponent.Open(
+			GC_ContextMenuContext.ForVoiceChannel(
+				m_Channel.GetChannelType(),
+				contextFactionKey,
+				m_Channel.GetGroup(),
+				m_Channel.GetPersonalOwnerIdentity(),
+				m_Channel.GetPersonalOwnerPlayerId()
+			),
+			m_wRoot
+		);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnClick(Widget w, int x, int y, int button)
+	{
+		if (button != 0)
+			return super.OnClick(w, x, y, button);
+
+		if (!m_Channel)
+		{
+			Print("GC | Voice header click rejected: channel component was not resolved", level: LogLevel.ERROR);
 			return true;
 		}
 

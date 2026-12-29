@@ -27,7 +27,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	protected GC_Slot m_PreviewedSlot;
 	protected GC_Slot m_PendingHoveredSlot;
 	protected bool m_bWasManipulatingPreview;
-	protected ref GC_LobbyMenuChat m_MenuChat;
 	protected GC_LobbyPlayerController m_VoiceController;
 	protected GC_AllSlotLocksComponent m_SlotToolbar;
 	protected RichTextWidget m_wVoiceBindings;
@@ -72,6 +71,13 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			m_VoiceController.m_OnGC_FirstVisit.Remove(RefreshGuide);
 		}
 		m_VoiceController = controller;
+		// The room selector may have attached before the local radio controller replicated.
+		if (m_wVoiceBindings)
+		{
+			GC_GamepadVoiceComponent selector = GC_GamepadVoiceComponent.Cast(m_wVoiceBindings.GetParent().FindHandler(GC_GamepadVoiceComponent));
+			if (selector)
+				selector.Refresh();
+		}
 		if (m_SlotToolbar)
 			m_SlotToolbar.BindLocalController(controller);
 		if (!controller)
@@ -120,6 +126,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
     override void OnMenuOpen()
     {
 		m_bJoinSelection = false;
+		super.OnMenuOpen();
         if (SCR_Global.IsEditMode())
             return;
 
@@ -275,6 +282,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			return;
 		m_VoiceController.GC_DismissRosterTips();
 		RefreshGuide();
+		QueueControllerFocus();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -519,6 +527,74 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			if (groupWidget)
 				groupWidget.RefreshAdminNamePresentation(playerId);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected Widget GetDefaultControllerFocus()
+	{
+		if (m_FactionList)
+			return m_FactionList.GetControllerFocus();
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnMenuOpened()
+	{
+		super.OnMenuOpened();
+		// Preview can release its map focus after the roster has already gained focus.
+		QueueControllerFocus();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Selecting a faction only moves focus. The next explicit Select claims the role.
+	void FocusFactionRoles()
+	{
+		if (!CanFocusController())
+			return;
+
+		Widget target;
+		foreach (Widget card : m_aGroupCards)
+		{
+			GC_GroupWidgetComponent group = GC_GroupWidgetComponent.Cast(card.FindHandler(GC_GroupWidgetComponent));
+			if (!group)
+				continue;
+
+			if (m_bTrackingGuide && m_GuideSuggestion && m_GuideFaction == m_SelectedFactionKey)
+			{
+				Widget suggested = group.FindGuideRole(m_GuideSuggestion);
+				if (suggested)
+				{
+					target = suggested;
+					break;
+				}
+			}
+			if (!target)
+				target = group.GetControllerFocus();
+		}
+		if (!target)
+			return;
+
+		CancelPendingGroupScrollReset();
+		GetGame().GetWorkspace().SetFocusedWidget(target);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected bool DismissOverlay()
+	{
+		if (super.DismissOverlay())
+			return true;
+		if (m_InventoryDetail && m_InventoryDetail.IsOpen())
+		{
+			m_InventoryDetail.Close();
+			QueueControllerFocus();
+			return true;
+		}
+		if (m_GuideSkip && m_GuideSkip.GetRootWidget().IsVisibleInHierarchy() && !GetGame().GetWorkspace().GetModal())
+		{
+			SkipRosterGuide(m_GuideSkip);
+			return true;
+		}
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -909,6 +985,17 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 
 	protected void RefreshGroupWidget()
 	{
+		GC_Slot focusedSlot;
+		if (CanFocusController())
+		{
+			Widget focus = GetGame().GetWorkspace().GetFocusedWidget();
+			if (focus)
+			{
+				GC_SlotButtonComponent focusedRow = GC_SlotButtonComponent.Cast(focus.FindHandler(GC_SlotButtonComponent));
+				if (focusedRow)
+					focusedSlot = focusedRow.GetSlot();
+			}
+		}
 		ClearGroupCards();
 		RefreshGuide();
 
@@ -940,9 +1027,16 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			groupWidget.SetCollapsed(m_aCollapsedGroups.Contains(group));
 			groupWidget.m_OnCollapseChanged.Insert(UpdateSlotViewToggle);
             m_aGroupCards.Insert(groupCard);
+			if (focusedSlot && focusedSlot.GetGroup() == group)
+			{
+				Widget restored = groupWidget.FindGuideRole(focusedSlot);
+				if (restored)
+					GetGame().GetWorkspace().SetFocusedWidget(restored);
+			}
         }
 
 		UpdateSlotViewToggle();
+		QueueControllerFocus();
 	}
 
 	//------------------------------------------------------------------------------------------------

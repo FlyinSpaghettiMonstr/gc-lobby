@@ -113,6 +113,7 @@ VerticalLayoutWidgetClass {
                    "Ignore Cursor" 1
                    Color 0.08 0.08 0.08 0.95
                   }
+                  PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
                   TextWidgetClass {
                    Name "ParameterValueBoolText"
                    Slot OverlayWidgetSlot {
@@ -342,6 +343,7 @@ VerticalLayoutWidgetClass {
                          Color 0.08 0.08 0.08 0.98
                          style full
                         }
+                        PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
                         TextWidgetClass "{6A4D000000000011}" {
                          Name "ParameterValueStepDownText"
                          Slot OverlayWidgetSlot {
@@ -426,6 +428,7 @@ VerticalLayoutWidgetClass {
                          Color 0.08 0.08 0.08 0.98
                          style full
                         }
+                        PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
                         TextWidgetClass "{6A4D000000000012}" {
                          Name "ParameterValueStepUpText"
                          Slot OverlayWidgetSlot {

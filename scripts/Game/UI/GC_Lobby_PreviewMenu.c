@@ -6,7 +6,6 @@ class GC_Lobby_PreviewMenu : GC_LobbyPhaseMenu
 	protected SCR_InputButtonComponent m_BriefingToggle;
 
     protected SCR_MapEntity m_MapEntity;
-	protected ref GC_LobbyMenuChat m_MenuChat;
 	protected GC_HeaderComponent m_Header;
 	protected GC_LobbyManager m_LobbyManager;
 	protected GC_PlayerListTabsComponent m_PlayerListTabs;
@@ -79,10 +78,36 @@ class GC_Lobby_PreviewMenu : GC_LobbyPhaseMenu
 
 		// Voice uses the same non-exclusive context flags as the native VONContext.
 		m_InputManager.ActivateContext("GC_LobbyMapControls");
+		// MapSelect and MenuSelect share the confirm button. Give navigation and
+		// scrolling exclusive use of the sticks until the player hides the panel.
+		if (m_wBriefingView && m_wBriefingView.IsVisibleInHierarchy() && m_InputManager.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD
+			&& !GetGame().GetMenuManager().IsAnyDialogOpen() && (!m_MenuChat || !m_MenuChat.IsOpen()))
+			m_InputManager.ActivateContext("GC_LobbyPanel");
 		m_InputManager.ActivateAction("GC_OpenLobby");
 		m_InputManager.ActivateAction("MenuBack");
 		m_InputManager.ActivateAction("EditorToggle");
     }
+
+	//------------------------------------------------------------------------------------------------
+	override protected Widget GetDefaultControllerFocus()
+	{
+		if (!m_wBriefingView || !m_wBriefingView.IsVisibleInHierarchy())
+			return null;
+
+		// Preview is the way back into role selection after inspecting the map.
+		if (!IsBriefingView())
+		{
+			Widget lobby = GetRootWidget().FindAnyWidget("Lobby Button");
+			if (lobby && lobby.IsVisibleInHierarchy() && lobby.IsEnabledInHierarchy() && lobby.IsFocusable())
+				return lobby;
+		}
+
+		Widget first = m_wBriefingView.FindAnyWidget("BriefingTitleRow01");
+		if (first && first.IsVisibleInHierarchy() && first.IsEnabledInHierarchy() && first.IsFocusable())
+			return first;
+
+		return m_wBriefingView.FindAnyWidget("BriefingScenarioTab");
+	}
 
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusGained()
@@ -151,12 +176,24 @@ class GC_Lobby_PreviewMenu : GC_LobbyPhaseMenu
 	{
 		if (!IsFocused() || !m_wBriefingView || !GC_LobbyGameMode.GetGameMode())
 			return;
+		if (GetGame().GetMenuManager().IsAnyDialogOpen() || (m_MenuChat && m_MenuChat.IsOpen()) || GetGame().GetWorkspace().GetModal())
+			return;
 
 		bool show = !m_wBriefingView.IsVisible();
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
+		if (player && player.GC_WelcomeCurrent())
+			return;
 		if (IsBriefingView() && player)
 			player.m_bGC_BriefingHidden = !show;
+		if (!show && CanFocusController())
+		{
+			WorkspaceWidget workspace = GetGame().GetWorkspace();
+			if (workspace.GetFocusedWidget() && SCR_WidgetTools.InHierarchy(workspace.GetFocusedWidget(), GetRootWidget()))
+				workspace.SetFocusedWidget(null);
+		}
 		SetBriefingVisible(show);
+		if (show)
+			QueueControllerFocus();
 	}
 
 	//------------------------------------------------------------------------------------------------

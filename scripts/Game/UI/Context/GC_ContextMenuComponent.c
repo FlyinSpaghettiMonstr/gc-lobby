@@ -5,6 +5,26 @@ enum GC_EContextPicker
 	COMMANDER
 }
 
+//! Mouse secondary click and the controller's MenuSelectHold share each row's target resolution.
+class GC_ContextButtonComponent : SCR_ButtonBaseComponent
+{
+	void OpenContextMenu()
+	{
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnClick(Widget w, int x, int y, int button)
+	{
+		if (button == 1)
+		{
+			OpenContextMenu();
+			return true;
+		}
+
+		return super.OnClick(w, x, y, button);
+	}
+}
+
 class GC_ContextMenuActionButtonComponent : SCR_ButtonBaseComponent
 {
 	// Radio choices are built per popup; keep their action alive until detach.
@@ -55,8 +75,11 @@ class GC_ContextMenuActionButtonComponent : SCR_ButtonBaseComponent
 		if (commander && commander.OpensPicker(m_Context))
 			return GC_ContextMenuComponent.Open(m_Context, m_wRoot, GC_EContextPicker.COMMANDER);
 
-		m_Action.Execute(m_Context);
+		// Release the modal before an action opens a dialog or another menu.
+		ref GC_ContextMenuAction action = m_Action;
+		ref GC_ContextMenuContext context = m_Context;
 		GC_ContextMenuComponent.Close();
+		action.Execute(context);
 		return true;
 	}
 
@@ -90,6 +113,8 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 	protected float m_fMenuHeight;
 	protected float m_fMenuWidth = MENU_WIDTH;
 	protected bool m_bPicker;
+	protected Widget m_wReturnFocus;
+	protected Widget m_wFirstAction;
 
 	override void HandlerAttached(Widget w)
 	{
@@ -152,6 +177,43 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 		super.HandlerDeattached(w);
 	}
 
+	//------------------------------------------------------------------------------------------------
+	static bool IsOpen()
+	{
+		return s_wActiveMenu != null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void OpenFocused()
+	{
+		if (IsOpen() || GetGame().GetInputManager().GetLastUsedInputDevice() != EInputDeviceType.GAMEPAD)
+			return;
+
+		MenuManager menus = GetGame().GetMenuManager();
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focused = workspace.GetFocusedWidget();
+		if (!focused || !focused.IsVisibleInHierarchy() || !focused.IsEnabledInHierarchy()
+			|| menus.IsAnyDialogOpen() || workspace.GetModal())
+			return;
+
+		MenuBase owner = menus.GetOwnerMenu(focused);
+		if (!owner || owner != menus.GetTopMenu() || !owner.IsFocused())
+			return;
+
+		GC_ContextButtonComponent button = GC_ContextButtonComponent.Cast(focused.FindHandler(GC_ContextButtonComponent));
+		if (button)
+		{
+			button.OpenContextMenu();
+			return;
+		}
+
+		// Moderation keeps the shared table button and its separate context handler.
+		GC_AdminModerationRowComponent moderation = GC_AdminModerationRowComponent.Cast(focused.FindHandler(GC_AdminModerationRowComponent));
+		if (moderation)
+			moderation.OpenContextMenu();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	static bool Open(GC_ContextMenuContext context, Widget sourceWidget, GC_EContextPicker picker = GC_EContextPicker.NONE)
 	{
 		if (!context || !sourceWidget)
@@ -164,10 +226,11 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 		if (!workspace)
 			return false;
 
-		// A submenu inherits the displayed frame position, including any edge
-		// adjustment. A fresh right-click elsewhere starts at the cursor.
+		// Submenus keep their position. Anchor a controller popup to its row,
+		// even if the dormant mouse cursor is on the other side of the screen.
 		float anchorX;
 		float anchorY;
+		Widget returnFocus;
 		Widget screenRoot = sourceWidget;
 		while (screenRoot.GetParent() && screenRoot != s_wActiveMenu)
 			screenRoot = screenRoot.GetParent();
@@ -177,6 +240,18 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 			anchorX = FrameSlot.GetPosX(s_wActiveMenu);
 			anchorY = FrameSlot.GetPosY(s_wActiveMenu);
 			screenRoot = s_wActiveMenu.GetParent();
+			GC_ContextMenuComponent previous = GC_ContextMenuComponent.Cast(s_wActiveMenu.FindHandler(GC_ContextMenuComponent));
+			if (previous)
+				returnFocus = previous.m_wReturnFocus;
+		}
+		else if (GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+		{
+			returnFocus = workspace.GetFocusedWidget();
+			float width, height;
+			sourceWidget.GetScreenPos(anchorX, anchorY);
+			sourceWidget.GetScreenSize(width, height);
+			anchorX = workspace.DPIUnscale(anchorX + width * 0.5);
+			anchorY = workspace.DPIUnscale(anchorY + height * 0.5);
 		}
 		else
 		{
@@ -201,6 +276,11 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 
 		FrameSlot.SetPos(s_wActiveMenu, anchorX, anchorY);
 		component.MoveInsideScreen();
+		if (returnFocus)
+		{
+			component.m_wReturnFocus = returnFocus;
+			workspace.AddModal(s_wActiveMenu, component.m_wFirstAction);
+		}
 		return true;
 	}
 
@@ -211,7 +291,20 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 
 		Widget menu = s_wActiveMenu;
 		s_wActiveMenu = null;
+		GC_ContextMenuComponent component = GC_ContextMenuComponent.Cast(menu.FindHandler(GC_ContextMenuComponent));
+		Widget target;
+		if (component)
+			target = component.m_wReturnFocus;
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (workspace.GetModal() == menu)
+			workspace.RemoveModal(menu);
 		menu.RemoveFromHierarchy();
+		if (target && target.IsVisibleInHierarchy() && target.IsEnabledInHierarchy())
+		{
+			MenuBase owner = GetGame().GetMenuManager().GetOwnerMenu(target);
+			if (owner && owner.IsFocused() && !GetGame().GetMenuManager().IsAnyDialogOpen())
+				workspace.SetFocusedWidget(target);
+		}
 	}
 
 	protected bool Build(GC_ContextMenuContext context, GC_EContextPicker picker)
@@ -323,6 +416,8 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 			return false;
 
 		button.Bind(action, context);
+		if (!m_wFirstAction && actionWidget.IsEnabled())
+			m_wFirstAction = actionWidget;
 		return true;
 	}
 

@@ -1,5 +1,5 @@
 //! Header interaction for one slotting group card.
-class GC_GroupHeaderContextComponent : SCR_ScriptedWidgetComponent
+class GC_GroupHeaderContextComponent : GC_ContextButtonComponent
 {
 	protected SCR_AIGroup m_Group;
 	protected GC_GroupWidgetComponent m_GroupWidget;
@@ -12,7 +12,13 @@ class GC_GroupHeaderContextComponent : SCR_ScriptedWidgetComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override bool OnMouseButtonDown(Widget w, int x, int y, int button)
+	override void OpenContextMenu()
+	{
+		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForGroup(m_Group), m_wRoot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnClick(Widget w, int x, int y, int button)
 	{
 		if (button == 0 && m_Group && m_GroupWidget)
 		{
@@ -20,11 +26,7 @@ class GC_GroupHeaderContextComponent : SCR_ScriptedWidgetComponent
 			return true;
 		}
 
-		if (button != 1 || !m_Group)
-			return false;
-
-		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForGroup(m_Group), m_wRoot);
-		return true;
+		return super.OnClick(w, x, y, button);
 	}
 }
 
@@ -139,7 +141,7 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 			{
 				if (focusedWidget == m_wSlots)
 				{
-					workspace.SetFocusedWidget(null);
+					workspace.SetFocusedWidget(m_wRoot.FindAnyWidget("SquadHeader"));
 					break;
 				}
 
@@ -164,6 +166,21 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 	SCR_AIGroup GetGroup()
 	{
 		return m_Group;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	Widget GetControllerFocus()
+	{
+		if (IsCollapsed())
+			return null;
+
+		foreach (Widget row : m_aSlotWidgets)
+		{
+			GC_SlotButtonComponent button = GC_SlotButtonComponent.Cast(row.FindHandler(GC_SlotButtonComponent));
+			if (button && button.IsSlotInteractable())
+				return row;
+		}
+		return null;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -192,6 +209,15 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 
 		UpdateGroupName();
 		UpdateFactionAccent();
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		Widget focused = workspace.GetFocusedWidget();
+		int focusedId = -1;
+		if (focused && m_aSlotWidgets.Contains(focused) && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+		{
+			GC_SlotButtonComponent oldButton = GC_SlotButtonComponent.Cast(focused.FindHandler(GC_SlotButtonComponent));
+			if (oldButton && oldButton.GetSlot())
+				focusedId = oldButton.GetSlot().GetID();
+		}
 		ClearSlotWidgets();
 
 		if (m_Group)
@@ -221,6 +247,13 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 		}
 
 		UpdatePlayerCount();
+		if (focusedId >= 0)
+		{
+			Widget restored = FindGuideRole(m_LobbyManager.GetSlot(focusedId));
+			if (!restored)
+				restored = m_wRoot.FindAnyWidget("SquadHeader");
+			workspace.SetFocusedWidget(restored);
+		}
 	}
 
 	protected void UpdateGroupName()

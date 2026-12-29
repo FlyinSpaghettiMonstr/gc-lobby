@@ -9,9 +9,11 @@ ButtonWidgetClass {
  Color 1 1 1 0
  components {
   GC_VoicePlayerRowComponent "{6A33000000000030}" {
+   m_bUseColorization 0
+   m_sSoundHovered ""
+   m_sSoundClicked ""
   }
  }
- "no focus" 1
  {
   OverlayWidgetClass "{6A33000000000003}" {
    Name "PlayerRowOverlay"
@@ -28,6 +30,14 @@ ButtonWidgetClass {
       VerticalAlign 3
      }
      Color 0.0048 0.0048 0.0048 0.62
+    }
+    PanelWidgetClass {
+     Name "Border"
+     Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+     "Ignore Cursor" 1
+     Color 1 1 1 0.85
+     Opacity 0
+     style outline_2px
     }
     SizeLayoutWidgetClass "{6A33000000000007}" {
      Name "RowSize"

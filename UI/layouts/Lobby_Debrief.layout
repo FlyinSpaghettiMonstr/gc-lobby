@@ -26,6 +26,7 @@ TextWidgetClass {
 }
 ScrollLayoutWidgetClass {
  Name "StatsScroll"
+ components { GC_PhaseScrollComponent { m_sFocusRegion "ReportContent" m_bTryFindNewFocus 0 } }
  Slot FrameWidgetSlot { Anchor .22 .285 .71 .93 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
  "Scrollbar Always Visible" 0
  {
@@ -295,6 +296,7 @@ TextWidgetClass {
 }
 ScrollLayoutWidgetClass {
  Name "AmmoScroll"
+ components { GC_PhaseScrollComponent { m_sFocusRegion "ReportContent" m_bTryFindNewFocus 0 } }
  Slot FrameWidgetSlot { Anchor .75 .355 .97 .93 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
  "Scrollbar Always Visible" 0
  {
@@ -330,11 +332,17 @@ TextWidgetClass { Name "HeroValue1" Slot FrameWidgetSlot { Anchor 0.480 0.100 0.
 TextWidgetClass { Name "HeroLabel1" Slot FrameWidgetSlot { Anchor 0.480 0.183 0.710 0.218 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "Killed in action" "Font Size" 24 FontProperties FontProperties { Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt" } "Ignore Cursor" 1 }
 TextWidgetClass { Name "HeroValue2" Slot FrameWidgetSlot { Anchor 0.740 0.100 0.970 0.180 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "—" "Font Size" 70 FontProperties FontProperties { Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt" } "Ignore Cursor" 1 }
 TextWidgetClass { Name "HeroLabel2" Slot FrameWidgetSlot { Anchor 0.740 0.183 0.970 0.218 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "Participants" "Font Size" 24 FontProperties FontProperties { Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt" } "Ignore Cursor" 1 }
-SizeLayoutWidgetClass : "{D271A640B8000300}UI/layouts/Admin/Lobby_AdminTableFilter.layout" { Name "ReportSort" Slot FrameWidgetSlot { Anchor 0.74 0.075 0.91 0.12 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } HeightOverride 48 }
+SizeLayoutWidgetClass : "{D271A640B8000300}UI/layouts/Admin/Lobby_AdminSearchFilter.layout" { Name "ReportSort" Slot FrameWidgetSlot { Anchor 0.74 0.075 0.91 0.12 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } HeightOverride 48 }
 ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" { Name "ReportDirection" Slot FrameWidgetSlot { Anchor 0.92 0.075 0.97 0.12 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-SizeLayoutWidgetClass : "{D271A640B8000300}UI/layouts/Admin/Lobby_AdminTableFilter.layout" { Name "ReportFilter" HeightOverride 48 Slot FrameWidgetSlot { Anchor 0.74 0.075 0.97 0.12 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
+SizeLayoutWidgetClass : "{D271A640B8000300}UI/layouts/Admin/Lobby_AdminSearchFilter.layout" { Name "ReportFilter" HeightOverride 48 Slot FrameWidgetSlot { Anchor 0.74 0.075 0.97 0.12 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
 VerticalLayoutWidgetClass { Name "ReportTableHeader" Slot FrameWidgetSlot { Anchor 0.22 0.285 0.97 0.33 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
-ScrollLayoutWidgetClass { Name "ReportTable" Slot FrameWidgetSlot { Anchor 0.22 0.34 0.97 0.895 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } "Scrollbar Always Visible" 0 { VerticalLayoutWidgetClass { Name "ReportRows" Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 0 } } } }
+ScrollLayoutWidgetClass {
+ Name "ReportTable"
+ Slot FrameWidgetSlot { Anchor 0.22 0.34 0.97 0.895 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 }
+ components { GC_PhaseScrollComponent { m_sFocusRegion "ReportTable" } }
+ "Scrollbar Always Visible" 0
+ { VerticalLayoutWidgetClass { Name "ReportRows" Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 0 } } }
+}
 ImageWidgetClass { Name "ReportSortArrow" Slot FrameWidgetSlot { Anchor .932 .086 .958 .114 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } "Ignore Cursor" 1 Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset" Image "sortArrowDown" Color 1 1 1 1 }
 ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" { Name "PlayerActivity" Slot FrameWidgetSlot { Anchor .025 .84 .18 .885 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
 ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" { Name "ActivityNewer" Slot FrameWidgetSlot { Anchor .025 .84 .095 .885 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } }
@@ -393,6 +401,10 @@ ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.la
     }
    }
   }
+ }
+ OverlayWidgetClass : "{758F21AA62DC832A}UI/layouts/Voice/Lobby_VoiceHints.layout" {
+  Name "VoiceHints"
+  components { GC_GamepadVoiceComponent "{C280DBEE535259B4}" { m_bControllerOnly 1 } }
  }
  FrameWidgetClass : "{D89BBA18F99053D6}UI/layouts/HUD/Chat/ChatHud.layout" {
   "Is Visible" 1

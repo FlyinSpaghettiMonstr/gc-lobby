@@ -8,6 +8,7 @@ modded class GC_LobbyPlayerController
 	protected vector m_vGC_JipDestination;
 	protected int m_iGC_JipChecks;
 	protected InputManager m_GC_JipInput;
+	protected SCR_ButtonTextComponent m_GC_JipPauseButton;
 	protected bool m_bGC_JipAuto;
 	protected int m_iGC_JipOffer;
 	protected WorldTimestamp m_GC_JipDeadline;
@@ -29,9 +30,7 @@ modded class GC_LobbyPlayerController
 	//------------------------------------------------------------------------------------------------
 	void GC_OnJipPressed()
 	{
-		if (GetGame().GetPlayerController() != this || !GC_LobbyGameMode.GetGameMode()
-			|| m_iGC_JipOffer <= 0 || !GetControlledEntity() || GetGame().GetMenuManager().IsAnyMenuOpen()
-			|| Replication.FindItemId(GetControlledEntity()) != m_GC_JipOfferCharacter)
+		if (!GC_CanAcceptJipOffer() || GetGame().GetMenuManager().IsAnyMenuOpen())
 			return;
 		float now = GetGame().GetWorld().GetWorldTime();
 		if (now - m_fGC_LastJipPress <= 400)
@@ -41,6 +40,54 @@ modded class GC_LobbyPlayerController
 		}
 		else
 			m_fGC_LastJipPress = now;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool GC_CanAcceptJipOffer()
+	{
+		if (m_iGC_JipOffer <= 0 || m_bGC_JipAuto || !m_GC_JipDeadline || GetGame().GetPlayerController() != this)
+			return false;
+		GC_LobbyGameMode mode = GC_LobbyGameMode.GetGameMode();
+		ChimeraWorld world = GetGame().GetWorld();
+		IEntity character = GetControlledEntity();
+		return mode && mode.GetState() == SCR_EGameModeState.GAME && world && !world.GetServerTimestamp().GreaterEqual(m_GC_JipDeadline)
+			&& character && Replication.FindItemId(character) == m_GC_JipOfferCharacter;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A manual offer can arrive or expire while the native pause menu is already open.
+	void GC_UpdateJipPauseRow()
+	{
+		if (!m_PauseMenu || !m_wPauseSlottingButton || m_GC_JipPauseButton || !GC_CanAcceptJipOffer())
+			return;
+		Widget row = GC_AdminPauseAccess.CreatePauseRow(m_wPauseSlottingButton.GetParent(), "PauseJoinSquad",
+			"#GC-Jip_JoinSquad", "players", m_wPauseSlottingButton.GetZOrder() + 2);
+		m_GC_JipPauseButton = SCR_ButtonTextComponent.Cast(row.FindHandler(SCR_ButtonTextComponent));
+		m_GC_JipPauseButton.m_OnClicked.Insert(GC_AcceptJipFromPause);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void GC_RemoveJipPauseRow()
+	{
+		if (!m_GC_JipPauseButton)
+			return;
+		m_GC_JipPauseButton.m_OnClicked.Remove(GC_AcceptJipFromPause);
+		Widget row = m_GC_JipPauseButton.GetRootWidget();
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (row && m_PauseMenu && m_PauseMenu.IsFocused() && workspace && workspace.GetFocusedWidget() == row)
+			workspace.SetFocusedWidget(m_PauseMenu.GetRootWidget().FindAnyWidget("Continue"));
+		if (row)
+			row.RemoveFromHierarchy();
+		m_GC_JipPauseButton = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void GC_AcceptJipFromPause()
+	{
+		if (!m_PauseMenu || !m_PauseMenu.IsFocused() || !GC_CanAcceptJipOffer())
+			return;
+		m_PauseMenu.Close();
+		GC_RequestJip();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -111,6 +158,7 @@ modded class GC_LobbyPlayerController
 	//------------------------------------------------------------------------------------------------
 	protected void GC_HideJipPopup()
 	{
+		GC_RemoveJipPauseRow();
 		if (m_GC_JipPopup)
 			m_GC_JipPopup.SetVisible(false);
 		m_GC_JipPopup = null;
@@ -145,6 +193,7 @@ modded class GC_LobbyPlayerController
 		}
 
 		GetGame().GetCallqueue().CallLater(GC_PresentJipMessage, 500);
+		GC_UpdateJipPauseRow();
 		if (!m_GC_JipPopup)
 		{
 			SCR_HUDManagerComponent hud = SCR_HUDManagerComponent.GetHUDManager();
@@ -169,7 +218,19 @@ modded class GC_LobbyPlayerController
 			message.SetText(m_sGC_JipMessage);
 		RichTextWidget prompt = RichTextWidget.Cast(m_GC_JipPopup.FindAnyWidget("JipAction"));
 		if (m_iGC_JipOffer > 0)
+		{
+			if (m_GC_JipInput && !m_GC_JipInput.IsUsingMouseAndKeyboard())
+			{
+				array<string> keys = {};
+				array<BaseContainer> filters = {};
+				if (!m_GC_JipInput.GetActionKeybinding("GC_Jip", keys, filters, EInputDeviceType.GAMEPAD) || keys.IsEmpty())
+				{
+					prompt.SetText(WidgetManager.Translate("#GC-Jip_PausePrompt", "<action name='MenuOpen'/>", seconds.ToString()));
+					return;
+				}
+			}
 			prompt.SetText(WidgetManager.Translate(actionLabel, "<action name='GC_Jip'/>", seconds.ToString()));
+		}
 		else
 			prompt.SetText("#GC-Jip_Title");
 	}
