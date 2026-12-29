@@ -104,6 +104,7 @@ Read all matching sections before acting and revisit the table when scope change
 | Factions, units, slots, loadouts, vehicles or AI | [Units and placement](references/content.md). Add [squad vehicle previews](references/content.md#squad-vehicle-previews) for assigned vehicles. |
 | Replayability, random events or AI reactions | [Dynamic missions](references/dynamic.md) |
 | Conditions, timers, objectives or outcomes | [Mission logic](references/logic.md) |
+| Optional end screen with points for both sides, on request | [After action report](references/after-action-report.md) |
 | Dependencies, download size or Workshop preview | [Mods](references/mods.md) |
 | Port or reconcile examples | [Sources and migration](references/sources.md) |
 | Create or refresh mission headers, save, register, test or deliver | [Verification](references/verification.md) |

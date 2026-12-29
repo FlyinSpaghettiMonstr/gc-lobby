@@ -44,6 +44,8 @@ For a full uninterrupted minute with only the selected side present, use `GC_Are
 
 Use `GC_EndMissionAction` for each terminal path. Choose the result, affected faction keys and message. Leave **Announce Only** and **Finish Immediately** off (`m_bAnnounceOnly 0`, `m_bFinishImmediately 0`). The first accepted ending starts Lobby's built-in countdown, 120 seconds unless `m_iCountdownSeconds` changes it. Match and statistics continue until AAR. Another end request while pending has no effect. Avoid a second 120-second event delay. Check `Actions/GC_FrameworkActions.c` and `scripts/Game/Admin/GC_BoundaryAdmin.c`.
 
+If the mission maker wants the result decided by points, use the optional [after action report](after-action-report.md) and its own ending action.
+
 ## Worked example — retrieve records and extract
 
 This illustrates authoring choices, not literal serialized syntax. Replace the example faction, thresholds and names with the design.
