@@ -15,6 +15,8 @@ Use **$reforger** for source research, scripting, Workbench and live verificatio
 
 **Local files.** Keep all non-Reforger mission work (notes, documents, references, drafts, scratch scripts, screenshots, logs and reports) under one local folder, `gc-reforger-missions/external/`. Use per-mission subfolders as useful. Before writing, ensure the Missions root `.gitignore` contains `/external/`, verify with `git check-ignore` and create the folder if absent. Never use Lobby's tracked `external/` for these files. Keep required game assets, metadata and catalogues in their native locations.
 
+**Test cleanup.** Track the exact paths of temporary files and test addons you create for the current change. When testing ends or pauses without a concrete follow-up, remove only those items. Keep useful regression tests and intentional history. Check contents, references and active use first. Preserve anything pre-existing, shared, in use, changed by others or of uncertain ownership. Never sweep the Workbench addons folder.
+
 ## Mission checks
 
 The mission maker can explicitly override any of this skill's mission choices or checks in chat. Apply the exception to that mission, note the tradeoff and mark skipped checks untested. Repository requirements and permission to publish remain separate.
