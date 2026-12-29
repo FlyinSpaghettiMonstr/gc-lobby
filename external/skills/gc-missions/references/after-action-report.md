@@ -22,7 +22,7 @@ The report cannot work out what the mission is about. Reuse what the design alre
 4. **Scoring.** Does half the work earn half the points (Percentage), or does only success count (Absolute)?
 5. **Who counts.** Which AI groups belong to each side's numbers? Leave out reinforcements that keep arriving unless the mission maker wants them.
 6. **Ending.** What ends the mission?
-7. **Time.** Is there a time limit to show? Is anything worth extra points when it is done in time? If so, how many minutes, and does the clock stop when the objective is completed or when the side has finished everything, such as destroy and extract?
+7. **Time.** Is there a time limit to show? Is anything worth extra points when it is done in time? If so, how many minutes, and do those points need another objective? Ask with the examples under [Time](#time): "extract in time" counts for getting back even if everything else failed, "capture the hill in time" is worth nothing without the hill.
 
 ## Set it up
 
@@ -101,21 +101,17 @@ The report always shows how long the mission took. Add the rest only if the miss
 - **Show a limit.** `m_iTimeLimit` on the component is in minutes from Match start. The report then says "The mission took 52 of 90 minutes." It scores nothing and **does not end the mission**. To end it on time, add an event with a `GC_TimerCondition` of the same length in seconds and its own `GC_EndMissionWithResultsAction`.
 - **Give points for being in time.** Add a `GC_TimeObjective` to the side with its own points and `m_iMinutes`. Zero uses `m_iTimeLimit`.
 
-What stops the clock depends on the mission. Settle it with the mission maker for each time objective:
+Tying the time to another objective is optional. Do not decide it yourself, ask the mission maker which one they want for each time objective:
 
-| The clock stops when | Example | Settings |
-| --- | --- | --- |
-| An objective is completed | Capture the hill by this time | `m_aObjectives`: the title of that objective |
-| The side has finished the whole task | Destroy and extract by this time | `m_aObjectives`: what has to be destroyed. `m_aFlags`: a mission flag that is set when the side is back |
+| Example | `m_aObjectives` | `m_aFlags` | Time points |
+| --- | --- | --- | --- |
+| Extract in time | empty | `back_at_camp` | For being back in time, even if every other objective failed |
+| Capture the hill in time | title of the hill objective | empty | Only if the hill was captured in time |
+| Destroy and extract in time | title of what has to be destroyed | `back_at_camp` | Only if it is destroyed and they are back in time |
 
-For the second kind, declare the flag in `m_aMissionFlags`. In the event that detects the extraction, put a `GC_FlagAction` for it before the `GC_EndMissionWithResultsAction`. Never set it on the paths for time running out or casualties.
+At least one of the two lists needs an entry. For a flag, declare it in `m_aMissionFlags`. In the event that detects the extraction, put a `GC_FlagAction` for it before the `GC_EndMissionWithResultsAction`. Never set it on the paths for time running out or casualties.
 
-| Result | Points of the objective | Time points |
-| --- | --- | --- |
-| Done in time | Yes | Yes |
-| Done too late | Yes | No |
-| Objective done, but the side never finished (second kind) | Yes | No |
-| Not done | No | No |
+The report shows "52 min (limit 60)" in green when it was in time and in red when it was too late, or "Not done".
 
 - Everything in `m_aObjectives` and `m_aFlags` has to be done. The last one stops the clock, not the end of the mission.
 - A Percentage objective is completed at its `m_iNeededPercent`, 100 by default. Ask whether 100 is realistic before tying a time to a garrison.
@@ -123,15 +119,12 @@ For the second kind, declare the flag in `m_aMissionFlags`. In the event that de
 
 ```text
 GC_TimeObjective "{NEW-GUID}" {
- m_sTitle "Out within 30 minutes"
+ m_sTitle "Extract in time"
  m_iPoints 100
- m_aObjectives {
-  "Destroy the trucks"
- }
  m_aFlags {
   "back_at_camp"
  }
- m_iMinutes 30
+ m_iMinutes 60
 }
 ```
 
