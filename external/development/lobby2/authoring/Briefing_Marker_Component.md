@@ -10,6 +10,11 @@ Place `Prefabs/Logic/Mission/MapMarker.et` and give the entity a unique name.
 It starts with a white circle icon at 48 screen pixels. Configure its
 `GC_BriefingMarkerComponent` to choose the image, label, color and audience.
 
+Map icons are drawn at the entity's yaw minus 90 degrees, so an upright icon needs
+a yaw of 90. Placing `MapMarker.et` in Workbench with a yaw of 0 sets it to 90. Rotate
+the marker afterwards for directional icons. Markers already saved in a world are
+not changed, and markers written directly into a layer file need `angleY 90`.
+
 Workbench renders a direction arrow in the authored marker color. It follows
 position and yaw; pitch, roll and entity scale do not affect map markers.
 Moving a marker in Workbench snaps its authored Y position to terrain height at
