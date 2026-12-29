@@ -14,24 +14,31 @@ class GC_AdminCellTooltip : SCR_ScriptedWidgetTooltip
 	override void Show(WorkspaceWidget pWorkspace, Widget pToolTipWidget, float desiredPosX, float desiredPosY)
 	{
 		super.Show(pWorkspace, pToolTipWidget, desiredPosX, desiredPosY);
-		TextWidget cell = TextWidget.Cast(GetHoverWidget());
-		if (!cell || !m_Preset || !m_Preset.m_Content)
+		string message = GetOverflowText(pWorkspace, GetHoverWidget());
+		if (message.IsEmpty() || !m_Preset || !m_Preset.m_Content)
 		{
 			ForceHidden();
 			return;
 		}
+
+		m_Preset.m_Content.SetMessage(message);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string GetOverflowText(WorkspaceWidget workspace, Widget hovered)
+	{
+		TextWidget cell = TextWidget.Cast(hovered);
+		if (!cell)
+			return string.Empty;
 
 		float textWidth, textHeight, cellWidth, cellHeight;
 		cell.GetTextSize(textWidth, textHeight);
 		cell.GetScreenSize(cellWidth, cellHeight);
-		if (textWidth <= pWorkspace.DPIUnscale(cellWidth) + 1
-			&& textHeight <= pWorkspace.DPIUnscale(cellHeight) + 1)
-		{
-			ForceHidden();
-			return;
-		}
+		if (textWidth <= workspace.DPIUnscale(cellWidth) + 1
+			&& textHeight <= workspace.DPIUnscale(cellHeight) + 1)
+			return string.Empty;
 
-		m_Preset.m_Content.SetMessage(cell.GetText());
+		return cell.GetText();
 	}
 }
 

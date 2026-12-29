@@ -10,6 +10,14 @@ List each side's groups, actual player roles, crews, transport seats and optiona
 4. Give characters meaningful native editable-character UI names and role descriptions. Prefer existing localization keys where they resolve. Check inherited role, appearance, inventory, medical supplies, communications and required mission items on the spawned character. A medic must be usable without GM fixes. Items that do not fit are left out without an error, so compare the spawned inventory with the authored list after adding or moving gear. Units README flags broken legacy US desert parent chains. Treat deprecated and low-rated variants as leads to verify, not ready defaults.
 5. Use the [wiki's unit usage table](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions/wiki/Unit-Usage) for era and style. For example, compare UK 1983 and 1989 or Canadian 1987 and 1993 families before selecting a group. Check actual availability and dependencies. Planned reworks in the table may never have shipped.
 
+## Squad vehicle previews
+
+When the mission allocates vehicles to a playable squad or section, attach their previews to that group's placed `SCR_AIGroup` under **GC Lobby → GC Vehicle Previews** (`m_aGC_VehiclePreviews`). Use the allocation in the orders or transport plan. Leave shared pools, scenery and AI-only assets out. Proximity alone does not establish an assignment.
+
+- Select the exact `.et` variant once per allocated vehicle. For two identical trucks and a jeep, add the truck twice and the jeep once. Slotting shows one truck icon with ×2 and one jeep icon.
+- An empty list uses existing **Group Vehicles** (`m_aStaticVehicles`). If those already match, leave the list empty. An explicit list replaces the entire fallback. No vehicle names, parenting or AI assignments are needed for previews.
+- Place or spawn the actual vehicles separately. Previews only inform players. They do not create, reserve or crew vehicles. Keep the list in sync when the allocation changes.
+
 ## Customize only where needed
 
 - **Reuse first.** Check GC Units' `Configs/Factions/`, groups and inherited roles for the era, organization and equipment needed. Extend a suitable family with missing reusable roles before starting a new one.

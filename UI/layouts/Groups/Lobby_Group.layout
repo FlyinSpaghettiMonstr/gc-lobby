@@ -47,6 +47,7 @@ VerticalLayoutWidgetClass {
         ButtonWidgetClass "{6A25000100000004}" {
          Name "SquadHeader"
          "Ignore Cursor" 0
+         Tooltip GC_GroupLabelTooltip { m_sPresetsConfig "{D271A640B8000100}Configs/UI/AdminTableTooltips.conf" m_sPresetTag "Cell" }
          Color 1 1 1 0
          components {
           GC_GroupHeaderContextComponent "{6A30000100000003}" {
@@ -59,108 +60,125 @@ VerticalLayoutWidgetClass {
           Padding 0 6 0 0
          }
          {
-          OverlayWidgetClass {
+          SizeLayoutWidgetClass {
            Slot ButtonWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
            "Ignore Cursor" 1
+           AllowHeightOverride 1
+           HeightOverride 58
            {
-            HorizontalLayoutWidgetClass {
-             Name "SquadHeaderContent"
-             Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
+            OverlayWidgetClass {
+             Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 3 }
              "Ignore Cursor" 1
              {
-              VerticalLayoutWidgetClass "{6A25000100000008}" {
-               Name "SquadIdentity"
+              HorizontalLayoutWidgetClass {
+               Name "SquadHeaderContent"
+               Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
                "Ignore Cursor" 1
-               Slot LayoutSlot "{6A25000100000009}" {
-                VerticalAlign 1
-                SizeMode Fill
-               }
                {
-                TextWidgetClass "{6A2500010000000A}" {
-                 Name "SquadName"
+                VerticalLayoutWidgetClass "{6A25000100000008}" {
+                 Name "SquadIdentity"
                  "Ignore Cursor" 1
-                 Slot LayoutSlot "{6A2500010000000B}" {
+                 Slot LayoutSlot "{6A25000100000009}" {
+                  VerticalAlign 1
+                  SizeMode Fill
                  }
-                 Text ""
-                 "Font Size" 28
-                 "Min Font Size" 18
-                 "Vertical Alignment" Center
-                 FontProperties FontProperties "{6A2500010000000C}" {
-                  OutlineSize 1
-                  OutlineColor 0 0 0 1
+                 {
+                  TextWidgetClass "{6A2500010000000A}" {
+                   Name "SquadName"
+                   "Ignore Cursor" 1
+                   Slot LayoutSlot "{6A2500010000000B}" {
+                    HorizontalAlign 3
+                   }
+                   Text ""
+                   "Font Size" 28
+                   "Min Font Size" 28
+                   Wrap 0
+                   "Vertical Alignment" Center
+                   FontProperties FontProperties "{6A2500010000000C}" {
+                    OutlineSize 1
+                    OutlineColor 0 0 0 1
+                   }
+                  }
+                  TextWidgetClass "{6A2500010000000D}" {
+                   Name "SquadDescription"
+                   "Is Visible" 0
+                   "Ignore Cursor" 1
+                   Slot LayoutSlot "{6A2500010000000E}" {
+                    HorizontalAlign 3
+                   }
+                   Color 0.7 0.7 0.7 1
+                   Text ""
+                   "Font Size" 18
+                   "Min Font Size" 18
+                   Wrap 0
+                  }
                  }
                 }
-                TextWidgetClass "{6A2500010000000D}" {
-                 Name "SquadDescription"
+                SizeLayoutWidgetClass {
+                 Name "SquadVehicleStrip"
+                 Slot LayoutSlot { VerticalAlign 1 Padding 8 0 12 0 }
                  "Is Visible" 0
-                 "Ignore Cursor" 1
-                 Slot LayoutSlot "{6A2500010000000E}" {
-                  HorizontalAlign 3
+                 AllowMaxDesiredWidth 1
+                 MaxDesiredWidth 254
+                 {
+                  ScrollLayoutWidgetClass {
+                   Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 1 }
+                   ScrollDirection Horizontal
+                   style Small
+                   {
+                    HorizontalLayoutWidgetClass {
+                     Name "SquadVehicles"
+                     Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 1 }
+                    }
+                   }
+                  }
                  }
-                 Color 0.7 0.7 0.7 1
-                 Text ""
-                 "Font Size" 18
-                 "Min Font Size" 18
-                 Wrap 1
+                }
+                VerticalLayoutWidgetClass "{6A2500010000000F}" {
+                 Name "PlayerCounter"
+                 "Ignore Cursor" 1
+                 Slot LayoutSlot "{6A25000100000010}" {
+                  HorizontalAlign 2
+                  VerticalAlign 1
+                  Padding 0 0 28 0
+                  SizeMode Auto
+                 }
+                 {
+                  TextWidgetClass "{6A25000100000011}" {
+                   Name "PlayerCount"
+                   "Ignore Cursor" 1
+                   Slot LayoutSlot "{6A25000100000012}" {
+                    HorizontalAlign 2
+                   }
+                   Text ""
+                   "Font Size" 18
+                   "Min Font Size" 14
+                   "Vertical Alignment" Center
+                  }
+                  TextWidgetClass "{6A25000100000013}" {
+                   Name "PlayerCountLabel"
+                   "Ignore Cursor" 1
+                   Slot LayoutSlot "{6A25000100000014}" {
+                    HorizontalAlign 2
+                   }
+                   Color 0.52 0.55 0.53 1
+                   Text "PLAYERS"
+                   "Font Size" 10
+                   "Min Font Size" 8
+                  }
+                 }
                 }
                }
               }
-              SizeLayoutWidgetClass {
-               Name "SquadVehicleStrip"
-               Slot LayoutSlot { VerticalAlign 1 Padding 4 0 12 0 }
-               "Is Visible" 0
-               AllowMaxDesiredWidth 1
-               MaxDesiredWidth 190
-               {
-                WrapLayoutWidgetClass {
-                 Name "SquadVehicles"
-                 Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 1 }
-                }
-               }
-              }
-              VerticalLayoutWidgetClass "{6A2500010000000F}" {
-               Name "PlayerCounter"
+              PanelWidgetClass {
+               Name "Border"
+               Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
                "Ignore Cursor" 1
-               Slot LayoutSlot "{6A25000100000010}" {
-                HorizontalAlign 2
-                VerticalAlign 1
-                Padding 0 0 28 0
-                SizeMode Auto
-               }
-               {
-                TextWidgetClass "{6A25000100000011}" {
-                 Name "PlayerCount"
-                 "Ignore Cursor" 1
-                 Slot LayoutSlot "{6A25000100000012}" {
-                  HorizontalAlign 2
-                 }
-                 Text ""
-                 "Font Size" 18
-                 "Min Font Size" 14
-                 "Vertical Alignment" Center
-                }
-                TextWidgetClass "{6A25000100000013}" {
-                 Name "PlayerCountLabel"
-                 "Ignore Cursor" 1
-                 Slot LayoutSlot "{6A25000100000014}" {
-                  HorizontalAlign 2
-                 }
-                 Color 0.52 0.55 0.53 1
-                 Text "PLAYERS"
-                 "Font Size" 10
-                 "Min Font Size" 8
-                }
-               }
+               Color 1 1 1 0.85
+               Opacity 0
+               style outline_2px
               }
              }
-            }
-            PanelWidgetClass {
-             Name "Border"
-             Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
-             "Ignore Cursor" 1
-             Color 1 1 1 0.85
-             Opacity 0
-             style outline_2px
             }
            }
           }

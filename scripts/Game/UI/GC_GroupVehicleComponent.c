@@ -115,7 +115,19 @@ class GC_GroupVehicleComponent : SCR_ScriptedWidgetComponent
 	override bool OnFocus(Widget w, int x, int y)
 	{
 		if (m_Menu && GetGame().GetInputManager().GetLastUsedInputDevice() != EInputDeviceType.MOUSE)
+		{
+			// Native focus can move past the visible end of the horizontal list.
+			ScrollLayoutWidget scroll = ScrollLayoutWidget.Cast(w.GetParent().GetParent());
+			if (scroll)
+			{
+				float left, top, width, height;
+				w.GetScreenPos(left, top);
+				w.GetScreenSize(width, height);
+				scroll.ScrollToView(left, top, width, height);
+			}
+
 			m_Menu.ShowVehiclePreview(this, m_sPrefab, m_sName);
+		}
 		return false;
 	}
 

@@ -1,3 +1,45 @@
+//! Keep the whole header clickable and expose shortened labels through the same focus target.
+class GC_GroupLabelTooltip : GC_AdminCellTooltip
+{
+	static const float LABEL_WIDTH = 0.95;
+
+	//------------------------------------------------------------------------------------------------
+	override protected string GetOverflowText(WorkspaceWidget workspace, Widget hovered)
+	{
+		if (!hovered || hovered.GetName() != "SquadHeader")
+			return string.Empty;
+
+		string title = GetFullLabel(TextWidget.Cast(hovered.FindAnyWidget("SquadName")));
+		string description = GetFullLabel(TextWidget.Cast(hovered.FindAnyWidget("SquadDescription")));
+		if (title.IsEmpty())
+			return description;
+		if (description.IsEmpty())
+			return title;
+
+		return title + "\n" + description;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! GetTextSize only measures elided text. Check for a second line on tooltip request.
+	protected string GetFullLabel(TextWidget cell)
+	{
+		if (!cell || !cell.IsVisible())
+			return string.Empty;
+
+		cell.SetTextWrapping(true);
+		cell.ElideText(2, LABEL_WIDTH);
+		cell.Update();
+		bool clipped = cell.GetNumLines() > 1;
+		cell.SetTextWrapping(false);
+		cell.ElideText(1, LABEL_WIDTH);
+		cell.Update();
+		if (clipped)
+			return cell.GetText();
+
+		return string.Empty;
+	}
+}
+
 //! Header interaction for one slotting group card.
 class GC_GroupHeaderContextComponent : GC_ContextButtonComponent
 {
@@ -260,13 +302,17 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 	protected void UpdateGroupName()
 	{
 		if (m_wSquadName)
+		{
 			m_wSquadName.SetText(GC_GroupCallsignHelper.GetDisplayName(m_Group));
+			m_wSquadName.ElideText(1, GC_GroupLabelTooltip.LABEL_WIDTH);
+		}
 		if (m_wSquadDescription)
 		{
 			string description;
 			if (m_Group)
 				description = GetGroupDescription();
 			m_wSquadDescription.SetText(WidgetManager.Translate(description));
+			m_wSquadDescription.ElideText(1, GC_GroupLabelTooltip.LABEL_WIDTH);
 			m_wSquadDescription.SetVisible(!description.IsEmpty());
 		}
 	}

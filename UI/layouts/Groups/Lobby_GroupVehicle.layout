@@ -1,6 +1,6 @@
 ButtonWidgetClass {
  Name "SquadVehicle"
- Slot WrapLayoutWidgetSlot { Padding 0 0 3 0 }
+ Slot LayoutSlot { VerticalAlign 1 Padding 0 0 2 0 }
  Color 1 1 1 0
  components {
   GC_GroupVehicleComponent {}
@@ -26,9 +26,9 @@ ButtonWidgetClass {
        Slot LayoutSlot { VerticalAlign 1 }
        "Ignore Cursor" 1
        AllowWidthOverride 1
-       WidthOverride 58
+       WidthOverride 44
        AllowHeightOverride 1
-       HeightOverride 44
+       HeightOverride 40
        {
         FrameWidgetClass {
          Slot AlignableSlot { HorizontalAlign 3 VerticalAlign 3 }
@@ -42,10 +42,10 @@ ButtonWidgetClass {
             Alignment 0.5 0.5
             OffsetLeft 0
             OffsetTop 0
-            SizeX 76
-            SizeY 76
-            OffsetRight -76
-            OffsetBottom -76
+            SizeX 64
+            SizeY 64
+            OffsetRight -64
+            OffsetBottom -64
            }
            "Ignore Cursor" 1
            Texture "{943873C801ED95B8}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Offroad.edds"
@@ -56,10 +56,10 @@ ButtonWidgetClass {
       }
       TextWidgetClass {
        Name "VehicleCount"
-       Slot LayoutSlot { VerticalAlign 1 Padding 0 0 9 0 }
+       Slot LayoutSlot { VerticalAlign 1 Padding 0 0 5 0 }
        "Ignore Cursor" 1
        "Is Visible" 0
-       "Font Size" 19
+       "Font Size" 18
        Text ""
       }
      }
