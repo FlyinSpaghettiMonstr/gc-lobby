@@ -42,11 +42,11 @@ modded class GC_LobbyPlayerController
 			GC_SendRadioListeningState();
 			return;
 		}
-		PlayerManager players = GetGame().GetPlayerManager();
-		if (target <= 0 || !GC_LobbyManager.GetManager().CanSpectatePlayer(GetPlayerId(), target)
-			|| !players.IsPlayerConnected(target) || identity.IsEmpty() || SCR_PlayerIdentityUtils.GetPlayerIdentityId(target) != identity)
+		if (target <= 0)
 			return;
-		IEntity character = players.GetPlayerControlledEntity(target);
+		IEntity character = GC_LobbyManager.GetManager().GetSpectatorTarget(GetPlayerId(), target);
+		if (!character || identity.IsEmpty() || SCR_PlayerIdentityUtils.GetPlayerIdentityId(target) != identity)
+			return;
 		array<BaseRadioComponent> radios;
 		GC_SpectatorRadio.GetRadios(character, radios);
 		if (radios.IsEmpty())
@@ -55,19 +55,12 @@ modded class GC_LobbyPlayerController
 			return;
 		}
 		array<RplId> available = {};
-		int count;
 		foreach (BaseRadioComponent radio : radios)
 		{
 			available.Insert(GC_SpectatorRadio.GetId(radio));
-			count += radio.TransceiversCount();
 		}
 		if ((operation != 1 && operation != 2) || (operation == 2 && (!radioId.IsValid() || !available.Contains(radioId))))
 			return;
-		if (count > GC_SpectatorRadio.MAX_RECEIVERS)
-		{
-			GC_SendRadioListeningState("Too many radio channels to monitor.");
-			return;
-		}
 		if (m_iGC_ServerRadioTarget != target || m_GC_ServerRadioCharacter != character)
 			GC_StopRadioListening();
 		m_iGC_ServerRadioTarget = target;
@@ -106,11 +99,9 @@ modded class GC_LobbyPlayerController
 
 	protected void GC_UpdateRadioListening()
 	{
-		PlayerManager players = GetGame().GetPlayerManager();
-		if (!GC_CanReceivePlayerRadios() || !players.IsPlayerConnected(m_iGC_ServerRadioTarget)
-			|| !GC_LobbyManager.GetManager().CanSpectatePlayer(GetPlayerId(), m_iGC_ServerRadioTarget)
-			|| SCR_PlayerIdentityUtils.GetPlayerIdentityId(m_iGC_ServerRadioTarget) != m_sGC_ServerRadioIdentity
-			|| players.GetPlayerControlledEntity(m_iGC_ServerRadioTarget) != m_GC_ServerRadioCharacter)
+		if (!GC_CanReceivePlayerRadios() || !m_GC_ServerRadioCharacter
+			|| GC_LobbyManager.GetManager().GetSpectatorTarget(GetPlayerId(), m_iGC_ServerRadioTarget) != m_GC_ServerRadioCharacter
+			|| SCR_PlayerIdentityUtils.GetPlayerIdentityId(m_iGC_ServerRadioTarget) != m_sGC_ServerRadioIdentity)
 		{
 			GC_StopRadioListening();
 			GC_SendRadioListeningState();
@@ -127,7 +118,11 @@ modded class GC_LobbyPlayerController
 				continue;
 			selected.Insert(id);
 			for (int i; i < radio.TransceiversCount(); i++)
-				channels.Insert(radio.GetTransceiver(i));
+			{
+				BaseTransceiver channel = radio.GetTransceiver(i);
+				if (GC_SpectatorRadio.IsFieldDial(channel))
+					channels.Insert(channel);
+			}
 		}
 		if (channels.IsEmpty() || channels.Count() > GC_SpectatorRadio.MAX_RECEIVERS)
 		{
@@ -150,16 +145,31 @@ modded class GC_LobbyPlayerController
 		}
 		if (m_aGC_RadioReceivers.IsEmpty())
 			inventory.AddStorage(storage);
+		// Earlier Slider builds supply only the ordinary receiver. Once the
+		// private monitor API is present, never fall back on an attach failure.
+		typename monitor = "GRAY_MonitorReceiver".ToType();
 		while (m_aGC_RadioReceivers.Count() < channels.Count())
 		{
-			EntitySpawnParams parameters = new EntitySpawnParams();
-			parameters.TransformMode = ETransformMode.WORLD;
-			parameters.Transform[3] = body.GetOrigin();
-			IEntity receiver = GetGame().SpawnEntityPrefab(Resource.Load(GC_SpectatorRadio.RECEIVER), GetGame().GetWorld(), parameters);
-			if (!receiver || !inventory.TryInsertItemInStorage(receiver, storage))
+			IEntity receiver;
+			if (monitor)
 			{
-				if (receiver)
-					SCR_EntityHelper.DeleteEntityAndChildren(receiver);
+				if (!GetGame().GetScriptModule().Call(this, "GRAY_CreateWatch", false, receiver, storage))
+					receiver = null;
+			}
+			else
+			{
+				EntitySpawnParams parameters = new EntitySpawnParams();
+				parameters.TransformMode = ETransformMode.WORLD;
+				parameters.Transform[3] = body.GetOrigin();
+				receiver = GetGame().SpawnEntityPrefab(Resource.Load(GC_SpectatorRadio.RECEIVER), GetGame().GetWorld(), parameters);
+				if (receiver && !inventory.TryInsertItemInStorage(receiver, storage))
+				{
+					GC_SpectatorRadio.Revoke(receiver);
+					receiver = null;
+				}
+			}
+			if (!receiver)
+			{
 				GC_StopRadioListening();
 				GC_SendRadioListeningState("Could not create listening receivers.");
 				return;
@@ -168,7 +178,7 @@ modded class GC_LobbyPlayerController
 		}
 		for (int index = m_aGC_RadioReceivers.Count() - 1; index >= channels.Count(); index--)
 		{
-			SCR_EntityHelper.DeleteEntityAndChildren(m_aGC_RadioReceivers[index]);
+			GC_SpectatorRadio.Revoke(m_aGC_RadioReceivers[index]);
 			m_aGC_RadioReceivers.Remove(index);
 		}
 		array<string> heard = {};
@@ -176,28 +186,43 @@ modded class GC_LobbyPlayerController
 		{
 			BaseTransceiver source = channels[index];
 			BaseRadioComponent sourceRadio = source.GetRadio();
-			// Keep native reception range at the watched radio, retaining spectator inventory ownership.
-			vector position = sourceRadio.GetOwner().GetOrigin();
-			if (vector.DistanceSq(m_aGC_RadioReceivers[index].GetOrigin(), position) > 0.01)
-				m_aGC_RadioReceivers[index].SetOrigin(position);
-			BaseRadioComponent receiverRadio = BaseRadioComponent.Cast(m_aGC_RadioReceivers[index].FindComponent(BaseRadioComponent));
-			BaseTransceiver receiverChannel = receiverRadio.GetTransceiver(0);
+			IEntity device = m_aGC_RadioReceivers[index];
+			if (!device || device.IsDeleted())
+			{
+				GC_StopRadioListening();
+				GC_SendRadioListeningState();
+				return;
+			}
 			string key = sourceRadio.GetEncryptionKey();
 			int frequency = source.GetFrequency();
 			string signature = key.Length().ToString() + ":" + key + ":" + frequency.ToString();
 			bool powered = sourceRadio.IsPowered() && !source.IsMuted() && !m_bLobbyVoiceDeafened && !heard.Contains(signature);
-			bool tuningChanged = receiverRadio.GetEncryptionKey() != key || receiverChannel.GetFrequency() != frequency || receiverRadio.IsPowered() != powered;
 			if (powered)
 				heard.Insert(signature);
+			if (monitor)
+			{
+				bool followed;
+				if (!GetGame().GetScriptModule().Call(this, "GRAY_FollowWatch", false, followed, device, source, m_GC_ServerRadioCharacter, powered) || !followed)
+				{
+					GC_StopRadioListening();
+					GC_SendRadioListeningState("Radio listening is unavailable.");
+					return;
+				}
+				continue;
+			}
+			vector position = sourceRadio.GetOwner().GetOrigin();
+			if (vector.DistanceSq(device.GetOrigin(), position) > 0.01)
+				device.SetOrigin(position);
+			BaseRadioComponent receiverRadio = BaseRadioComponent.Cast(device.FindComponent(BaseRadioComponent));
+			BaseTransceiver receiverChannel = receiverRadio.GetTransceiver(0);
+			if (receiverRadio.IsPowered() && (!powered || receiverRadio.GetEncryptionKey() != key || receiverChannel.GetFrequency() != frequency))
+				receiverRadio.SetPower(false);
 			if (receiverRadio.GetEncryptionKey() != key)
 				receiverRadio.SetEncryptionKey(key);
 			if (receiverChannel.GetFrequency() != frequency)
 				receiverChannel.SetFrequency(frequency);
 			if (receiverRadio.IsPowered() != powered)
 				receiverRadio.SetPower(powered);
-			if (tuningChanged)
-				PrintFormat("GC | Spectator radio | player=%1 target=%2 receiver=%3 frequency=%4 powered=%5 keyMatches=%6 sourceMuted=%7",
-					GetPlayerId(), m_iGC_ServerRadioTarget, index, frequency, powered, receiverRadio.GetEncryptionKey() == key, source.IsMuted());
 		}
 		if (changed)
 			GC_SendRadioListeningState();
@@ -208,8 +233,7 @@ modded class GC_LobbyPlayerController
 		GetGame().GetCallqueue().Remove(GC_UpdateRadioListening);
 		foreach (IEntity receiver : m_aGC_RadioReceivers)
 		{
-			if (receiver)
-				SCR_EntityHelper.DeleteEntityAndChildren(receiver);
+			GC_SpectatorRadio.Revoke(receiver);
 		}
 		m_aGC_RadioReceivers.Clear();
 		m_iGC_ServerRadioTarget = 0;
