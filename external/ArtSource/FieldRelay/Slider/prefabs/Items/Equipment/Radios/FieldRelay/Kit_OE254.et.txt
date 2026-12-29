@@ -1,0 +1,86 @@
+GenericEntity : "{C95E11C60810F432}Prefabs/Items/Core/Item_Base.et" {
+ ID "508AB2013EEE1E00"
+ components {
+  MeshObject "{618CCE7DA704C856}" {
+   Object "{2084FD6C623B528C}Assets/Items/Equipment/Radios/FieldRelay/Kit_OE254.xob"
+  }
+  SCR_DeployableInventoryItemInventoryComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName SCR_ItemHintUIInfo "{5222EB4D07D865FA}" {
+     Name "OE-254/GRC antenna kit"
+     Description "30–88 MHz ground antenna with BNC adapter. Lay the roll on level ground with room for four guy anchors."
+     m_aItemHints {
+      SCR_DeployableHintUIInfo "{6550AB11AF606194}" : "{65CE7844B4359CE0}Configs/Inventory/ItemHints/DeployableItem_MainPart_ItemHint.conf" {
+       Description "OE-254/GRC antenna"
+      }
+     }
+    }
+    CommonItemType "NONE"
+    m_Size SLOT_2x1
+    ItemPhysAttributes ItemPhysicalAttributes PhysicalAttributes {
+     Weight 19.34
+     SizeSetupStrategy Manual
+     ItemDimensions 20 20 20
+     ItemVolume 9600
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{618CE8B9D3EA28BE}" {
+      CameraOrbitAngles -28 16 0
+      CameraDistanceToItem 2.8
+      CameraOffset 0 0.125 0
+      FOV 18
+     }
+    }
+   }
+   WbPlacementFromAttributes 0
+   m_bForceItemDropOnCharacterPosition 1
+  }
+  RigidBody "{F6209456B9495659}" {
+   ModelGeometry 1
+   CenterOfMass 0 0.126 0
+  }
+  SCR_DeployablePlaceableItemComponent "{65B47B635606A847}" {
+   m_eIgnoredPhysicsLayers 424148992
+   m_eMeasurementMethod FROM_CENTER_OF_MASS
+   m_fMaxPlacementDistance 2.5
+   m_ePlacementType XYZ
+   m_bForwardAwayFromPlayer 1
+   m_bAttachPlacedItemToTheSurfaceEntity 0
+   m_bCanBeForcedPlaced 1
+  }
+  SCR_MultiPartDeployableItemComponent "{61B46B9C8F38F759}" {
+   m_aVariants {
+    SCR_DeployableVariantContainer "{81BCB302D6E954BE}" {
+     m_sReplacementPrefab "{F7B1E60C12445329}prefabs/Items/Equipment/Radios/FieldRelay/Antenna_OE254.et"
+     m_sPreviewObject "{44FFDB36D7B85FC0}Assets/Items/Equipment/Radios/FieldRelay/Antenna_OE254.xob"
+     m_vReplacementPrefabBoundingBoxMins -5.48 0.08 -5.48
+     m_vReplacementPrefabBoundingBoxMaxs 5.48 12.01 5.48
+     m_fMaxAllowedTilt 3
+     m_SurfaceValidator SCR_NoVehicleSurfaceValidation "{19B599535D8855F2}" {
+     }
+    }
+   }
+  }
+  ActionsManagerComponent "{508AB5952B584B2E}" {
+   ActionContexts {
+    UserActionContext "{508AC2ABEC97066C}" {
+     Position PointInfo "{508AC2ABEAC4A0F5}" {
+      Offset 0 0.124 0
+     }
+     Radius 0.55
+    }
+   }
+   additionalActions {
+    SCR_DeployMultiPartInventoryItemAction "{61B48E9F0815DDEA}" : "{879ED506E4BB0048}Prefabs/Weapons/Core/Configs/Actions/DeployMultipartInventoryItemAction.conf" {
+     UIInfo SCR_ActionUIInfo "{61B48E9F567C096C}" {
+      Description "OE-254/GRC antenna"
+     }
+     m_eRequiredGadget NONE
+     Duration 30
+     m_bPreventIfIndoors 1
+     m_bCanBePerformedByMultipleUsers 1
+    }
+   }
+  }
+ }
+}

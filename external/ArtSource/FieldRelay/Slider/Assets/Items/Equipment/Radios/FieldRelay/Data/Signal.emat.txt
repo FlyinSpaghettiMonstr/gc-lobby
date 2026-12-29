@@ -1,0 +1,7 @@
+MatPBRBasic {
+ SurfaceProperties "{D9FC388632D4ECC8}Common/Materials/Game/Fabric/fabric_1mm.gamemat"
+ BCRMap "{131F8E2530645C07}Assets/Items/Equipment/Radios/FieldRelay/Data/Signal_BCR.edds"
+ NMOMap "{4EDA7066D20457EC}Assets/Items/Equipment/Radios/FieldRelay/Data/Signal_NMO.edds"
+ RoughnessScale 1
+ NormalPower 1
+}
