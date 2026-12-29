@@ -56,30 +56,49 @@ FrameWidgetClass {
     }
     TextWidgetClass {
      Name "WelcomeHelp"
-     Slot FrameWidgetSlot { Anchor 0 0 1 0 OffsetLeft 40 OffsetRight 40 OffsetTop 154 OffsetBottom -196 }
+     Slot FrameWidgetSlot { Anchor 0 0 1 0 OffsetLeft 40 OffsetRight 264 OffsetTop 168 OffsetBottom -210 }
      Text "#GC-Welcome_Help"
      "Font Size" 30
      "Vertical Alignment" Center
      FontProperties FontProperties { Font "UI/Fonts/Roboto/Roboto_Bold.fnt" }
      "Ignore Cursor" 1
     }
-    RichTextWidgetClass {
-     Name "WelcomeKeys"
-     Slot FrameWidgetSlot { Anchor 0 0 1 0 OffsetLeft 40 OffsetRight 40 OffsetTop 198 OffsetBottom -238 }
-     Text "#GC-Welcome_Keys"
-     "Font Size" 25
-     "Vertical Alignment" Center
-     Color 0.94 0.94 0.94 1
-     "Ignore Cursor" 1
-    }
     TextWidgetClass {
      Name "WelcomeAdmins"
-     Slot FrameWidgetSlot { Anchor 0 0 1 0 OffsetLeft 40 OffsetRight 40 OffsetTop 238 OffsetBottom -276 }
+     Slot FrameWidgetSlot { Anchor 0 0 1 0 OffsetLeft 40 OffsetRight 264 OffsetTop 212 OffsetBottom -258 }
      Text "#GC-Welcome_Admins"
-     "Font Size" 25
+     "Font Size" 24
      "Vertical Alignment" Center
      Color 0.72 0.72 0.72 1
      "Ignore Cursor" 1
+    }
+    ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
+     Name "WelcomeChat"
+     Slot FrameWidgetSlot { Anchor 1 0 1 0 OffsetLeft -264 OffsetRight 40 OffsetTop 190 OffsetBottom -238 }
+     components {
+      SCR_ButtonTextComponent "{7C41F8A018B24C00}" {
+       m_bCanBeToggled 0
+       m_sText "#GC-Guide_Chat"
+       m_BackgroundDefault 1 1 1 0.085
+       m_BackgroundHovered 1 1 1 0.18
+      }
+     }
+     {
+      SizeLayoutWidgetClass "{7C41F8A018B24C01}" {
+       Prefab "{7C41F8A018B24C01}"
+       {
+        OverlayWidgetClass "{7C41F8A018B24C02}" {
+         Prefab "{7C41F8A018B24C02}"
+         {
+          TextWidgetClass "{7C41F8A018B24C05}" {
+           Prefab "{7C41F8A018B24C05}"
+           "Horizontal Alignment" Center
+          }
+         }
+        }
+       }
+      }
+     }
     }
     ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
      Name "WelcomeDiscord"
@@ -206,7 +225,7 @@ FrameWidgetClass {
   }
   FrameWidgetClass {
    Name "WelcomeWaiting"
-   Slot FrameWidgetSlot { Anchor 0.5 0 0.5 0 OffsetLeft 0 OffsetTop 94 OffsetRight -650 OffsetBottom -154 Alignment 0.5 0 }
+   Slot FrameWidgetSlot { Anchor 0.5 0 0.5 0 OffsetLeft 0 OffsetTop 94 OffsetRight -720 OffsetBottom -158 Alignment 0.5 0 }
    "Ignore Cursor" 1
    "Is Visible" 0
    {
@@ -217,7 +236,7 @@ FrameWidgetClass {
      "Ignore Cursor" 1
     }
     TextWidgetClass {
-     Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 8 OffsetTop 0 OffsetRight 8 OffsetBottom 0 }
+     Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 8 OffsetTop 0 OffsetRight 220 OffsetBottom 0 }
      Text "#GC-Welcome_Waiting"
      "Font Size" 24
      "Vertical Alignment" Center

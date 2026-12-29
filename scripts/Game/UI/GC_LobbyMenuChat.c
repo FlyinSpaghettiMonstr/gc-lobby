@@ -4,6 +4,7 @@ class GC_LobbyMenuChat
 	protected MenuBase m_Menu;
 	protected SCR_ChatPanel m_Panel;
 	protected InputManager m_InputManager;
+	protected Widget m_wBeforeChat;
 
 	//------------------------------------------------------------------------------------------------
 	static bool OwnsChat(MenuBase menu)
@@ -36,9 +37,13 @@ class GC_LobbyMenuChat
 	//------------------------------------------------------------------------------------------------
 	protected void OnPhaseChatOpen()
 	{
+		if (!m_Menu || !m_Menu.IsFocused())
+			return;
+
+		m_wBeforeChat = GetGame().GetWorkspace().GetFocusedWidget();
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
-		if (player && player.GC_WelcomeCurrent() && m_Menu && m_Menu.IsFocused())
-			player.GC_ReleaseWelcomeFocus();
+		if (player)
+			player.GC_SuspendWelcome(GC_LobbyPhaseMenu.Cast(m_Menu));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -46,7 +51,8 @@ class GC_LobbyMenuChat
 	{
 		GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(m_Menu);
 		if (phase && phase.IsFocused())
-			phase.QueueControllerFocus();
+			phase.QueueControllerFocus(m_wBeforeChat);
+		m_wBeforeChat = null;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -106,6 +112,7 @@ class GC_LobbyMenuChat
 		if (m_InputManager)
 			m_InputManager.RemoveActionListener("ChatToggle", EActionTrigger.DOWN, OnToggleRequested);
 		m_InputManager = null;
+		m_wBeforeChat = null;
 		m_Panel = null;
 		m_Menu = null;
 		GetGame().GetCallqueue().CallLater(SCR_ChatPanelManager.GetInstance().OnMenuClosed, 1);
@@ -114,25 +121,38 @@ class GC_LobbyMenuChat
 	//------------------------------------------------------------------------------------------------
 	void OnToggleRequested()
 	{
-		GetGame().GetCallqueue().Remove(Toggle);
-		GetGame().GetCallqueue().CallLater(Toggle, 0);
+		QueueChat();
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Toggle()
+	//! Defer past the Select event so that it cannot also submit the message.
+	void QueueChat(Widget tutorialButton = null)
+	{
+		GetGame().GetCallqueue().Remove(Toggle);
+		GetGame().GetCallqueue().CallLater(Toggle, 0, false, tutorialButton != null, tutorialButton);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Toggle(bool writeToAdmin, Widget source)
 	{
 		if (!GC_LobbyManager.GetManager() || !m_Panel || !m_Menu)
 			return;
 		if (GetGame().GetMenuManager().GetTopMenu() != m_Menu || !m_Menu.GetRootWidget().IsVisible())
 			return;
 
+		if (writeToAdmin)
+		{
+			GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(m_Menu);
+			if (!phase || !phase.CanShowWelcome() || !source || !source.IsVisibleInHierarchy() || !source.IsEnabledInHierarchy())
+				return;
+			Widget modal = GetGame().GetWorkspace().GetModal();
+			if (modal && !SCR_WidgetTools.InHierarchy(source, modal))
+				return;
+		}
 		if (m_Panel.IsOpen())
 			Close();
 		else
-		{
-			m_Panel.GC_SelectMenuChannel();
-			SCR_ChatPanelManager.GetInstance().OpenChatPanel(m_Panel);
-		}
+			m_Panel.GC_OpenMenuChat(writeToAdmin);
 	}
 }
 

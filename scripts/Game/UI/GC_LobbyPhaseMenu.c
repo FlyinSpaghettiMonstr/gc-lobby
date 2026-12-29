@@ -4,6 +4,15 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 	protected ref GC_LobbyMenuChat m_MenuChat;
 
 	//------------------------------------------------------------------------------------------------
+	//! The welcome can move between Preview and Slotting while the website offer remains active.
+	static void RequestTutorialChat(SCR_ButtonBaseComponent button)
+	{
+		GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(GetGame().GetMenuManager().GetTopMenu());
+		if (phase && phase.m_MenuChat && button)
+			phase.m_MenuChat.QueueChat(button.GetRootWidget());
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
@@ -45,10 +54,10 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 
 	//------------------------------------------------------------------------------------------------
 	//! Wait for the menu's dynamic rows and the closing control to finish their updates.
-	void QueueControllerFocus()
+	void QueueControllerFocus(Widget previous = null)
 	{
 		GetGame().GetCallqueue().Remove(RestoreControllerFocus);
-		GetGame().GetCallqueue().CallLater(RestoreControllerFocus, 0);
+		GetGame().GetCallqueue().CallLater(RestoreControllerFocus, 0, false, previous);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -74,7 +83,14 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void RestoreControllerFocus()
+	protected bool IsUsableMenuControl(Widget control)
+	{
+		return control && control.IsFocusable() && control.IsVisibleInHierarchy() && control.IsEnabledInHierarchy()
+			&& GetGame().GetMenuManager().GetOwnerMenu(control) == this;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RestoreControllerFocus(Widget previous = null)
 	{
 		if (!IsFocused() || !GC_LobbyGameMode.GetGameMode() || (m_MenuChat && m_MenuChat.IsOpen()))
 			return;
@@ -90,11 +106,14 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 			return;
 
 		WorkspaceWidget workspace = GetGame().GetWorkspace();
-		Widget focus = workspace.GetFocusedWidget();
-		if (focus && focus.IsFocusable() && focus.IsVisibleInHierarchy() && focus.IsEnabledInHierarchy()
-			&& GetGame().GetMenuManager().GetOwnerMenu(focus) == this)
+		if (IsUsableMenuControl(workspace.GetFocusedWidget()))
 			return;
 
+		if (IsUsableMenuControl(previous))
+		{
+			workspace.SetFocusedWidget(previous);
+			return;
+		}
 		Widget target = GetDefaultControllerFocus();
 		if (target && target.IsFocusable() && target.IsVisibleInHierarchy() && target.IsEnabledInHierarchy())
 			workspace.SetFocusedWidget(target);

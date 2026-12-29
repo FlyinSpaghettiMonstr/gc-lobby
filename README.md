@@ -24,8 +24,9 @@ D-pad or left stick to move, **A** to select and **B** to go back. Follow the
 in-game prompts if you have changed your bindings.
 
 - **First visit** — Select **Start tutorial** or press Back to skip. Starting
-  during Preview leaves you waiting for the lobby to open. You can still
-  open chat or skip the tutorial while you wait.
+  during Preview leaves you waiting for the lobby to open. Select **Admin chat**
+  on the welcome card, waiting screen or role tip to start typing right away.
+  From **Start tutorial**, move up once to reach **Admin chat**.
 - **Roles** — Select a faction to focus a role. Select the role to request it.
   Moving focus previews the kit. Hold Select on a role, squad or player to
   open its available actions. Back closes the current panel before Pause.
@@ -382,9 +383,11 @@ In Preview, the normal pointer replaces the map crosshair while the welcome is o
 Starting in Preview shows a waiting note until the lobby opens and the faction
 and role tips begin. Those tips have a **Skip tutorial** button.
 Moving the pointer or clicking elsewhere does not cancel the guide.
-Opening menu chat during the welcome or tutorial selects Admin. After skipping
-or completing the guide, menu chat opens on Global when available. Players
-can still switch channels. The guide opens a faction with a joinable role,
+The **Admin chat** button opens Reforger's message field with Admin selected.
+The welcome steps aside while typing and returns when chat closes. The normal
+chat shortcut also starts on Admin during the tutorial and keeps the standard
+channel controls. After skipping or completing the guide, menu chat opens on
+Global when available. The guide opens a faction with a joinable role,
 scrolls to the suggestion once and outlines the row. It prefers a rifleman
 within that faction. Leadership roles are a last resort across all eligible
 factions, with the faction commander last. Clicking any faction, including

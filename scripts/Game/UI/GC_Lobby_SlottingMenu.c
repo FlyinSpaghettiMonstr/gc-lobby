@@ -34,7 +34,9 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	protected bool m_bJoinSelection;
 	protected bool m_bShowingSlotDeaths;
 	protected Widget m_wFirstVisitGuide;
+	protected static const float GUIDE_HEIGHT = 148;
 	protected SCR_ButtonTextComponent m_GuideSkip;
+	protected SCR_ButtonTextComponent m_GuideChat;
 	protected Widget m_wGuideShade;
 	protected float m_fGuideLeft, m_fGuideRight, m_fGuideTop, m_fGuideBottom;
 	protected bool m_bTrackingGuide;
@@ -188,6 +190,8 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		if (m_GuideSkip)
 			m_GuideSkip.m_OnClicked.Insert(SkipRosterGuide);
 		m_wFirstVisitGuide = m_wRoot.FindAnyWidget("FirstVisitGuide");
+		m_GuideChat = SCR_ButtonTextComponent.GetButtonText("GuideChat", m_wFirstVisitGuide);
+		m_GuideChat.m_OnClicked.Insert(GC_LobbyPhaseMenu.RequestTutorialChat);
 		ImageWidget.Cast(m_wFirstVisitGuide.FindAnyWidget("GuidePointer")).SetRotation(45);
 		RefreshGuide();
     }
@@ -425,16 +429,16 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			target.GetScreenSize(width, height);
 			if (step == "#GC-Guide_Role")
 				PlaceShade("GuideRoleOutline", workspace.DPIUnscale(x), workspace.DPIUnscale(y), workspace.DPIUnscale(width), workspace.DPIUnscale(height));
-			top = workspace.DPIUnscale(y + height * 0.5) - 64;
+			top = workspace.DPIUnscale(y + height * 0.5) - GUIDE_HEIGHT * 0.5;
 		}
-		float panelTop = Math.Clamp(top, 4, workspace.DPIUnscale(workspace.GetHeight()) - 132);
+		float panelTop = Math.Clamp(top, 4, workspace.DPIUnscale(workspace.GetHeight()) - GUIDE_HEIGHT - 4);
 		if (step != m_sGuideStep)
 		{
 			m_sGuideStep = step;
 			if (detail == "#GC-Guide_Empty")
-				FrameSlot.SetSize(m_wFirstVisitGuide, 500, 128);
+				FrameSlot.SetSize(m_wFirstVisitGuide, 500, GUIDE_HEIGHT);
 			else
-				FrameSlot.SetSize(m_wFirstVisitGuide, 332, 128);
+				FrameSlot.SetSize(m_wFirstVisitGuide, 332, GUIDE_HEIGHT);
 			TextWidget.Cast(m_wFirstVisitGuide.FindAnyWidget("GuideStep")).SetText(step);
 			if (m_GuideSkip)
 			{
@@ -451,7 +455,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		FrameSlot.SetPos(m_wFirstVisitGuide, left, panelTop);
 		Widget arrow = m_wFirstVisitGuide.FindAnyWidget("GuidePointer");
 		arrow.SetVisible(target != null);
-		FrameSlot.SetPos(arrow, -14, Math.Clamp(top + 50 - panelTop, 6, 94));
+		FrameSlot.SetPos(arrow, -14, Math.Clamp(top + GUIDE_HEIGHT * 0.5 - 14 - panelTop, 6, GUIDE_HEIGHT - 34));
 		m_wFirstVisitGuide.SetVisible(true);
 	}
 
@@ -626,6 +630,9 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		if (m_GuideSkip)
 			m_GuideSkip.m_OnClicked.Remove(SkipRosterGuide);
 		m_GuideSkip = null;
+		if (m_GuideChat)
+			m_GuideChat.m_OnClicked.Remove(GC_LobbyPhaseMenu.RequestTutorialChat);
+		m_GuideChat = null;
 		BindLocalController(null);
 		m_SlotToolbar = null;
 		m_bTrackingGuide = false;

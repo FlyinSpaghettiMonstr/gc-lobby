@@ -17,6 +17,7 @@ modded class GC_LobbyPlayerController
 	protected SCR_ButtonTextComponent m_GC_Continue;
 	protected SCR_ButtonTextComponent m_GC_Skip;
 	protected SCR_ButtonTextComponent m_GC_Discord;
+	protected SCR_ButtonTextComponent m_GC_WelcomeChat;
 	ref ScriptInvoker m_OnGC_FirstVisit = new ScriptInvoker();
 
 	//------------------------------------------------------------------------------------------------
@@ -72,7 +73,7 @@ modded class GC_LobbyPlayerController
 		{
 			m_wGC_Welcome.SetVisible(true);
 			if (m_bGC_TutorialStarted)
-				workspace.SetFocusedWidget(m_GC_Skip.GetRootWidget());
+				workspace.SetFocusedWidget(m_GC_WelcomeChat.GetRootWidget());
 			else
 				GC_FocusWelcome();
 			if (changedMenu)
@@ -133,6 +134,8 @@ modded class GC_LobbyPlayerController
 		m_GC_Continue = SCR_ButtonTextComponent.GetButtonText("WelcomeStart", m_wGC_Welcome);
 		m_GC_Skip = SCR_ButtonTextComponent.GetButtonText("WelcomeSkip", m_wGC_Welcome);
 		m_GC_Discord = SCR_ButtonTextComponent.GetButtonText("WelcomeDiscord", m_wGC_Welcome);
+		m_GC_WelcomeChat = SCR_ButtonTextComponent.GetButtonText("WelcomeChat", m_wGC_Welcome);
+		m_GC_WelcomeChat.m_OnClicked.Insert(GC_LobbyPhaseMenu.RequestTutorialChat);
 		m_GC_Continue.SetText("#GC-Welcome_Start");
 		m_GC_Continue.m_OnClicked.Insert(GC_ContinueWelcome);
 		m_GC_Continue.m_OnFocus.Insert(GC_ShowStartShortcut);
@@ -140,6 +143,9 @@ modded class GC_LobbyPlayerController
 		m_GC_Skip.m_OnClicked.Insert(GC_SkipWelcome);
 		TextWidget.Cast(m_wGC_Welcome.FindAnyWidget("DiscordAddress")).SetText(GC_DISCORD_HOST);
 		m_GC_Discord.m_OnClicked.Insert(GC_OpenWelcomeDiscord);
+		m_GC_Continue.GetRootWidget().SetNavigation(WidgetNavigationDirection.UP, WidgetNavigationRuleType.EXPLICIT, "WelcomeChat");
+		m_GC_Discord.GetRootWidget().SetNavigation(WidgetNavigationDirection.UP, WidgetNavigationRuleType.EXPLICIT, "WelcomeChat");
+		m_GC_WelcomeChat.GetRootWidget().SetNavigation(WidgetNavigationDirection.DOWN, WidgetNavigationRuleType.EXPLICIT, "WelcomeStart");
 		// Skip sits outside the card, beyond the usual directional search cone.
 		m_GC_Continue.GetRootWidget().SetNavigation(WidgetNavigationDirection.DOWN, WidgetNavigationRuleType.EXPLICIT, "WelcomeSkip");
 		m_GC_Discord.GetRootWidget().SetNavigation(WidgetNavigationDirection.DOWN, WidgetNavigationRuleType.EXPLICIT, "WelcomeSkip");
@@ -228,8 +234,14 @@ modded class GC_LobbyPlayerController
 			m_GC_WelcomeManager.m_OnLobbyPhaseChanged.Insert(GC_WelcomePhaseChanged);
 			m_wGC_Welcome.FindAnyWidget("GuideWelcome").SetVisible(false);
 			m_wGC_Welcome.FindAnyWidget("WelcomeShade").SetVisible(false);
-			m_wGC_Welcome.FindAnyWidget("WelcomeWaiting").SetVisible(true);
-			GetGame().GetWorkspace().SetFocusedWidget(m_GC_Skip.GetRootWidget());
+			Widget waiting = m_wGC_Welcome.FindAnyWidget("WelcomeWaiting");
+			Widget chat = m_GC_WelcomeChat.GetRootWidget();
+			waiting.AddChild(chat);
+			FrameSlot.SetOffsets(chat, -214, 8, 8, -56);
+			chat.SetNavigation(WidgetNavigationDirection.DOWN, WidgetNavigationRuleType.EXPLICIT, "WelcomeSkip");
+			m_GC_Skip.GetRootWidget().SetNavigation(WidgetNavigationDirection.UP, WidgetNavigationRuleType.EXPLICIT, "WelcomeChat");
+			waiting.SetVisible(true);
+			GetGame().GetWorkspace().SetFocusedWidget(chat);
 		}
 		else
 			GC_CloseWelcome();
@@ -270,6 +282,8 @@ modded class GC_LobbyPlayerController
 			m_GC_Skip.m_OnClicked.Remove(GC_SkipWelcome);
 		if (m_GC_Discord)
 			m_GC_Discord.m_OnClicked.Remove(GC_OpenWelcomeDiscord);
+		if (m_GC_WelcomeChat)
+			m_GC_WelcomeChat.m_OnClicked.Remove(GC_LobbyPhaseMenu.RequestTutorialChat);
 		if (m_wGC_Welcome)
 			m_wGC_Welcome.RemoveFromHierarchy();
 		m_wGC_Welcome = null;
@@ -277,6 +291,7 @@ modded class GC_LobbyPlayerController
 		m_GC_Continue = null;
 		m_GC_Skip = null;
 		m_GC_Discord = null;
+		m_GC_WelcomeChat = null;
 		if (GetGame().GetPlayerController() != this || !GetGame().GetMenuManager())
 			return;
 		GC_LobbyPhaseMenu menu = GC_LobbyPhaseMenu.Cast(GetGame().GetMenuManager().GetTopMenu());
