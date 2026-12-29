@@ -4,15 +4,6 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 	protected ref GC_LobbyMenuChat m_MenuChat;
 
 	//------------------------------------------------------------------------------------------------
-	//! The welcome can move between Preview and Slotting while the website offer remains active.
-	static void RequestTutorialChat(SCR_ButtonBaseComponent button)
-	{
-		GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(GetGame().GetMenuManager().GetTopMenu());
-		if (phase && phase.m_MenuChat && button)
-			phase.m_MenuChat.QueueChat(button.GetRootWidget());
-	}
-
-	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();

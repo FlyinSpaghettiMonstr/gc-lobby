@@ -372,7 +372,7 @@ FrameWidgetClass {
    Name "FirstVisitGuide"
    "Z Order" 3
    Clipping False
-   Slot FrameWidgetSlot { Anchor 0 0 0 0 OffsetRight -332 OffsetBottom -148 }
+   Slot FrameWidgetSlot { Anchor 0 0 0 0 OffsetRight -332 OffsetBottom -128 }
    "Is Visible" 0
    "Ignore Cursor" 1
    {
@@ -413,34 +413,14 @@ FrameWidgetClass {
      "Vertical Alignment" Center
      "Ignore Cursor" 1
     }
-    ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
-     Name "GuideChat"
-     Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 8 OffsetRight 8 OffsetTop 92 OffsetBottom 8 }
-     components {
-      SCR_ButtonTextComponent "{7C41F8A018B24C00}" {
-       m_bCanBeToggled 0
-       m_sText "#GC-Guide_Chat"
-       m_BackgroundDefault 1 1 1 0.085
-       m_BackgroundHovered 1 1 1 0.18
-      }
-     }
-     {
-      SizeLayoutWidgetClass "{7C41F8A018B24C01}" {
-       Prefab "{7C41F8A018B24C01}"
-       {
-        OverlayWidgetClass "{7C41F8A018B24C02}" {
-         Prefab "{7C41F8A018B24C02}"
-         {
-          TextWidgetClass "{7C41F8A018B24C05}" {
-           Prefab "{7C41F8A018B24C05}"
-           "Horizontal Alignment" Center
-           "Font Size" 22
-          }
-         }
-        }
-       }
-      }
-     }
+    RichTextWidgetClass {
+     Name "GuideHelp"
+     Slot FrameWidgetSlot { Anchor 0 0 1 1 OffsetLeft 4 OffsetRight 4 OffsetTop 86 OffsetBottom 3 }
+     "Font Size" 23
+     "Horizontal Alignment" Center
+     "Vertical Alignment" Center
+     Text "#GC-Guide_Chat"
+     "Ignore Cursor" 1
     }
    }
   }

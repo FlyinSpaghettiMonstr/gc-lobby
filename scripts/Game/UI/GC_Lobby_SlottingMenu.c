@@ -37,9 +37,8 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	protected bool m_bJoinSelection;
 	protected bool m_bShowingSlotDeaths;
 	protected Widget m_wFirstVisitGuide;
-	protected static const float GUIDE_HEIGHT = 148;
+	protected static const float GUIDE_HEIGHT = 128;
 	protected SCR_ButtonTextComponent m_GuideSkip;
-	protected SCR_ButtonTextComponent m_GuideChat;
 	protected Widget m_wGuideShade;
 	protected float m_fGuideLeft, m_fGuideRight, m_fGuideTop, m_fGuideBottom;
 	protected bool m_bTrackingGuide;
@@ -193,8 +192,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		if (m_GuideSkip)
 			m_GuideSkip.m_OnClicked.Insert(SkipRosterGuide);
 		m_wFirstVisitGuide = m_wRoot.FindAnyWidget("FirstVisitGuide");
-		m_GuideChat = SCR_ButtonTextComponent.GetButtonText("GuideChat", m_wFirstVisitGuide);
-		m_GuideChat.m_OnClicked.Insert(GC_LobbyPhaseMenu.RequestTutorialChat);
 		ImageWidget.Cast(m_wFirstVisitGuide.FindAnyWidget("GuidePointer")).SetRotation(45);
 		RefreshGuide();
     }
@@ -227,8 +224,27 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		m_bTrackingGuide = phase == SCR_EGameModeState.SLOTTING || phase == SCR_EGameModeState.BRIEFING || phase == SCR_EGameModeState.GAME;
 		if (!m_bTrackingGuide)
 			HideGuide();
+		else
+			RefreshGuideChatHint(GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD);
 		m_fGuideDelay = 0;
 		m_fSuggestionDelay = 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected void OnControllerChanged(bool isGamepad)
+	{
+		super.OnControllerChanged(isGamepad);
+		if (m_bTrackingGuide)
+			RefreshGuideChatHint(isGamepad);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RefreshGuideChatHint(bool isGamepad)
+	{
+		string hint = "#GC-Guide_Chat";
+		if (isGamepad)
+			hint = "#GC-Guide_ChatPad";
+		RichTextWidget.Cast(m_wFirstVisitGuide.FindAnyWidget("GuideHelp")).SetText(hint);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -640,9 +656,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		if (m_GuideSkip)
 			m_GuideSkip.m_OnClicked.Remove(SkipRosterGuide);
 		m_GuideSkip = null;
-		if (m_GuideChat)
-			m_GuideChat.m_OnClicked.Remove(GC_LobbyPhaseMenu.RequestTutorialChat);
-		m_GuideChat = null;
 		BindLocalController(null);
 		m_SlotToolbar = null;
 		m_bTrackingGuide = false;

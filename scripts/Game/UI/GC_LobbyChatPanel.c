@@ -5,21 +5,18 @@ modded class SCR_ChatPanel
 	protected ref SCR_ChatMessageStyle m_GC_SpectatorChannelStyle;
 
 	// Only GC menu opens choose a default. Leave channel switching and gameplay chat native.
-	bool GC_SelectMenuChannel(bool requireAdmin = false)
+	void GC_SelectMenuChannel()
 	{
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		if (!player || !m_ChatEntity || !GC_LobbyManager.GetManager())
-			return false;
+			return;
 
 		SCR_ChatComponent chat = GetChatComponent();
 		if (!chat)
-			return false;
+			return;
 
 		BaseChatChannel preferred = m_ChatEntity.GetDefaultChannel();
-		bool tutorial = player.GC_WelcomeCurrent() || player.GC_ShowRosterTips();
-		if (requireAdmin && !tutorial)
-			return false;
-		if (tutorial)
+		if (player.GC_WelcomeCurrent() || player.GC_ShowRosterTips())
 		{
 			for (int i = 0; i < m_ChatEntity.GetChannelsCount(); i++)
 			{
@@ -32,25 +29,8 @@ modded class SCR_ChatPanel
 			}
 		}
 
-		if (!preferred || (requireAdmin && !GC_LobbyAdminChatChannel.Cast(preferred)) || !preferred.IsAvailable(chat))
-			return false;
-
-		SetActiveChannel(preferred);
-		return m_ActiveChannel == preferred;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Selecting Admin chat already chose a channel. Use native ChatConfirm to begin typing.
-	void GC_OpenMenuChat(bool writeToAdmin)
-	{
-		bool selected = GC_SelectMenuChannel(writeToAdmin);
-		if (writeToAdmin && !selected)
-			return;
-
-		SCR_ChatPanelManager.GetInstance().OpenChatPanel(this);
-		if (writeToAdmin && IsOpen() && GC_LobbyAdminChatChannel.Cast(m_ActiveChannel)
-			&& !GetGame().GetInputManager().IsUsingMouseAndKeyboard())
-			Callback_OnGamepadConfirmAction();
+		if (preferred && preferred.IsAvailable(chat))
+			SetActiveChannel(preferred);
 	}
 
 	//------------------------------------------------------------------------------------------------

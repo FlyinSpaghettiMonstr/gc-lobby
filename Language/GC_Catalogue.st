@@ -39,8 +39,9 @@ StringTable {
   CustomStringTableItem "{6BFA000100000010}" { Id "GC-Welcome_Title" Target_en_us "Welcome to Global Conflicts" }
   CustomStringTableItem "{6BFA000100000011}" { Id "GC-Welcome_Rule" Target_en_us "This is a one-life milsim server." }
   CustomStringTableItem "{6BFA000100000012}" { Id "GC-Welcome_Help" Target_en_us "Need help?" }
-  CustomStringTableItem "{6BFA000100000013}" { Id "GC-Guide_Chat" Target_en_us "Admin chat" }
-  CustomStringTableItem "{6BFA000100000014}" { Id "GC-Welcome_Admins" Target_en_us "Chat opens in the Admin channel." }
+  CustomStringTableItem "{6BFA000100000013}" { Id "GC-Welcome_Keys" Target_en_us "Press <action name=\"ChatToggle\"/> to type in Admin chat." }
+  CustomStringTableItem "{6BFA00010000001C}" { Id "GC-Welcome_KeysPad" Target_en_us "Press <action name=\"ChatToggle\"/> for Admin chat, then <action name=\"ChatConfirm\"/> to type." }
+  CustomStringTableItem "{6BFA000100000014}" { Id "GC-Welcome_Admins" Target_en_us "Online admins can see your message and help." }
   CustomStringTableItem "{6BFA000100000015}" { Id "GC-Welcome_Discord" Target_en_us "Join our Discord" }
   CustomStringTableItem "{6BFA000100000016}" { Id "GC-Welcome_Start" Target_en_us "Start tutorial" }
   CustomStringTableItem "{6BFA000100000019}" { Id "GC-Guide_Confirmed" Target_en_us "Role confirmed" }
@@ -55,6 +56,8 @@ StringTable {
   CustomStringTableItem "{6BFA000100000002}" { Id "GC-Guide_Role" Target_en_us "Pick an empty slot" }
   CustomStringTableItem "{6BFA000100000003}" { Id "GC-Guide_Unavailable" Target_en_us "Ask an admin" }
   CustomStringTableItem "{6BFA000100000004}" { Id "GC-Guide_Help" Target_en_us "Need help? Ask in Admin chat." }
+  CustomStringTableItem "{6BFA00010000001D}" { Id "GC-Guide_Chat" Target_en_us "<action name=\"ChatToggle\"/> Admin chat" }
+  CustomStringTableItem "{6BFA00010000001E}" { Id "GC-Guide_ChatPad" Target_en_us "<action name=\"ChatToggle\"/> Admin chat    <action name=\"ChatConfirm\"/> Type" }
   CustomStringTableItem "{6BFA000100000005}" { Id "GC-Guide_Dismiss" Target_en_us "Skip tutorial" }
   CustomStringTableItem "{6BFA000100000006}" { Id "GC-Guide_Jip" Target_en_us "Join squad     Double-tap %1     ·     %2 s" }
   CustomStringTableItem "{C280DBEE535259AF}" { Id "GC-Voice_MenuBindings" Target_en_us "<action name=\"VONDirect\"/> Channel    <action name=\"VONChannel\"/> Faction" }

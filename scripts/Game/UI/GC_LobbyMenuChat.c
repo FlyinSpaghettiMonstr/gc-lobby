@@ -121,38 +121,25 @@ class GC_LobbyMenuChat
 	//------------------------------------------------------------------------------------------------
 	void OnToggleRequested()
 	{
-		QueueChat();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Defer past the Select event so that it cannot also submit the message.
-	void QueueChat(Widget tutorialButton = null)
-	{
 		GetGame().GetCallqueue().Remove(Toggle);
-		GetGame().GetCallqueue().CallLater(Toggle, 0, false, tutorialButton != null, tutorialButton);
+		GetGame().GetCallqueue().CallLater(Toggle, 0);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void Toggle(bool writeToAdmin, Widget source)
+	protected void Toggle()
 	{
 		if (!GC_LobbyManager.GetManager() || !m_Panel || !m_Menu)
 			return;
 		if (GetGame().GetMenuManager().GetTopMenu() != m_Menu || !m_Menu.GetRootWidget().IsVisible())
 			return;
 
-		if (writeToAdmin)
-		{
-			GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(m_Menu);
-			if (!phase || !phase.CanShowWelcome() || !source || !source.IsVisibleInHierarchy() || !source.IsEnabledInHierarchy())
-				return;
-			Widget modal = GetGame().GetWorkspace().GetModal();
-			if (modal && !SCR_WidgetTools.InHierarchy(source, modal))
-				return;
-		}
 		if (m_Panel.IsOpen())
 			Close();
 		else
-			m_Panel.GC_OpenMenuChat(writeToAdmin);
+		{
+			m_Panel.GC_SelectMenuChannel();
+			SCR_ChatPanelManager.GetInstance().OpenChatPanel(m_Panel);
+		}
 	}
 }
 
