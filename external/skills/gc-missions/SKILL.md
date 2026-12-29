@@ -22,7 +22,7 @@ Use **$reforger** for source research, scripting, Workbench and live verificatio
 The mission maker can explicitly override any of this skill's mission choices or checks in chat. Apply the exception to that mission, note the tradeoff and mark skipped checks untested. Repository requirements and permission to publish remain separate.
 
 - **Play the mission.** Use one [Dedicated Server Tool pass](references/verification.md#dedicated-server-tool-pass) on the final saved candidate. Check each team's briefing and map, deployment, AO, key events and an ending. Expand where the risk warrants it. Before submission, direct push or PR, require a player in playable `GAME` and resolve major defects.
-- **Preserve quality.** Prefer the [lightest equally good content](references/mods.md#addon-approval). Explain download impact and obtain explicit chat approval for addons outside the official GC list.
+- **Choose for the player experience.** Seek out mods that make the mission more engaging and distinctive. Use [download size and dependencies](references/mods.md#measure-what-players-would-add) to break ties between equally good options. Get [chat approval](references/mods.md#addon-approval) for addons outside the official GC list.
 - **Justify custom behavior.** Prefer existing GC settings, events and actions. Give mission-specific code a concrete purpose, [test its cost and cleanup](references/verification.md#prove-the-actual-mission) and keep it [isolated](#mission-isolation).
 - **Review every Missions PR.** [Disclose and check scripts and prefabs](references/submission.md#script-and-prefab-review) before submitting, updating, approving or merging. Missing disclosure, unapproved addons and shared overrides block acceptance.
 

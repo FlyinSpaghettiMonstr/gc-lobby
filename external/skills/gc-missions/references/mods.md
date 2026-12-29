@@ -2,12 +2,12 @@
 
 ## Addon approval
 
-Start with base game, required GC content and already needed providers. Compare the [whole dependency set](#measure-what-players-would-add) before adding a pack for one weapon, prop or uniform. Prefer a lighter equivalent when role, capabilities, appearance and mission feel hold up in play. Keep a distinctive asset worth its cost. Avoid fixed size caps. Keep the full collection out of the server baseline.
+Choose content for the gameplay, setting and atmosphere the mission maker wants. Consider mods from the outset. A single vehicle that makes an assault memorable can justify a large pack. For a minor prop with equally good alternatives, favor the smaller [actual download](#measure-what-players-would-add). Keep the better experience when quality differs.
 
 1. Verify the current official player-facing GC Workshop collection and its explicit entries by GUID and version. Exclude the base game itself. Installed content, Dev manifests, other collections, previous missions and server availability do not establish membership. Treat unverified or transitive-only entries as requiring approval. Read-only research and diff inspection may proceed.
-2. **Before downloading, mounting for the mission, authoring, porting, testing or retaining an unlisted requirement for submission**, ask the user in chat. Name each addon, GUID, reason, in-pack alternative, indirect requirements and estimated additional download or unknowns. Group requests when useful. Explain the impact plainly.
+2. **Before downloading, mounting for the mission, authoring, porting, testing or retaining an unlisted requirement for submission**, ask the user in chat. Name each addon, GUID, what it adds to play, indirect requirements and estimated additional download or unknowns. Mention comparable in-pack options if any. Group requests when useful.
 
-   > [Addon and GUID] is outside the official GC Workshop core pack. It provides [feature]. We could use [in-pack option] instead. When the server starts [mission], everyone needs this addon and its dependencies. Players missing them must download them before playing, and cached copies may need updates. The estimated extra download is [size or unknown]. Do you approve [named addons] for this mission?
+   > [Addon and GUID] is outside the official GC Workshop core pack. It gives players [benefit]. Everyone joining [mission] needs it and its dependencies. The estimated extra download is [size or unknown], depending on what's installed. Do you approve [named addons] for this mission?
 
 3. Wait for explicit chat approval covering the mission and named addons. Silence, a feature request, a PR description or prior use elsewhere is insufficient. Continue independent work with official content. If declined, substitute approved content or omit the feature. Recheck after every dependency change and ask only for newly uncovered requirements. Hold incoming PRs with unresolved extras.
 4. Record the approved scope in the PR without copying private chat. Compare **explicit membership** for permission separately from **full dependency coverage** for transfer size. A covered indirect dependency may add zero bytes. A different comparison pack cannot waive approval. Shared collection changes need separate review.
@@ -21,7 +21,7 @@ Start with base game, required GC content and already needed providers. Compare 
 
 ## Load the correct content
 
-Apply [addon approval](#addon-approval) before loading extra content.
+Apply [addon approval](#addon-approval) before loading extra content. Keep the full Workshop collection out of the server baseline.
 
 1. Identify the intended player pack, actual server baseline and target game build. Record the exact Workshop GUID, provider version and dependency chain for each candidate. Check availability for the intended clients and dedicated server. Distinguish a published pack from a local Dev proposal. Compare by GUID, since titles can collide.
 2. Follow `$reforger` to check Workbench identity. Use `workbench_project_context` with `scope=available` to find installed providers and `scope=loaded` to confirm the mounted ones. Page the results. Check project roots, source vs Workshop copies, conflicting release/Dev IDs, duplicate resource overrides and version drift. An installed or indexed resource may be inactive. Confirm that the terrain's addon is mounted before pressing Play. Play without it crashed Workbench.
@@ -35,7 +35,7 @@ Use the current player-facing collection GUID and version agreed for the session
 
 Compare two costs. The full mission set counts each scanned non-stock GUID once, including indirect and in-pack providers. Extra downloads cover only requirements outside the player's complete pack. Keep server-only baseline requirements separate and disclose overlap. Both estimates use installed Workshop versions. Actual transfers depend on cache and version.
 
-Trace large packages through `dependencyEvidence.references` and `requiredBy` to the assets that pull them in. Compare a promising substitution with a fresh scan. Count only dependencies that actually disappear, since another loadout or scripted variant may still need them. Verify the replacement on the player and check the original function still works.
+Use `dependencyEvidence.references` and `requiredBy` to understand what a large package contributes. If an equally good alternative looks worthwhile, verify it in play and rescan. Count only dependencies that actually disappear, since another loadout or scripted variant may still need them.
 
 From the Workbench addons directory, run a fresh scoped scanner check and use its printed report path with [preview_mods.py](../scripts/preview_mods.py). This example uses the locally installed GC Workshop collection. Replace it with the intended comparison pack as needed.
 
