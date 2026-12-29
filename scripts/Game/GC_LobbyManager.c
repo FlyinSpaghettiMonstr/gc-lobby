@@ -848,7 +848,9 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 			return false;
 		}
 
-		if (!message.IsEmpty())
+		// The after action report already names the winner and the reason, and the notice would cover it.
+		GC_ScoredResultsComponent results = GC_ScoredResultsComponent.GetInstance();
+		if (!message.IsEmpty() && (!results || !results.HasResults()))
 		{
 			GC_RuleAction notification = new GC_RuleAction();
 			notification.m_sTextOrName = message;

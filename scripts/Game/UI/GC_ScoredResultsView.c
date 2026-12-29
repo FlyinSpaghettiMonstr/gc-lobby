@@ -7,7 +7,7 @@ class GC_ScoredResultsView
 	protected static const ResourceName ICONS = "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset";
 	protected static const int ROW_HEIGHT = 40;
 	protected static const int LOWER_TOP = 630;
-	//! The hidden heading leaves 104 units. Most of them stay, for the lobby's outcome notice above.
+	//! The hidden heading leaves 104 units. Most of them stay, for notices that the lobby shows above.
 	protected static const int DEBRIEF_SHIFT = -8;
 
 	//------------------------------------------------------------------------------------------------
