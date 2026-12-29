@@ -93,8 +93,10 @@ class GC_MissionDataJob : WorldEditorPlugin
 			return false;
 		if (!image.IsEmpty())
 		{
-			Resource preview = Resource.Load(image);
-			if (!image.EndsWith(".edds") || !preview || !preview.IsValid())
+			// Workbench 1.9 has no script loader for .edds. Check that the file is mounted instead.
+			ResourceName preview = image;
+			string picture;
+			if (!image.EndsWith(".edds") || !Workbench.GetAbsolutePath(preview.GetPath(), picture))
 				return false;
 		}
 		form.m_sMissionImage = image;
