@@ -49,13 +49,15 @@ The ten [Reforger FBXs](Reforger/) are rest-pose exports. Keep [Data](Reforger/D
 
 [Audio_LS671.blend](Audio_LS671.blend) fits the LS-671, clipped H-250, coil, RF elbow and vehicle leads to that same origin. The receiver, shelf and adapter in the reference collection are for checking fit. Export only the audio rig and its five meshes. The controls use `i_ls_switch`, `i_ls_lamp`, `i_ls_volume` (turn and pull), `i_handset` and `i_ptt`. Use the matching MX12275 and H250 maps. The darker game paint and satin hardware share those existing texture sets. The updated MX12275 maps include the speaker markings.
 
+The CG-3855 coax seats on the upper-left ANT socket. Its knurled elbow points up and right. The yellow sleeve follows the supplied installation photo, then the black lead curves around the case and into a passenger-side shelf fitting. The fitting stands in for the concealed vehicle run. [TB 11-5820-890-20-27, figure 5-6](https://www.liberatedmanuals.com/TB-11-5820-890-20-27.pdf#page=23) shows the route to the rear curbside antenna. Keep the coax with the accessory on mounted sets only. Levels 0–2 retain the lead, and the two distant proxies omit the thin cables.
+
 | Visual triangles, excluding collision | LOD 0 | LOD 1 | LOD 2 | LOD 3 | LOD 4 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Receiver and LCD](Reforger/Radio_RT1523.fbx) | 26,970 | 8,018 | 950 | 254 | 12 |
 | [MX-12275 mount](Reforger/Mount_MX12275.fbx) | 25,186 | 9,620 | 1,240 | 352 | 36 |
 | [HMMWV shelf](Reforger/Shelf_ASIP_Humr.fbx) | 6,540 | 3,264 | 248 | 60 | 36 |
-| [LS-671, H-250 and vehicle leads](Reforger/Audio_LS671.fbx) | 26,092 | 8,266 | 872 | 192 | 48 |
-| Complete vehicle assembly | 84,788 | 29,168 | 3,310 | 858 | 132 |
+| [LS-671, H-250 and vehicle leads](Reforger/Audio_LS671.fbx) | 26,842 | 8,378 | 910 | 192 | 48 |
+| Complete vehicle assembly | 85,538 | 29,280 | 3,348 | 858 | 132 |
 | [ASIP carrier](Reforger/Carrier_ASIP.fbx) | 14,504 | 3,824 | 616 | 156 | 12 |
 | [AS-3683 whip](Reforger/Antenna_AS3683.fbx) | 4,052 | 1,810 | 200 | 96 | 38 |
 | [AS-4266 whip](Reforger/Antenna_AS4266.fbx) | 5,988 | 2,364 | 292 | 104 | 34 |
