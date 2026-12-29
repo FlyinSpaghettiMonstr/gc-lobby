@@ -8,6 +8,7 @@ The engine recorder and on-disk formats are unchanged by this extraction.
 - `TelemetryBatch.Read` reads bounded JSON or L2TB and validates the logical batch.
 - `TelemetryContract.Validate` owns schema 1/2 rules.
 - `TelemetryBinary` owns L2TB v1 numeric encoding and decoding.
+- Schema 2 vehicle spawns can include an initial boolean `engineOn`. Subsequent `engine-state` records carry `data.entity` and a boolean `data.engineOn`. Older spawns without engine information remain valid. Deploy compatible readers and workers before emitting new record types because validation covers the entire batch.
 - Schema 2 records player life state as a `character-status` cold event with `data.entity` and `data.status` (`conscious`, `unconscious`, or `dead`). An entity's first event establishes its observed state. `dead` is terminal for that recorded life. Existing `death` events carry attribution, and captures without status evidence start with unknown status.
 - `TelemetryContinuity.Validate` checks adjacent/nearest batch boundaries. Callers
   must group the same recording and provide counts from validated records. Storage

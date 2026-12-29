@@ -137,7 +137,10 @@ public static class TelemetryContract
                 break;
             case "spawn":
                 Entity(data);
-                if (Text(data, "kind", 16) is not ("player" or "ai" or "vehicle")) Fail();
+                var kind = Text(data, "kind", 16);
+                if (kind is not ("player" or "ai" or "vehicle")) Fail();
+                if (version == 2 && kind == "vehicle" && data.TryGetProperty("engineOn", out var engineOn))
+                    engineOn.GetBoolean();
                 // Runtime entities can have no prefab resource. The producer records an empty name.
                 Text(data, "prefab", 4096);
                 if (data.TryGetProperty("iconResource", out _)) Text(data, "iconResource", 4096);
@@ -185,6 +188,11 @@ public static class TelemetryContract
                 if (version == 1) Equipment(data);
                 else if (data.TryGetProperty("weaponPrefab", out _) || data.TryGetProperty("weaponIndex", out _) || data.TryGetProperty("sightsIndex", out _)) Fail();
                 data.GetProperty("discontinuity").GetBoolean();
+                break;
+            case "engine-state":
+                if (version != 2) Fail();
+                Entity(data);
+                data.GetProperty("engineOn").GetBoolean();
                 break;
             case "vehicle-state":
                 Entity(data);
