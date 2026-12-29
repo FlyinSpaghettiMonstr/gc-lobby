@@ -244,6 +244,12 @@ class GC_LobbyManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	bool HasFlag(string name)
+	{
+		return m_MissionRuleEngine && m_MissionRuleEngine.HasFlag(name);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool GetFlag(string name)
 	{
 		return m_MissionRuleEngine && m_MissionRuleEngine.GetFlag(name);

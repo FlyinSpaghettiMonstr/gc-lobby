@@ -38,6 +38,9 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 	protected ref array<int> m_aCombatStarts = {};
 	protected bool m_bCombatLoading;
 	protected bool m_bDescending;
+	protected GC_ScoredResultsComponent m_Results;
+	protected ref GC_ScoredResultsView m_ResultsView;
+	protected bool m_bResultsTab;
 
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuOpen()
@@ -58,6 +61,12 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 		GC_HeaderComponent header = GC_HeaderComponent.Cast(root.FindAnyWidget("MenuBar").FindHandler(GC_HeaderComponent));
 		if (header)
 			header.SetActiveState(4);
+		m_Results = GC_ScoredResultsComponent.GetInstance();
+		if (m_Results)
+		{
+			m_Results.GetOnResultsChanged().Insert(AddResultsTab);
+			AddResultsTab();
+		}
 		AddSelection("All", "all");
 		GC_LobbyManager manager = GC_LobbyManager.GetManager();
 		if (manager)
@@ -163,6 +172,8 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 			ShowCombat();
 		else if (m_sFaction == "incidents")
 			ShowIncidents();
+		else if (m_sFaction == "results")
+			ShowResults();
 		else
 			ShowOverview();
 	}
@@ -209,6 +220,32 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 		m_sView = "incidents";
 		Refresh();
 		ContinueIncidents();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Only for a mission that ended with results. They can arrive after the menu opened.
+	protected void AddResultsTab()
+	{
+		if (m_bResultsTab || !m_Results.HasResults())
+			return;
+		m_bResultsTab = true;
+		AddSelection("After Action Report", "results");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ShowResults()
+	{
+		m_sView = "results";
+		SetStatus("");
+		Refresh();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CloseResults()
+	{
+		if (m_ResultsView)
+			m_ResultsView.Close();
+		m_ResultsView = null;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -477,6 +514,13 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 			FrameSlot.SetAnchorMax(root.FindAnyWidget("HeroLabel" + hero), left + 0.23, 0.218 + shift);
 		}
 		ClearRows();
+		if (m_sView != "results")
+			CloseResults();
+		else if (!m_ResultsView)
+		{
+			m_ResultsView = new GC_ScoredResultsView();
+			m_ResultsView.Open(m_Results, root.FindAnyWidget("ReportContent"), false);
+		}
 		if (players)
 			RenderPlayers();
 		else if (combat)
@@ -838,6 +882,9 @@ class GC_Lobby_DebriefMenu : GC_LobbyPhaseMenu
 		if (m_MenuChat)
 			m_MenuChat.Stop();
 		m_MenuChat = null;
+		if (m_Results)
+			m_Results.GetOnResultsChanged().Remove(AddResultsTab);
+		CloseResults();
 		if (m_Controller)
 			m_Controller.m_GC_OnReportPage.Remove(OnPage);
 		m_Sort.m_OnFilterChanged.Remove(OnSort);

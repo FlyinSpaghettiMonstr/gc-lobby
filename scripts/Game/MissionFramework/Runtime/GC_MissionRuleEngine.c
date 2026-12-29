@@ -423,6 +423,13 @@ class GC_MissionRuleEngine
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! True if the mission defines this flag, set or not.
+	bool HasFlag(string name)
+	{
+		return m_mFlags.Contains(name);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool GetFlag(string name)
 	{
 		return GetFlagCallCount(name) > 0;

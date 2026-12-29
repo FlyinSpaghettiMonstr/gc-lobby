@@ -55,6 +55,8 @@ the player activates the action from inside it.
 
 Add `GC_IncidentReportComponent` to a mission's `GC_LobbyGameMode` to give its debrief a page listing the players who killed teammates or civilians. Missions without the component are unchanged. Player victims are named; AI victims are only counted. **Title** names the page (default "Incident report") and **Civilian Faction** sets which faction counts as civilians (default `CIV`). Kills use the credit already settled for the debrief statistics, so the page has no data on servers that turn statistics off.
 
+Add `GC_ScoredResultsComponent` to the `GC_LobbyGameMode` to end a mission by points. Players see an after action report with both sides' objectives, points and losses, and can open it again in the debrief under **After Action Report**. It needs two sides with their own objectives and an **End Mission With Results Action**. Missions without the component are unchanged. See [After action report](../../../external/development/lobby2/authoring/AfterActionReport.md).
+
 ## Finding the execution path
 
 ### Area Control and the capture HUD
