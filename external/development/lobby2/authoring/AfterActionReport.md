@@ -57,9 +57,9 @@ Example with 30 minutes, "Destroy the fuel truck" for 150 points and a time obje
 
 | What happened | Truck | Time, truck only | Time, truck and `back_at_camp` |
 | --- | --- | --- | --- |
-| Destroyed after 24 minutes, back after 28 | 150 | 100, "24 of 30 min" | 100, "28 of 30 min" |
-| Destroyed after 24 minutes, back after 41 | 150 | 100, "24 of 30 min" | 0, "41 of 30 min" |
-| Destroyed after 24 minutes, never back | 150 | 100, "24 of 30 min" | 0, "Not done" |
+| Destroyed after 24 minutes, back after 28 | 150 | 100, "24 min (limit 30)" | 100, "28 min (limit 30)" |
+| Destroyed after 24 minutes, back after 41 | 150 | 100, "24 min (limit 30)" | 0, "41 min (limit 30)" |
+| Destroyed after 24 minutes, never back | 150 | 100, "24 min (limit 30)" | 0, "Not done" |
 | Not destroyed | 0 | 0, "Not done" | 0, "Not done" |
 
 - The server checks every two seconds and rounds in the players' favour.

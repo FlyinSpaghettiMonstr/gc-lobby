@@ -502,7 +502,7 @@ class GC_TimeObjective : GC_ScoredObjective
 			return "Not done";
 
 		// Rounded up, so that a minute too late never looks like in time.
-		return string.Format("%1 of %2 min", Math.Ceil(part / 60.0), all / 60);
+		return string.Format("%1 min (limit %2)", Math.Ceil(part / 60.0), all / 60);
 	}
 
 	//------------------------------------------------------------------------------------------------
