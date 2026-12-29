@@ -225,16 +225,6 @@ class GC_Lobby_PreviewMenu : GC_LobbyPhaseMenu
 	protected void ApplyViewPresentation()
 	{
 		bool isBriefing = IsBriefingView();
-		if (!isBriefing)
-		{
-			Widget hints = GetRootWidget().FindAnyWidget("VoiceHints");
-			if (hints)
-			{
-				RichTextWidget bindings = RichTextWidget.Cast(hints.FindAnyWidget("Bindings"));
-				if (bindings)
-					bindings.SetText("#GC-Voice_PreviewBindings");
-			}
-		}
 
 		if (m_Header)
 		{

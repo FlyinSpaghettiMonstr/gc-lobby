@@ -1,6 +1,7 @@
 //! The slotting screen supplies the sole target; this dialog edits its reservation.
 class GC_SlotReservationMenu : ChimeraMenuBase
 {
+	protected ref GC_LobbyMenuFocus m_MenuFocus = new GC_LobbyMenuFocus();
 	protected GC_LobbyManager m_Manager;
 	protected GC_LobbyPlayerController m_Controller;
 	protected GC_Slot m_Slot;
@@ -66,12 +67,27 @@ class GC_SlotReservationMenu : ChimeraMenuBase
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
+		m_MenuFocus.Start(this);
 		if (GetGame().GetInputManager().IsUsingMouseAndKeyboard())
 			return;
 
 		Widget picker = GetRootWidget().FindAnyWidget("PickerField");
 		if (picker && picker.IsEnabledInHierarchy())
 			GetGame().GetWorkspace().SetFocusedWidget(picker);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnMenuUpdate(float tDelta)
+	{
+		super.OnMenuUpdate(tDelta);
+		m_MenuFocus.Update(IsFocused());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnMenuFocusLost()
+	{
+		m_MenuFocus.Stop();
+		super.OnMenuFocusLost();
 	}
 
 	//------------------------------------------------------------------------------------------------

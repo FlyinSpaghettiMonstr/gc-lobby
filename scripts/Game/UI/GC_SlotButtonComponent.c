@@ -6,7 +6,6 @@ class GC_SlotButtonComponent : GC_ContextButtonComponent
 	protected GC_Slot m_Slot;
 	protected bool m_bSlotInteractable = true;
 	protected bool m_bPreviewed;
-	protected bool m_bSlotFocused;
 	protected ResourceName m_RoleInfoPrefab;
 	protected ref SCR_UIInfo m_RoleInfo;
 
@@ -38,9 +37,17 @@ class GC_SlotButtonComponent : GC_ContextButtonComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override void OpenContextMenu()
+	override GC_ContextMenuContext GetActionContext()
 	{
-		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForSlot(m_Slot), m_wRoot);
+		return GC_ContextMenuContext.ForSlot(m_Slot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool CanOpenLottery()
+	{
+		GC_LobbyManager manager = GC_LobbyManager.GetManager();
+		return m_Slot && manager && GC_SlotLotteryAction.CanParticipate(manager,
+			manager.GetLotteryForSlot(m_Slot.GetID()), SCR_PlayerController.GetLocalPlayerId());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -49,8 +56,16 @@ class GC_SlotButtonComponent : GC_ContextButtonComponent
 		if (button == 1)
 			return super.OnClick(w, x, y, button);
 
-		if (button != 0 || !CanInteract())
+		if (button != 0)
 			return true;
+
+		if (!CanInteract())
+		{
+			// Direct claims are blocked during a draw. Select only opens the choice, never enters it.
+			if (GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD && CanOpenLottery())
+				OpenContextMenu();
+			return true;
+		}
 
 		GC_LobbyPlayerController playerController = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		if (!playerController || !m_Slot)
@@ -97,32 +112,6 @@ class GC_SlotButtonComponent : GC_ContextButtonComponent
 
 		m_bPreviewed = previewed;
 		UpdateSlotVisuals();
-	}
-
-	override bool OnFocus(Widget w, int x, int y)
-	{
-		super.OnFocus(w, x, y);
-		m_bSlotFocused = true;
-		UpdateSlotVisuals();
-		if (m_Slot && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
-			m_OnSlotHovered.Invoke(m_Slot);
-
-		if (!CanInteract())
-			return true;
-
-		PlaySound(SCR_SoundEvent.SOUND_FE_BUTTON_HOVER);
-		return true;
-	}
-
-	override bool OnFocusLost(Widget w, int x, int y)
-	{
-		super.OnFocusLost(w, x, y);
-		m_bSlotFocused = false;
-		UpdateSlotVisuals();
-		if (m_Slot && GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
-			m_OnSlotHoverEnded.Invoke(m_Slot);
-
-		return true;
 	}
 
 	//! Binds the authoritative lobby slot used for interaction checks.
@@ -211,8 +200,6 @@ class GC_SlotButtonComponent : GC_ContextButtonComponent
 				background.SetColor(GC_LobbyPalette.Selection());
 			else if (!CanInteract())
 				background.SetColor(GC_LobbyPalette.Surface(100));
-			else if (m_bSlotFocused)
-				background.SetColor(GC_LobbyPalette.Text(45));
 			else
 				background.SetColor(GC_LobbyPalette.Surface(140));
 		}
@@ -244,10 +231,15 @@ class GC_SlotButtonComponent : GC_ContextButtonComponent
 		}
 
 		GC_LobbyManager lotteryManager = GC_LobbyManager.GetManager();
-		if (m_Slot && !m_Slot.HasClaim() && lotteryManager && lotteryManager.GetLotteryForSlot(m_Slot.GetID()))
+		GC_SlotLottery lottery;
+		if (m_Slot && !m_Slot.HasClaim() && lotteryManager)
+			lottery = lotteryManager.GetLotteryForSlot(m_Slot.GetID());
+		if (lottery)
 		{
 			statusImage = "gameMechanics";
-			playerName = "Lottery open";
+			playerName = "#GC-Lottery_Available";
+			if (lottery.m_aEntrants.Contains(lotteryManager.GetPlayerVoiceIdentity(SCR_PlayerController.GetLocalPlayerId())))
+				playerName = "#GC-Lottery_Entered";
 		}
 
 		RefreshTeamAccent();

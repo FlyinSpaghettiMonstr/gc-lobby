@@ -51,12 +51,13 @@ class GC_GroupHeaderContextComponent : GC_ContextButtonComponent
 	{
 		m_Group = group;
 		m_GroupWidget = groupWidget;
+		SetRowColors(m_wRoot.FindAnyWidget("SquadName"), GC_LobbyPalette.Text(), GC_LobbyPalette.Selection(255));
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override void OpenContextMenu()
+	override GC_ContextMenuContext GetActionContext()
 	{
-		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForGroup(m_Group), m_wRoot);
+		return GC_ContextMenuContext.ForGroup(m_Group);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -220,7 +221,7 @@ class GC_GroupWidgetComponent : SCR_ScriptedWidgetComponent
 		foreach (Widget row : m_aSlotWidgets)
 		{
 			GC_SlotButtonComponent button = GC_SlotButtonComponent.Cast(row.FindHandler(GC_SlotButtonComponent));
-			if (button && button.IsSlotInteractable())
+			if (button && (button.IsSlotInteractable() || button.CanOpenLottery()))
 				return row;
 		}
 		return null;

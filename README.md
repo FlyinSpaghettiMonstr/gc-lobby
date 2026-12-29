@@ -27,13 +27,20 @@ in-game prompts if you have changed your bindings.
   during Preview leaves you waiting for the lobby to open. For help, press
   **LB + Y** to open Admin chat, then **Y** to type. On a keyboard, press
   `/` to start typing. You can still chat or skip while you wait.
-- **Roles** — Select a faction to focus a role. Select the role to request it.
-  Moving focus previews the kit. Hold Select on a role, squad or player to
-  open its available actions. Back closes the current panel before Pause.
+- **Roles** — Select a faction, move to a role to preview its kit, then tap
+  **A** to request it. Moving focus alone never claims a slot.
+- **Right-click actions** — Hold **A** for three quarters of a second on a
+  role, squad, faction, voice channel or player to see available actions.
+  Tap **A** to choose one or **B** to go back to the same row.
+- **Lotteries** — Tap **A** on an eligible **Lottery open** role. Choose
+  **Enter lottery** to join. The same menu offers **Leave lottery** after
+  entry. Backing out leaves your entry and current role unchanged.
 - **Briefing** — Select a section and use the right stick to scroll. Use
   **Hide briefing** to control the map and **Show briefing** to return.
-- **Voice** — Choose **Channel** or **Faction** when both are available.
-  Hold the displayed radio button to talk. Opening chat interrupts transmission.
+- **Voice** — Select a channel name with **A** to join it. Hold **LB** to
+  talk. When faction radio is available, **LB + B** cycles between Channel
+  and Faction using Reforger's radio controls. This changes who hears you
+  without moving you to another room. Opening chat interrupts transmission.
 - **Spectating** — The edge prompts open the player list and options. Back
   closes the open drawer or map and returns control to the camera.
 - **Voting** — Select a mission to vote. Its **Details** button opens the

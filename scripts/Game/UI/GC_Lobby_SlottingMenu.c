@@ -32,7 +32,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	protected bool m_bWasManipulatingPreview;
 	protected GC_LobbyPlayerController m_VoiceController;
 	protected GC_AllSlotLocksComponent m_SlotToolbar;
-	protected RichTextWidget m_wVoiceBindings;
 	protected int m_iBriefingSlotOnOpen = -1;
 	protected bool m_bJoinSelection;
 	protected bool m_bShowingSlotDeaths;
@@ -70,26 +69,16 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		if (m_VoiceController == controller)
 			return;
 		if (m_VoiceController)
-		{
-			m_VoiceController.m_OnLobbyRadioChanged.Remove(RefreshVoiceHints);
 			m_VoiceController.m_OnGC_FirstVisit.Remove(RefreshGuide);
-		}
 		m_VoiceController = controller;
-		// The room selector may have attached before the local radio controller replicated.
-		if (m_wVoiceBindings)
-		{
-			GC_GamepadVoiceComponent selector = GC_GamepadVoiceComponent.Cast(m_wVoiceBindings.GetParent().FindHandler(GC_GamepadVoiceComponent));
-			if (selector)
-				selector.Refresh();
-		}
+		if (m_VoiceHints)
+			m_VoiceHints.Refresh();
 		if (m_SlotToolbar)
 			m_SlotToolbar.BindLocalController(controller);
 		if (!controller)
 			return;
 
-		controller.m_OnLobbyRadioChanged.Insert(RefreshVoiceHints);
 		controller.m_OnGC_FirstVisit.Insert(RefreshGuide);
-		RefreshVoiceHints();
 		RefreshGuide();
 	}
 
@@ -145,9 +134,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		Widget body = m_wRoot.FindAnyWidget("Body");
 		if (body)
 			m_SlotToolbar = GC_AllSlotLocksComponent.Cast(body.FindHandler(GC_AllSlotLocksComponent));
-		Widget hints = m_wRoot.FindAnyWidget("VoiceHints");
-		if (hints)
-			m_wVoiceBindings = RichTextWidget.Cast(hints.FindAnyWidget("Bindings"));
 		BindLocalController(GC_LobbyPlayerController.Cast(GetGame().GetPlayerController()));
 		m_SlotViewToggle = SCR_ButtonTextComponent.GetButtonText("ToggleAllSlotsButton", m_wRoot);
 		m_wSlotViewToggleImage = ImageWidget.Cast(m_wRoot.FindAnyWidget("SlotViewToggleImage"));
@@ -167,7 +153,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			if (slot)
 				m_iBriefingSlotOnOpen = slot.GetID();
 		}
-		RefreshVoiceHints();
         SelectLocalPlayerFaction();
         InitializePlayerPreview();
 
@@ -478,24 +463,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		m_wFirstVisitGuide.SetVisible(true);
 	}
 
-	//------------------------------------------------------------------------------------------------
-	protected void RefreshVoiceHints()
-	{
-		if (!m_wVoiceBindings)
-			return;
-		if (m_VoiceController && m_VoiceController.CanUseLobbyFactionVoice())
-			m_wVoiceBindings.SetText("#GC-Voice_MenuBindings");
-		else
-			m_wVoiceBindings.SetText("#GC-Voice_PreviewBindings");
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void OnVoiceAssignmentChanged(int playerId)
-	{
-		if (m_VoiceController && playerId == m_VoiceController.GetPlayerId())
-			RefreshVoiceHints();
-	}
-
     override void OnMenuUpdate(float tDelta)
     {
         super.OnMenuUpdate(tDelta);
@@ -688,8 +655,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
         if (m_FactionList)
             m_FactionList.m_OnFactionSelected.Remove(OnFactionSelected);
 
-		m_wVoiceBindings = null;
-
 		if (m_LobbyManager)
 		{
 			m_LobbyManager.m_OnRegistryReset.Remove(OnRegistryReset);
@@ -697,8 +662,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			m_LobbyManager.m_OnFactionPresentationChanged.Remove(OnLobbyFactionUpdated);
 			m_LobbyManager.m_OnPlayerAffiliationChanged.Remove(OnPlayerAffiliationChanged);
 			m_LobbyManager.m_OnSlotPresentationChanged.Remove(OnBriefingClaimChanged);
-			m_LobbyManager.m_OnVoiceAssignmentChanged.Remove(OnVoiceAssignmentChanged);
-			m_LobbyManager.m_OnPriorityVoiceChanged.Remove(RefreshVoiceHints);
 			m_LobbyManager.m_OnLobbyPhaseChanged.Remove(OnLobbyPhaseChanged);
 			m_LobbyManager.m_OnFactionRulesChanged.Remove(OnFactionRulesChanged);
 			m_LobbyManager.m_OnPlayerConnected.Remove(OnBalancePopulationChanged);
@@ -743,10 +706,7 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		RefreshAdminNamePresentation(playerId);
 		PlayerController controller = GetGame().GetPlayerController();
 		if (controller && controller.GetPlayerId() == playerId)
-		{
-			RefreshVoiceHints();
 			RefreshBalanceInteraction();
-		}
 	}
 
     protected void InitializeFactionList()
@@ -848,8 +808,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 		m_LobbyManager.m_OnFactionPresentationChanged.Insert(OnLobbyFactionUpdated);
 		m_LobbyManager.m_OnPlayerAffiliationChanged.Insert(OnPlayerAffiliationChanged);
 		m_LobbyManager.m_OnSlotPresentationChanged.Insert(OnBriefingClaimChanged);
-		m_LobbyManager.m_OnVoiceAssignmentChanged.Insert(OnVoiceAssignmentChanged);
-		m_LobbyManager.m_OnPriorityVoiceChanged.Insert(RefreshVoiceHints);
 		m_LobbyManager.m_OnLobbyPhaseChanged.Insert(OnLobbyPhaseChanged);
 		m_LobbyManager.m_OnFactionRulesChanged.Insert(OnFactionRulesChanged);
 		m_LobbyManager.m_OnPlayerConnected.Insert(OnBalancePopulationChanged);
@@ -864,7 +822,8 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	protected void OnRegistryReset(int revision)
 	{
 		QueueBriefingCheck();
-		RefreshVoiceHints();
+		if (m_VoiceHints)
+			m_VoiceHints.Refresh();
 		m_InspectedSlot = null;
 		m_PendingHoveredSlot = null;
 		RefreshBalanceInteraction();
@@ -884,7 +843,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 			return;
 
 		QueueBriefingCheck();
-		RefreshVoiceHints();
 		RefreshBalanceInteraction();
 		if (m_Header)
 			m_Header.SetActiveState(1);
@@ -936,7 +894,6 @@ class GC_Lobby_SlottingMenu : GC_LobbyPhaseMenu
 	//------------------------------------------------------------------------------------------------
 	protected void OnLobbyPhaseChanged(SCR_EGameModeState phase)
 	{
-		RefreshVoiceHints();
 		RefreshBalanceInteraction();
 	}
 

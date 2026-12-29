@@ -176,7 +176,7 @@ FrameWidgetClass "{6A233D0B6063CA4A}" {
   }
   OverlayWidgetClass : "{758F21AA62DC832A}UI/layouts/Voice/Lobby_VoiceHints.layout" {
    Name "VoiceHints"
-   components { GC_GamepadVoiceComponent "{C280DBEE535259B4}" { m_bControllerOnly 1 } }
+   components { GC_LobbyVoiceHints "{C280DBEE535259B4}" { m_bControllerOnly 1 } }
   }
   VerticalLayoutWidgetClass "{6A71000000000020}" {
    Name "FactionReadiness"

@@ -141,12 +141,21 @@ class GC_VoicePlayerRowComponent : GC_ContextButtonComponent
 		if (manager && local && SCR_Global.IsAdmin(local.GetPlayerId()))
 			manager.SelectAdminPlayer(m_iPlayerId);
 
+		super.OpenContextMenu();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override GC_ContextMenuContext GetActionContext()
+	{
+		if (m_iPlayerId < 0)
+			return null;
+
 		IEntity controlledEntity;
 		PlayerManager playerManager = GetGame().GetPlayerManager();
 		if (playerManager)
 			controlledEntity = playerManager.GetPlayerControlledEntity(m_iPlayerId);
 
-		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForPlayer(m_iPlayerId, controlledEntity), m_wRoot);
+		return GC_ContextMenuContext.ForPlayer(m_iPlayerId, controlledEntity);
 	}
 
     protected void Refresh()
@@ -292,13 +301,10 @@ class GC_VoicePlayerRowComponent : GC_ContextButtonComponent
 			&& m_VoiceController.GC_GetFocusedPlayer() == m_iPlayerId;
 		selected = selected || (m_SelectionManager && m_SelectionManager.GetAdminSelectedPlayer() == m_iPlayerId);
 		Widget background = m_wRoot.FindAnyWidget("Background");
-		if (background)
-		{
-			if (selected)
-				background.SetColor(GC_LobbyPalette.Selection());
-			else
-				background.SetColor(GC_LobbyPalette.Surface(158));
-		}
+		if (selected)
+			SetRowColors(background, GC_LobbyPalette.Selection(), GC_LobbyPalette.Selection(140));
+		else
+			SetRowColors(background, GC_LobbyPalette.Surface(158), GC_LobbyPalette.Selection(64));
 
         ImageWidget accent = ImageWidget.Cast(m_wRoot.FindAnyWidget("FactionAccent"));
         if (!accent)

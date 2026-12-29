@@ -33,6 +33,10 @@ StringTable {
   CustomStringTableItem "{6C841ADDA1F50011}" { Id "GC-Lottery_Title" Target_en_us "Lottery duration" }
   CustomStringTableItem "{6C841ADDA1F50012}" { Id "GC-Lottery_Start" Target_en_us "Start lottery" }
   CustomStringTableItem "{6C841ADDA1F50013}" { Id "GC-Lottery_Range" Target_en_us "5 seconds to 3 minutes" }
+  CustomStringTableItem "{6C841ADDA1F50014}" { Id "GC-Lottery_Available" Target_en_us "Lottery open" }
+  CustomStringTableItem "{6C841ADDA1F50015}" { Id "GC-Lottery_Entered" Target_en_us "Lottery entered" }
+  CustomStringTableItem "{6C841ADDA1F50016}" { Id "GC-Lottery_Options" Target_en_us "<action name=\"MenuSelect\"/> Lottery options" }
+  CustomStringTableItem "{6C841ADDA1F50017}" { Id "GC-Context_Actions" Target_en_us "Hold <action name=\"MenuSelectHold\"/> for actions" }
   CustomStringTableItem "{6C841ADDA1F50021}" { Id "GC-Driver_Take" Target_en_us "Control AI driver" }
   CustomStringTableItem "{6C841ADDA1F50022}" { Id "GC-Driver_Release" Target_en_us "Release AI driver" }
   CustomStringTableItem "{6BFA000100000018}" { Id "GC-Welcome_Waiting" Target_en_us "Tutorial ready. Waiting for the lobby to open." }
@@ -62,9 +66,9 @@ StringTable {
   CustomStringTableItem "{6BFA000100000006}" { Id "GC-Guide_Jip" Target_en_us "Join squad     Double-tap %1     ·     %2 s" }
   CustomStringTableItem "{C280DBEE535259AF}" { Id "GC-Voice_MenuBindings" Target_en_us "<action name=\"VONDirect\"/> Channel    <action name=\"VONChannel\"/> Faction" }
   CustomStringTableItem "{C280DBEE535259B0}" { Id "GC-Voice_PreviewBindings" Target_en_us "<action name=\"VONDirect\"/> Channel" }
-  CustomStringTableItem "{C280DBEE535259B1}" { Id "GC-Voice_Hold" Target_en_us "Hold <action name=\"VONChannel\"/>" }
-  CustomStringTableItem "{C280DBEE535259B2}" { Id "GC-Voice_Channel" Target_en_us "Channel" }
-  CustomStringTableItem "{C280DBEE535259B3}" { Id "GC-Voice_Faction" Target_en_us "Faction" }
+  CustomStringTableItem "{C280DBEE535259B1}" { Id "GC-Voice_Hold" Target_en_us "Hold <action name=\"VONChannel\"/> Channel" }
+  CustomStringTableItem "{C280DBEE535259B2}" { Id "GC-Voice_Channel" Target_en_us "<action name=\"VONChannel\"/> Channel  <action name=\"VONTransceiverCycle\"/> Switch" }
+  CustomStringTableItem "{C280DBEE535259B3}" { Id "GC-Voice_Faction" Target_en_us "<action name=\"VONChannel\"/> Faction  <action name=\"VONTransceiverCycle\"/> Switch" }
   CustomStringTableItem "{AC9473F3C824A101}" { Id "GC-Voice_Command" Target_en_us "COMMAND" }
   CustomStringTableItem "{AC9473F3C824A102}" { Id "GC-Voice_PullLeaders" Target_en_us "Pull leadership" }
   CustomStringTableItem "{AC9473F3C824A103}" { Id "GC-Voice_PullFaction" Target_en_us "Pull faction" }

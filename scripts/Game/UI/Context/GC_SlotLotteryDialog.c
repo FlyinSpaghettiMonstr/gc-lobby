@@ -27,6 +27,8 @@ class GC_SlotLotteryDialog : SCR_ConfigurableDialogUi
 		m_Slider = SCR_SliderComponent.Cast(m_wRoot.FindAnyWidget("DurationSlider").FindHandler(SCR_SliderComponent));
 		m_Slider.SetSliderSettings(GC_SlotLottery.MIN_SECONDS, GC_SlotLottery.MAX_SECONDS, 1, "%1 s");
 		m_Slider.SetValue(GC_SlotLottery.DEFAULT_SECONDS);
+		if (GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+			GetGame().GetWorkspace().SetFocusedWidget(m_Slider.GetRootWidget());
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -1,5 +1,31 @@
+//! Reforger parents the open list to the workspace, outside the menu's widget tree.
+class GC_LobbyComboBox : SCR_ComboBoxComponent
+{
+	protected static GC_LobbyComboBox s_OpenCombo;
+
+	override void OpenList()
+	{
+		super.OpenList();
+		if (m_bOpened && m_wElementsRoot)
+			s_OpenCombo = this;
+	}
+
+	override void CloseList()
+	{
+		if (s_OpenCombo == this)
+			s_OpenCombo = null;
+		super.CloseList();
+	}
+
+	static bool OwnsList(MenuBase owner, Widget modal)
+	{
+		return s_OpenCombo && s_OpenCombo.m_wElementsRoot == modal && s_OpenCombo.m_wRoot
+			&& GetGame().GetMenuManager().GetOwnerMenu(s_OpenCombo.m_wRoot) == owner;
+	}
+}
+
 //! Editable filter using the game's combo list, row buttons and edit field.
-class GC_AdminSearchFilter : SCR_ComboBoxComponent
+class GC_AdminSearchFilter : GC_LobbyComboBox
 {
 	ref ScriptInvoker m_OnFilterChanged = new ScriptInvoker();
 	protected EditBoxWidget m_Input;

@@ -18,7 +18,18 @@ FrameWidgetClass {
   OverlayWidgetClass : "{758F21AA62DC832A}UI/layouts/Voice/Lobby_VoiceHints.layout" {
    Name "VoiceHints"
    Slot FrameWidgetSlot "{765AC868FE226B11}" { Anchor .5 1 .5 1 OffsetLeft 0 Alignment .5 1 }
-   components { GC_GamepadVoiceComponent "{C280DBEE535259B4}" { m_bControllerOnly 1 m_bChannelOnly 1 } }
+   components { GC_LobbyVoiceHints "{C280DBEE535259B4}" { m_bControllerOnly 1 m_bChannelOnly 1 } }
+  }
+  RichTextWidgetClass {
+   Name "ContextShortcut"
+   Slot FrameWidgetSlot { Anchor 0.5 1 0.5 1 Alignment 0.5 1 OffsetLeft 0 OffsetTop -52 OffsetRight -240 OffsetBottom 12 }
+   "Ignore Cursor" 1
+   "Is Visible" 0
+   "Font Size" 23
+   "Horizontal Alignment" Center
+   "Vertical Alignment" Center
+   FontProperties FontProperties { OutlineSize 2 OutlineColor 0 0 0 1 }
+   Text "#GC-Context_Actions"
   }
   FrameWidgetClass "{6A63000000000010}" : "{D89BBA18F99053D6}UI/layouts/HUD/Chat/ChatHud.layout" {
    Name "Chat"

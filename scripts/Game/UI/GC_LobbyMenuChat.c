@@ -137,6 +137,8 @@ class GC_LobbyMenuChat
 			Close();
 		else
 		{
+			// Hand focus back to the row before native chat captures it.
+			GC_ContextMenuComponent.CloseFor(m_Menu, true);
 			m_Panel.GC_SelectMenuChannel();
 			SCR_ChatPanelManager.GetInstance().OpenChatPanel(m_Panel);
 		}

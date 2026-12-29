@@ -657,13 +657,9 @@ class GC_LobbyPlayerController : SCR_PlayerController
 					return;
 			}
 			int slot = GC_LobbyRadio.CHAT;
-			Widget hints = root.FindAnyWidget("VoiceHints");
-			if (hints)
-			{
-				GC_GamepadVoiceComponent selector = GC_GamepadVoiceComponent.Cast(hints.FindHandler(GC_GamepadVoiceComponent));
-				if (selector)
-					slot = selector.GetTarget();
-			}
+			GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(menu);
+			if (phase)
+				slot = phase.GetLobbyTalkSlot();
 			if (CanUseLobbyTalkSlot(slot))
 				BeginLobbyVoice(slot, menu);
 			return;

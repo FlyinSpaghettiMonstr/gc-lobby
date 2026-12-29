@@ -29,31 +29,20 @@ class GC_VoiceChannelHeaderComponent : GC_ContextButtonComponent
     }
 
 	//------------------------------------------------------------------------------------------------
-	override void OpenContextMenu()
+	override GC_ContextMenuContext GetActionContext()
 	{
 		if (!m_Channel)
-			return;
+			return null;
 
 		if (m_Channel.GetChannelType() == GC_VoiceChannelType.GROUP && m_Channel.GetGroup())
-		{
-			GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForGroup(m_Channel.GetGroup(), true), m_wRoot);
-			return;
-		}
+			return GC_ContextMenuContext.ForGroup(m_Channel.GetGroup(), true);
 
 		FactionKey contextFactionKey;
 		if (m_Channel.GetFaction())
 			contextFactionKey = m_Channel.GetFaction().GetFactionKey();
 
-		GC_ContextMenuComponent.Open(
-			GC_ContextMenuContext.ForVoiceChannel(
-				m_Channel.GetChannelType(),
-				contextFactionKey,
-				m_Channel.GetGroup(),
-				m_Channel.GetPersonalOwnerIdentity(),
-				m_Channel.GetPersonalOwnerPlayerId()
-			),
-			m_wRoot
-		);
+		return GC_ContextMenuContext.ForVoiceChannel(m_Channel.GetChannelType(), contextFactionKey,
+			m_Channel.GetGroup(), m_Channel.GetPersonalOwnerIdentity(), m_Channel.GetPersonalOwnerPlayerId());
 	}
 
 	//------------------------------------------------------------------------------------------------

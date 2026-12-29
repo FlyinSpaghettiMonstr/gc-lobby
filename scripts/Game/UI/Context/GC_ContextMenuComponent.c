@@ -5,11 +5,72 @@ enum GC_EContextPicker
 	COMMANDER
 }
 
-//! Mouse secondary click and the controller's MenuSelectHold share each row's target resolution.
-class GC_ContextButtonComponent : SCR_ButtonBaseComponent
+//! A row has one hover path, including its color, tooltip and preview.
+class GC_LobbyRowButton : SCR_ButtonBaseComponent
 {
+	protected bool m_bRowHovered;
+
+	//------------------------------------------------------------------------------------------------
+	//! Rows with data-dependent colors still use Reforger's normal button hover.
+	void SetRowColors(Widget background, Color normal, Color hovered)
+	{
+		if (!background)
+			return;
+		m_wBackground = background;
+		m_bUseColorization = true;
+		SetBackgroundColors(normal, hovered);
+		if (m_bRowHovered)
+			background.SetColor(hovered);
+		else
+			background.SetColor(normal);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnMouseEnter(Widget w, int x, int y)
+	{
+		m_bRowHovered = true;
+		return super.OnMouseEnter(w, x, y);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnMouseLeave(Widget w, Widget enterW, int x, int y)
+	{
+		m_bRowHovered = false;
+		return super.OnMouseLeave(w, enterW, x, y);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnFocus(Widget w, int x, int y)
+	{
+		super.OnFocus(w, x, y);
+		if (GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+			return OnMouseEnter(w, x, y);
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool OnFocusLost(Widget w, int x, int y)
+	{
+		super.OnFocusLost(w, x, y);
+		if (GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD || WidgetManager.GetWidgetUnderCursor() != w)
+			return OnMouseLeave(w, null, x, y);
+		return false;
+	}
+}
+
+//! Mouse secondary click and the controller's MenuSelectHold share each row's target resolution.
+class GC_ContextButtonComponent : GC_LobbyRowButton
+{
+	//! Focus can inspect the available actions without selecting a target or executing one.
+	GC_ContextMenuContext GetActionContext()
+	{
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void OpenContextMenu()
 	{
+		GC_ContextMenuComponent.Open(GetActionContext(), m_wRoot);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -22,6 +83,170 @@ class GC_ContextButtonComponent : SCR_ButtonBaseComponent
 		}
 
 		return super.OnClick(w, x, y, button);
+	}
+}
+
+//! Use each existing button's mouse colors and show the bound action for the focused row.
+class GC_LobbyMenuFocus
+{
+	protected MenuBase m_Owner;
+	protected RichTextWidget m_wLabel;
+	protected Widget m_wLastTarget;
+	protected Widget m_wFocus;
+	protected SCR_ButtonBaseComponent m_Button;
+	protected bool m_bToggled;
+	protected GC_LobbyManager m_Manager;
+
+	//------------------------------------------------------------------------------------------------
+	void Start(MenuBase owner)
+	{
+		m_Owner = owner;
+		m_wLabel = RichTextWidget.Cast(owner.GetRootWidget().FindAnyWidget("ContextShortcut"));
+		m_Manager = GC_LobbyManager.GetManager();
+		if (m_Manager && m_wLabel)
+		{
+			m_Manager.m_OnSlotLotteriesChanged.Insert(Invalidate);
+			m_Manager.m_OnVoiceAssignmentChanged.Insert(OnPlayerChanged);
+			m_Manager.m_OnPlayerRoleChanged.Insert(OnPlayerChanged);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Stop()
+	{
+		UpdateButton(null);
+		if (m_Manager)
+		{
+			m_Manager.m_OnSlotLotteriesChanged.Remove(Invalidate);
+			m_Manager.m_OnVoiceAssignmentChanged.Remove(OnPlayerChanged);
+			m_Manager.m_OnPlayerRoleChanged.Remove(OnPlayerChanged);
+		}
+		Invalidate();
+		m_Owner = null;
+		m_Manager = null;
+		m_wLabel = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnPlayerChanged(int playerId)
+	{
+		if (playerId == SCR_PlayerController.GetLocalPlayerId())
+			Invalidate();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Invalidate()
+	{
+		m_wLastTarget = null;
+		if (m_wLabel)
+			m_wLabel.SetVisible(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Stock buttons normally draw a separate border on focus. Reuse their authored hover fill.
+	protected void UpdateButton(Widget focus)
+	{
+		if (focus == m_wFocus && (!m_Button || m_bToggled == m_Button.IsToggled()))
+			return;
+
+		if (m_Button && m_Button.GetRootWidget())
+			m_Button.ColorizeBackground(false);
+		m_wFocus = focus;
+		m_Button = null;
+		if (!focus)
+			return;
+
+		SCR_ButtonBaseComponent button = SCR_ButtonBaseComponent.Cast(focus.FindHandler(SCR_ButtonBaseComponent));
+		if (!button || !button.m_bUseColorization || !button.m_wBackground || GC_LobbyRowButton.Cast(button)
+			|| GC_HeaderButtonComponent.Cast(button))
+			return;
+
+		m_Button = button;
+		m_bToggled = button.IsToggled();
+		if (button.m_wBorder && button.m_bShowBorderOnFocus && !button.m_bShowBorderOnHover)
+		{
+			AnimateWidget.StopAllAnimations(button.m_wBorder);
+			button.ShowBorder(false, false);
+		}
+		AnimateWidget.StopAnimation(button.m_wBackground, WidgetAnimationColor);
+		if (m_bToggled)
+			button.m_wBackground.SetColor(button.m_BackgroundSelectedHovered);
+		else
+			button.m_wBackground.SetColor(button.m_BackgroundHovered);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Some GC controls open a list or dialog directly under the workspace.
+	protected bool OwnsControl(Widget control, Widget modal)
+	{
+		if (modal && !SCR_WidgetTools.InHierarchy(control, modal))
+			return false;
+		if (GetGame().GetMenuManager().GetOwnerMenu(control) == m_Owner)
+			return true;
+		if (modal && (GC_ContextMenuComponent.OwnsPopup(m_Owner, modal) || GC_AdminPlayerPicker.OwnsRoster(m_Owner, modal)
+			|| GC_LobbyComboBox.OwnsList(m_Owner, modal)))
+			return true;
+
+		GC_LobbyPhaseMenu phase = GC_LobbyPhaseMenu.Cast(m_Owner);
+		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
+		return phase && player && player.GC_OwnsWelcome(phase, control);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Update(bool available)
+	{
+		if (!m_Owner)
+			return;
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		InputManager input = GetGame().GetInputManager();
+		Widget target;
+		if (available && input.GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD && !GetGame().GetMenuManager().IsAnyDialogOpen())
+			target = workspace.GetFocusedWidget();
+		Widget modal = workspace.GetModal();
+		if (target && (!target.IsVisibleInHierarchy() || !target.IsEnabledInHierarchy() || !OwnsControl(target, modal)))
+			target = null;
+		UpdateButton(target);
+		if (!m_wLabel)
+			return;
+		if (modal || !input.IsActionActive(UIConstants.MENU_ACTION_SELECT_HOLD))
+			target = null;
+		if (!target)
+		{
+			if (m_wLastTarget || m_wLabel.IsVisible())
+				Invalidate();
+			return;
+		}
+		if (target == m_wLastTarget)
+			return;
+
+		m_wLastTarget = target;
+		m_wLabel.SetVisible(false);
+		GC_ContextMenuContext context;
+		GC_ContextButtonComponent button = GC_ContextButtonComponent.Cast(target.FindHandler(GC_ContextButtonComponent));
+		GC_SlotButtonComponent slot = GC_SlotButtonComponent.Cast(button);
+		if (slot && slot.CanOpenLottery())
+		{
+			m_wLabel.SetText("#GC-Lottery_Options");
+			m_wLabel.SetVisible(true);
+			return;
+		}
+		if (button)
+			context = button.GetActionContext();
+		else
+		{
+			GC_AdminModerationRowComponent row = GC_AdminModerationRowComponent.Cast(target.FindHandler(GC_AdminModerationRowComponent));
+			if (row)
+				context = row.GetActionContext();
+		}
+		if (!context)
+			return;
+
+		array<ref GC_ContextMenuAction> actions = {};
+		GC_ContextMenuActionRegistry.CollectVisible(context, actions, true);
+		if (actions.IsEmpty())
+			return;
+		m_wLabel.SetText("#GC-Context_Actions");
+		m_wLabel.SetVisible(true);
 	}
 }
 
@@ -64,8 +289,14 @@ class GC_ContextMenuActionButtonComponent : SCR_ButtonBaseComponent
 
 	override bool OnClick(Widget w, int x, int y, int button)
 	{
-		if (button != 0 || !m_Action || !m_Action.CanExecute(m_Context))
+		if (button != 0 || !m_Action)
 			return true;
+		// The target can change between opening the list and confirming an action.
+		if (!m_Action.CanExecute(m_Context))
+		{
+			GC_ContextMenuComponent.Close();
+			return true;
+		}
 
 		GC_SlotTeamAction team = GC_SlotTeamAction.Cast(m_Action);
 		if (team && team.OpensPicker())
@@ -113,6 +344,7 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 	protected float m_fMenuHeight;
 	protected float m_fMenuWidth = MENU_WIDTH;
 	protected bool m_bPicker;
+	protected MenuBase m_OwnerMenu;
 	protected Widget m_wReturnFocus;
 	protected Widget m_wFirstAction;
 
@@ -121,11 +353,13 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 		super.HandlerAttached(w);
 		m_wActions = VerticalLayoutWidget.Cast(w.FindAnyWidget("ContextActions"));
 		m_wHeader = TextWidget.Cast(w.FindAnyWidget("ContextHeaderText"));
+		m_OwnerMenu = GetGame().GetMenuManager().GetTopMenu();
 		m_LobbyManager = GC_LobbyManager.GetManager();
 		if (m_LobbyManager)
 		{
 			m_LobbyManager.m_OnPlayerRoleChanged.Insert(OnPlayerRoleChanged);
 			m_LobbyManager.m_OnFactionRulesChanged.Insert(OnFactionRulesChanged);
+			m_LobbyManager.m_OnSlotLotteriesChanged.Insert(OnLotteriesChanged);
 		}
 
 		m_InputManager = GetGame().GetInputManager();
@@ -167,6 +401,7 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 		{
 			m_LobbyManager.m_OnPlayerRoleChanged.Remove(OnPlayerRoleChanged);
 			m_LobbyManager.m_OnFactionRulesChanged.Remove(OnFactionRulesChanged);
+			m_LobbyManager.m_OnSlotLotteriesChanged.Remove(OnLotteriesChanged);
 		}
 
 		m_Context = null;
@@ -284,6 +519,28 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 		return true;
 	}
 
+	static bool OwnsPopup(MenuBase owner, Widget modal)
+	{
+		if (!owner || !s_wActiveMenu || modal != s_wActiveMenu)
+			return false;
+		GC_ContextMenuComponent popup = GC_ContextMenuComponent.Cast(modal.FindHandler(GC_ContextMenuComponent));
+		return popup && popup.m_OwnerMenu == owner;
+	}
+
+	//! The workspace popup can outlive the menu that opened it.
+	static void CloseFor(MenuBase owner, bool restoreFocus = false)
+	{
+		if (!s_wActiveMenu || !owner)
+			return;
+		GC_ContextMenuComponent popup = GC_ContextMenuComponent.Cast(s_wActiveMenu.FindHandler(GC_ContextMenuComponent));
+		if (!popup || popup.m_OwnerMenu != owner)
+			return;
+		if (!restoreFocus)
+			popup.m_wReturnFocus = null;
+		Close();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	static void Close()
 	{
 		if (!s_wActiveMenu)
@@ -416,7 +673,8 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 			return false;
 
 		button.Bind(action, context);
-		if (!m_wFirstAction && actionWidget.IsEnabled())
+		// A lottery slot offers entry or withdrawal first, even for a squad leader with team actions.
+		if (actionWidget.IsEnabled() && (!m_wFirstAction || (context.GetLotteryId() > 0 && GC_SlotLotteryAction.Cast(action))))
 			m_wFirstAction = actionWidget;
 		return true;
 	}
@@ -448,6 +706,21 @@ class GC_ContextMenuComponent : SCR_ScriptedWidgetComponent
 
 		if (!m_bPicker && m_Context.GetLabelPlayerId() == playerId)
 			GC_PlayerNamePresentation.Apply(m_wHeader, playerId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnLotteriesChanged()
+	{
+		if (!m_Context || !m_Context.GetSlot() || m_Context.GetTargetType() != GC_EContextTargetType.SLOT)
+			return;
+
+		// Keep focus stable when another player enters or a different draw changes.
+		GC_SlotLottery draw = m_LobbyManager.GetLotteryForSlot(m_Context.GetSlot().GetID());
+		int currentId;
+		if (draw)
+			currentId = draw.m_iId;
+		if (currentId != m_Context.GetLotteryId())
+			RequestClose();
 	}
 
 	//------------------------------------------------------------------------------------------------

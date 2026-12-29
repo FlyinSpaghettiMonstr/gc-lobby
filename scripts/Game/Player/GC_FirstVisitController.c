@@ -92,9 +92,9 @@ modded class GC_LobbyPlayerController
 	}
 
 	//------------------------------------------------------------------------------------------------
-	bool GC_OwnsWelcome(GC_LobbyPhaseMenu menu)
+	bool GC_OwnsWelcome(GC_LobbyPhaseMenu menu, Widget control = null)
 	{
-		return m_wGC_Welcome && m_GC_WelcomeMenu == menu;
+		return m_wGC_Welcome && m_GC_WelcomeMenu == menu && (!control || SCR_WidgetTools.InHierarchy(control, m_wGC_Welcome));
 	}
 
 	//------------------------------------------------------------------------------------------------

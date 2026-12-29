@@ -411,6 +411,16 @@ FrameWidgetClass {
    }
    "Is Visible" 0
   }
+  RichTextWidgetClass {
+   Name "ContextShortcut"
+   Slot FrameWidgetSlot { Anchor 0.5 0 1 1 OffsetLeft 480 OffsetRight 230 OffsetTop 0 OffsetBottom 0 }
+   "Ignore Cursor" 1
+   "Is Visible" 0
+   "Font Size" 23
+   "Horizontal Alignment" Center
+   "Vertical Alignment" Center
+   Text "#GC-Context_Actions"
+  }
   TextWidgetClass "{6A72000000000001}" {
    Name "PhaseElapsed"
    Slot FrameWidgetSlot {

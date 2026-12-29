@@ -163,7 +163,7 @@ FrameWidgetClass {
   }
   OverlayWidgetClass : "{758F21AA62DC832A}UI/layouts/Voice/Lobby_VoiceHints.layout" {
    Name "VoiceHints"
-   components { GC_GamepadVoiceComponent "{C280DBEE535259B4}" { m_bChannelOnly 1 } }
+   components { GC_LobbyVoiceHints "{C280DBEE535259B4}" { m_bChannelOnly 1 } }
   }
   FrameWidgetClass "{6A1F00187EC56567}" : "{D89BBA18F99053D6}UI/layouts/HUD/Chat/ChatHud.layout" {
    Name "Chat"

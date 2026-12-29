@@ -11,6 +11,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 {
 	protected static const float OPTION_TOOLTIP_GAP = 16;
 	protected static const int OPTION_TOOLTIP_DELAY_MS = 450;
+	protected ref GC_LobbyMenuFocus m_MenuFocus = new GC_LobbyMenuFocus();
 	protected InputManager m_InputManager;
 	protected SCR_MapEntity m_MapEntity;
 	protected Widget m_wMapFrame;
@@ -219,7 +220,8 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	//------------------------------------------------------------------------------------------------
 	protected void OnGamepadPlayers()
 	{
-		OpenGamepadDrawer(m_PlayerDrawer, "FactionListButton");
+		if (m_PlayerTabs)
+			OpenGamepadDrawer(m_PlayerDrawer, m_PlayerTabs.GetActiveTabName());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -256,6 +258,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	{
 		if (!m_GamepadDrawer)
 			return;
+		GC_ContextMenuComponent.CloseFor(this);
 		WorkspaceWidget workspace = GetGame().GetWorkspace();
 		Widget focus = workspace.GetFocusedWidget();
 		if (focus && (SCR_WidgetTools.InHierarchy(focus, m_GamepadDrawer.GetRootWidget())
@@ -298,6 +301,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
+		m_MenuFocus.Start(this);
 		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, OnPauseMenuRequested);
 		GC_LobbyPlayerController playerController = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		SetInterfaceVisible(!playerController || playerController.IsSpectatorInterfaceVisible());
@@ -310,6 +314,8 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 
 	override void OnMenuFocusLost()
 	{
+		GC_ContextMenuComponent.CloseFor(this);
+		m_MenuFocus.Stop();
 		if (m_PlayerTabs)
 			m_PlayerTabs.UpdateSpectatorHeaderHover(null);
 		if (m_EventLog)
@@ -399,6 +405,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	override void OnMenuUpdate(float tDelta)
 	{
 		super.OnMenuUpdate(tDelta);
+		m_MenuFocus.Update(IsFocused() && m_bInterfaceVisible && m_GamepadDrawer && (!m_ChatPanel || !m_ChatPanel.IsOpen()));
 		if (!m_bInterfaceVisible)
 			return;
 
@@ -529,6 +536,7 @@ class GC_Lobby_SpectatorMenu : EditorMenuUI
 	{
 		if (!IsFocused() || !m_bInterfaceVisible || !GC_LobbyManager.GetManager())
 			return;
+		GC_ContextMenuComponent.CloseFor(this);
 		CloseGamepadDrawer();
 		ShowChat();
 		super.ChatToggle();

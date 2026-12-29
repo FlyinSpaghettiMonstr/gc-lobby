@@ -335,6 +335,8 @@ class GC_PlayerListTabsComponent : SCR_ScriptedWidgetComponent
 			m_FactionList = GC_SpectatorFactionListComponent.Cast(factionPanel.FindHandler(GC_SpectatorFactionListComponent));
 		}
 		m_bInitialized = true;
+		if (!m_bSpectatorFactions)
+			SetTabColors(m_DeafenButton, false);
 		m_VoiceChannelsButton.m_OnClicked.Insert(OnTabClicked);
 		m_PlayerListButton.m_OnClicked.Insert(OnTabClicked);
 		m_DeafenButton.m_OnClicked.Insert(OnDeafenClicked);
@@ -448,6 +450,17 @@ class GC_PlayerListTabsComponent : SCR_ScriptedWidgetComponent
 		}
 	}
 
+	//! Returning to the drawer should keep the currently displayed tab.
+	string GetActiveTabName()
+	{
+		if (m_wVoiceChannelList && m_wVoiceChannelList.IsVisible())
+			return "VoiceChannelsButton";
+		if (m_wPlayerList && m_wPlayerList.IsVisible())
+			return "PlayerListButton";
+		return "FactionListButton";
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnTabClicked(SCR_ButtonBaseComponent button)
 	{
 		SetPlayerListActive(button == m_PlayerListButton);
@@ -534,15 +547,30 @@ class GC_PlayerListTabsComponent : SCR_ScriptedWidgetComponent
 		}
 	}
 
+	//! Bind the tab's existing named fill to the standard button colors for both inputs.
+	protected void SetTabColors(SCR_ButtonBaseComponent button, bool selected)
+	{
+		Widget root = button.GetRootWidget();
+		button.m_wBackground = root.FindAnyWidget(root.GetName() + "Background");
+		if (!button.m_wBackground)
+			return;
+
+		if (selected)
+			button.SetBackgroundColors(GC_LobbyPalette.Selection(), GC_LobbyPalette.Selection(140));
+		else
+			button.SetBackgroundColors(GC_LobbyPalette.Blue(), GC_LobbyPalette.Selection(64));
+		button.ColorizeBackground(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void SetTabVisuals(string backgroundName, string labelName, string accentName, bool selected)
 	{
-		ImageWidget background = ImageWidget.Cast(m_wRoot.FindAnyWidget(backgroundName));
-		if (background && !m_bSpectatorFactions)
+		if (!m_bSpectatorFactions)
 		{
-			if (selected)
-				background.SetColor(GC_LobbyPalette.Selection());
+			if (backgroundName == "VoiceChannelsButtonBackground")
+				SetTabColors(m_VoiceChannelsButton, selected);
 			else
-				background.SetColor(GC_LobbyPalette.Blue());
+				SetTabColors(m_PlayerListButton, selected);
 		}
 
 		TextWidget label = TextWidget.Cast(m_wRoot.FindAnyWidget(labelName));

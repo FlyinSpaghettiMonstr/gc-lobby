@@ -9,7 +9,7 @@ OverlayWidgetClass {
  }
  "Ignore Cursor" 1
  components {
-  GC_GamepadVoiceComponent "{C280DBEE535259B4}" {}
+  GC_LobbyVoiceHints "{C280DBEE535259B4}" {}
  }
  {
   RichTextWidgetClass {
@@ -18,37 +18,6 @@ OverlayWidgetClass {
    "Ignore Cursor" 1
    Text "#GC-Voice_MenuBindings"
    "Font Size" 20
-  }
-  HorizontalLayoutWidgetClass {
-   Name "GamepadVoice"
-   Slot OverlayWidgetSlot { HorizontalAlign 0 VerticalAlign 1 }
-   "Is Visible" 0
-   {
-    RichTextWidgetClass {
-     Name "HoldToTalk"
-     Slot LayoutSlot { VerticalAlign 1 Padding 6 4 6 4 }
-     "Ignore Cursor" 1
-     Text "#GC-Voice_Hold"
-     "Font Size" 20
-    }
-    TextWidgetClass {
-     Name "ChannelOnly"
-     Slot LayoutSlot { VerticalAlign 1 Padding 0 4 10 4 }
-     "Ignore Cursor" 1
-     Text "#GC-Voice_Channel"
-     "Font Size" 20
-    }
-    ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
-     Name "TalkChannel"
-     Slot LayoutSlot { VerticalAlign 1 Padding 0 0 3 0 }
-     components { SCR_ButtonTextComponent "{7C41F8A018B24C00}" { m_sText "#GC-Voice_Channel" } }
-    }
-    ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
-     Name "TalkFaction"
-     Slot LayoutSlot { VerticalAlign 1 }
-     components { SCR_ButtonTextComponent "{7C41F8A018B24C00}" { m_sText "#GC-Voice_Faction" } }
-    }
-   }
   }
  }
 }

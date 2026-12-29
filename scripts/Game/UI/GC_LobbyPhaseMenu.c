@@ -2,20 +2,40 @@
 class GC_LobbyPhaseMenu : ChimeraMenuBase
 {
 	protected ref GC_LobbyMenuChat m_MenuChat;
+	protected GC_LobbyVoiceHints m_VoiceHints;
+	protected ref GC_LobbyMenuFocus m_MenuFocus = new GC_LobbyMenuFocus();
+	protected Widget m_wResumeFocus;
 
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
+		m_MenuFocus.Start(this);
+		Widget hints = GetRootWidget().FindAnyWidget("VoiceHints");
+		if (hints)
+		{
+			m_VoiceHints = GC_LobbyVoiceHints.Cast(hints.FindHandler(GC_LobbyVoiceHints));
+			if (m_VoiceHints)
+				m_VoiceHints.Refresh();
+		}
+		GetGame().GetInputManager().AddActionListener("VONTransceiverCycle", EActionTrigger.DOWN, CycleLobbyRadio);
 		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_BACK, EActionTrigger.DOWN, RequestPhasePause);
 		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_SELECT_HOLD, EActionTrigger.DOWN, GC_ContextMenuComponent.OpenFocused);
 		GetGame().OnInputDeviceIsGamepadInvoker().Insert(OnControllerChanged);
-		QueueControllerFocus();
+		QueueControllerFocus(m_wResumeFocus);
+		m_wResumeFocus = null;
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusLost()
 	{
+		// Returning from another menu should resume at the row that opened it.
+		if (GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD)
+			m_wResumeFocus = GetGame().GetWorkspace().GetFocusedWidget();
+		GC_ContextMenuComponent.CloseFor(this);
+		m_MenuFocus.Stop();
+		GetGame().GetInputManager().RemoveActionListener("VONTransceiverCycle", EActionTrigger.DOWN, CycleLobbyRadio);
+		m_VoiceHints = null;
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		if (player)
 			player.GC_SuspendWelcome(this);
@@ -31,9 +51,26 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 	override void OnMenuUpdate(float tDelta)
 	{
 		super.OnMenuUpdate(tDelta);
+		m_MenuFocus.Update(IsFocused() && (!m_MenuChat || !m_MenuChat.IsOpen()));
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		if (player && player.GC_WelcomeCurrent() && IsFocused() && (!m_MenuChat || !m_MenuChat.IsOpen()))
 			GetGame().GetInputManager().ActivateContext("GC_LobbyPanel");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	int GetLobbyTalkSlot()
+	{
+		if (m_VoiceHints)
+			return m_VoiceHints.GetTarget();
+		return GC_LobbyRadio.CHAT;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CycleLobbyRadio()
+	{
+		// The default cycle chord includes Back. Its release must not also dismiss this screen.
+		if (m_VoiceHints && CanFocusController() && m_VoiceHints.CycleRadio())
+			GetGame().GetInputManager().ResetAction(UIConstants.MENU_ACTION_BACK);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -97,14 +134,15 @@ class GC_LobbyPhaseMenu : ChimeraMenuBase
 			return;
 
 		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (IsUsableMenuControl(previous))
+		{
+			if (workspace.GetFocusedWidget() != previous)
+				workspace.SetFocusedWidget(previous);
+			return;
+		}
 		if (IsUsableMenuControl(workspace.GetFocusedWidget()))
 			return;
 
-		if (IsUsableMenuControl(previous))
-		{
-			workspace.SetFocusedWidget(previous);
-			return;
-		}
 		Widget target = GetDefaultControllerFocus();
 		if (target && target.IsFocusable() && target.IsVisibleInHierarchy() && target.IsEnabledInHierarchy())
 			workspace.SetFocusedWidget(target);

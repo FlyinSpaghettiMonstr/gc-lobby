@@ -1,5 +1,5 @@
-//! Choose the destination for held radio presses without changing voice membership.
-class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
+//! The existing voice legend displays the active radio and the native cycle binding.
+class GC_LobbyVoiceHints : SCR_ScriptedWidgetComponent
 {
 	[Attribute("0")]
 	protected bool m_bControllerOnly;
@@ -9,8 +9,7 @@ class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
 
 	protected GC_LobbyManager m_Manager;
 	protected GC_LobbyPlayerController m_Player;
-	protected SCR_ButtonTextComponent m_Channel;
-	protected SCR_ButtonTextComponent m_Faction;
+	protected RichTextWidget m_wBindings;
 	protected int m_iTarget = GC_LobbyRadio.CHAT;
 
 	//------------------------------------------------------------------------------------------------
@@ -20,20 +19,16 @@ class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
 		if (SCR_Global.IsEditMode())
 			return;
 
-		m_Channel = SCR_ButtonTextComponent.GetButtonText("TalkChannel", w);
-		m_Faction = SCR_ButtonTextComponent.GetButtonText("TalkFaction", w);
-		if (!m_Channel || !m_Faction)
+		m_wBindings = RichTextWidget.Cast(w.FindAnyWidget("Bindings"));
+		if (!m_wBindings)
 			return;
-		// Match the hold hint and fit both targets in the roster's faction column.
-		TextWidget.Cast(m_Channel.GetRootWidget().FindAnyWidget("Text")).SetExactFontSize(20);
-		TextWidget.Cast(m_Faction.GetRootWidget().FindAnyWidget("Text")).SetExactFontSize(20);
-		m_Channel.m_OnClicked.Insert(OnSelected);
-		m_Faction.m_OnClicked.Insert(OnSelected);
+
 		m_Manager = GC_LobbyManager.GetManager();
 		if (m_Manager)
 		{
 			m_Manager.m_OnPriorityVoiceChanged.Insert(Refresh);
 			m_Manager.m_OnVoiceAssignmentChanged.Insert(OnPlayerChanged);
+			m_Manager.m_OnPlayerRoleChanged.Insert(OnPlayerChanged);
 			m_Manager.m_OnPlayerAffiliationChanged.Insert(OnPlayerChanged);
 			m_Manager.m_OnLobbyPhaseChanged.Insert(OnPhaseChanged);
 		}
@@ -44,16 +39,13 @@ class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
 	//------------------------------------------------------------------------------------------------
 	override void HandlerDeattached(Widget w)
 	{
-		if (m_Channel)
-			m_Channel.m_OnClicked.Remove(OnSelected);
-		if (m_Faction)
-			m_Faction.m_OnClicked.Remove(OnSelected);
 		if (m_Player)
 			m_Player.m_OnLobbyRadioChanged.Remove(Refresh);
 		if (m_Manager)
 		{
 			m_Manager.m_OnPriorityVoiceChanged.Remove(Refresh);
 			m_Manager.m_OnVoiceAssignmentChanged.Remove(OnPlayerChanged);
+			m_Manager.m_OnPlayerRoleChanged.Remove(OnPlayerChanged);
 			m_Manager.m_OnPlayerAffiliationChanged.Remove(OnPlayerChanged);
 			m_Manager.m_OnLobbyPhaseChanged.Remove(OnPhaseChanged);
 		}
@@ -69,15 +61,18 @@ class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void OnSelected(SCR_ButtonBaseComponent button)
+	bool CycleRadio()
 	{
-		if (m_Player && GetGame().GetPlayerController() == m_Player && !GetGame().GetInputManager().GetActionTriggered("VONChannel"))
-		{
+		if (!m_Player || m_bChannelOnly || GetGame().GetPlayerController() != m_Player
+			|| !m_Player.CanUseLobbyTalkSlot(GC_LobbyRadio.CHAT) || !m_Player.CanUseLobbyFactionVoice())
+			return false;
+
+		if (m_iTarget == GC_LobbyRadio.CHAT)
+			m_iTarget = GC_LobbyRadio.FACTION;
+		else
 			m_iTarget = GC_LobbyRadio.CHAT;
-			if (button == m_Faction && !m_bChannelOnly && m_Player.CanUseLobbyFactionVoice())
-				m_iTarget = GC_LobbyRadio.FACTION;
-		}
 		Refresh();
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -103,7 +98,7 @@ class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
 	//------------------------------------------------------------------------------------------------
 	protected void RefreshDevice(bool gamepad)
 	{
-		if (!m_wRoot || !m_Channel || !m_Faction)
+		if (!m_wBindings)
 			return;
 		GC_LobbyPlayerController player = GC_LobbyPlayerController.Cast(GetGame().GetPlayerController());
 		if (m_Player != player)
@@ -115,26 +110,27 @@ class GC_GamepadVoiceComponent : SCR_ScriptedWidgetComponent
 				m_Player.m_OnLobbyRadioChanged.Insert(Refresh);
 			m_iTarget = GC_LobbyRadio.CHAT;
 		}
-		bool canTalk = gamepad && m_Player && m_Player.CanUseLobbyTalkSlot(GC_LobbyRadio.CHAT);
-		bool both = canTalk && !m_bChannelOnly && m_Player.CanUseLobbyFactionVoice();
-		if (!both)
+		if (!gamepad)
 		{
 			m_iTarget = GC_LobbyRadio.CHAT;
-			Widget focus = GetGame().GetWorkspace().GetFocusedWidget();
-			if (gamepad && (focus == m_Channel.GetRootWidget() || focus == m_Faction.GetRootWidget()))
-			{
-				GC_LobbyPhaseMenu owner = GC_LobbyPhaseMenu.Cast(GetGame().GetMenuManager().GetOwnerMenu(focus));
-				if (owner)
-					owner.QueueControllerFocus();
-			}
+			m_wBindings.SetVisible(!m_bControllerOnly);
+			if (m_bChannelOnly || !m_Player || !m_Player.CanUseLobbyFactionVoice())
+				m_wBindings.SetText("#GC-Voice_PreviewBindings");
+			else
+				m_wBindings.SetText("#GC-Voice_MenuBindings");
+			return;
 		}
 
-		m_wRoot.FindAnyWidget("Bindings").SetVisible(!gamepad && !m_bControllerOnly);
-		m_wRoot.FindAnyWidget("GamepadVoice").SetVisible(canTalk);
-		m_wRoot.FindAnyWidget("ChannelOnly").SetVisible(!both);
-		m_Channel.SetVisible(both);
-		m_Faction.SetVisible(both);
-		m_Channel.SetToggled(m_iTarget == GC_LobbyRadio.CHAT, false, false);
-		m_Faction.SetToggled(m_iTarget == GC_LobbyRadio.FACTION, false, false);
+		bool canTalk = m_Player && m_Player.CanUseLobbyTalkSlot(GC_LobbyRadio.CHAT);
+		m_wBindings.SetVisible(canTalk);
+		if (!canTalk || m_bChannelOnly || !m_Player.CanUseLobbyFactionVoice())
+		{
+			m_iTarget = GC_LobbyRadio.CHAT;
+			m_wBindings.SetText("#GC-Voice_Hold");
+		}
+		else if (m_iTarget == GC_LobbyRadio.FACTION)
+			m_wBindings.SetText("#GC-Voice_Faction");
+		else
+			m_wBindings.SetText("#GC-Voice_Channel");
 	}
 }

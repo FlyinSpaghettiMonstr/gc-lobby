@@ -434,7 +434,7 @@ class GC_ContextMenuActionRegistry
 			s_aActions.RemoveItem(action);
 	}
 
-	static void CollectVisible(GC_ContextMenuContext context, notnull out array<ref GC_ContextMenuAction> actions)
+	static void CollectVisible(GC_ContextMenuContext context, notnull out array<ref GC_ContextMenuAction> actions, bool firstOnly = false)
 	{
 		EnsureInitialized();
 		actions.Clear();
@@ -452,7 +452,11 @@ class GC_ContextMenuActionRegistry
 		{
 			// Only actionable entries participate in menu rows, groups and sizing.
 			if (action && action.IsVisible(context) && action.CanExecute(context))
+			{
 				actions.Insert(action);
+				if (firstOnly)
+					return;
+			}
 		}
 		GC_SpectatorRadioAction.Collect(context, actions);
 	}

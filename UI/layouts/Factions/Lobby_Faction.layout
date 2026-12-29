@@ -17,7 +17,7 @@ ButtonWidgetClass {
    m_BackgroundSelected 0.9 0.68 0.27 0.45
    m_BackgroundSelectedHovered 0.9 0.68 0.27 0.55
    m_BackgroundClicked 0.9 0.68 0.27 0.6
-   m_bShowBorderOnFocus 1
+   m_bShowBorderOnFocus 0
   }
  }
  {
@@ -39,14 +39,6 @@ ButtonWidgetClass {
        }
       }
      }
-    }
-    PanelWidgetClass {
-     Name "Border"
-     Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
-     "Ignore Cursor" 1
-     Color 1 1 1 0.85
-     Opacity 0
-     style outline_2px
     }
     SizeLayoutWidgetClass "{6A26000200000001}" {
      Name "SquareSize"

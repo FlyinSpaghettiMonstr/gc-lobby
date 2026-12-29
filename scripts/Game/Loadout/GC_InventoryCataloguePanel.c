@@ -163,7 +163,12 @@ class GC_InventoryCataloguePanel : ScriptedWidgetEventHandler
 		{
 			Widget cell = GetGame().GetWorkspace().CreateWidgets("{DC391DA320AE1002}UI/layouts/Inventory/GC_InventoryCatalogueCell.layout", m_Root.FindAnyWidget("Results"));
 			m_aCells.Insert(cell);
-			BindButton(cell.FindAnyWidget("SelectItem"));
+			Widget item = cell.FindAnyWidget("SelectItem");
+			BindButton(item);
+			GC_LobbyRowButton row = GC_LobbyRowButton.Cast(item.FindHandler(GC_LobbyRowButton));
+			Widget surface = cell.FindAnyWidget("RowSurface");
+			if (row && surface)
+				row.SetRowColors(surface, surface.GetColor(), GC_LobbyPalette.Selection(64));
 			RenderTargetWidget preview = RenderTargetWidget.Cast(cell.FindAnyWidget("ItemPreview"));
 			preview.SetClearColor(false, 0);
 			preview.SetBlendMode(RenderTargetWidgetBlendMode.ALPHA_BLEND);

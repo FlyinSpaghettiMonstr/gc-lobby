@@ -10,6 +10,7 @@ class GC_VoiceChannelWidgetComponent : SCR_ScriptedWidgetComponent
 	protected UUID m_PersonalOwnerIdentity;
 	protected int m_iPersonalOwnerPlayerId = -1;
 	protected Widget m_wPlayers;
+	protected GC_VoiceChannelHeaderComponent m_Header;
 	protected ref map<int, Widget> m_mPlayerRows = new map<int, Widget>();
 
 	override void HandlerAttached(Widget w)
@@ -23,9 +24,9 @@ class GC_VoiceChannelWidgetComponent : SCR_ScriptedWidgetComponent
 		Widget headerWidget = m_wRoot.FindAnyWidget("ChannelHeader");
 		if (headerWidget)
 		{
-			GC_VoiceChannelHeaderComponent header = GC_VoiceChannelHeaderComponent.Cast(headerWidget.FindHandler(GC_VoiceChannelHeaderComponent));
-			if (header)
-				header.SetChannel(this);
+			m_Header = GC_VoiceChannelHeaderComponent.Cast(headerWidget.FindHandler(GC_VoiceChannelHeaderComponent));
+			if (m_Header)
+				m_Header.SetChannel(this);
 			else
 				Print("GC | Voice channel header missing GC_VoiceChannelHeaderComponent", level: LogLevel.ERROR);
 		}
@@ -379,10 +380,13 @@ class GC_VoiceChannelWidgetComponent : SCR_ScriptedWidgetComponent
 			return;
 
 		SCR_Faction faction = SCR_Faction.Cast(m_Faction);
+		Color normal = GC_LobbyPalette.Surface();
 		if (faction && (m_ChannelType == GC_VoiceChannelType.FACTION || m_ChannelType == GC_VoiceChannelType.GROUP))
-			background.SetColor(faction.GetOutlineFactionColor());
+			normal = faction.GetOutlineFactionColor();
+		if (m_Header)
+			m_Header.SetRowColors(background, normal, GC_LobbyPalette.Selection());
 		else
-			background.SetColor(GC_LobbyPalette.Surface());
+			background.SetColor(normal);
 	}
 
 	protected void ClearPlayerRows()

@@ -113,7 +113,6 @@ VerticalLayoutWidgetClass {
                    "Ignore Cursor" 1
                    Color 0.08 0.08 0.08 0.95
                   }
-                  PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
                   TextWidgetClass {
                    Name "ParameterValueBoolText"
                    Slot OverlayWidgetSlot {
@@ -138,7 +137,7 @@ VerticalLayoutWidgetClass {
              Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 }
              "Is Visible" 0
              components {
-               SCR_ComboBoxComponent "{6A4D000000000014}" {
+               GC_LobbyComboBox "{6A4D000000000014}" {
                 m_fMaxListHeight 240
                 m_bCreateListBelow 1
                 m_sElementLayout "{6A4D00000000001A}UI/layouts/Briefing/Lobby_Briefing_Parameter_Option.layout"
@@ -343,7 +342,6 @@ VerticalLayoutWidgetClass {
                          Color 0.08 0.08 0.08 0.98
                          style full
                         }
-                        PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
                         TextWidgetClass "{6A4D000000000011}" {
                          Name "ParameterValueStepDownText"
                          Slot OverlayWidgetSlot {
@@ -428,7 +426,6 @@ VerticalLayoutWidgetClass {
                          Color 0.08 0.08 0.08 0.98
                          style full
                         }
-                        PanelWidgetClass { Name "Border" Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 } Color 1 1 1 0.85 Opacity 0 style outline_2px "Ignore Cursor" 1 }
                         TextWidgetClass "{6A4D000000000012}" {
                          Name "ParameterValueStepUpText"
                          Slot OverlayWidgetSlot {

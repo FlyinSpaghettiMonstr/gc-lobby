@@ -404,7 +404,7 @@ ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.la
  }
  OverlayWidgetClass : "{758F21AA62DC832A}UI/layouts/Voice/Lobby_VoiceHints.layout" {
   Name "VoiceHints"
-  components { GC_GamepadVoiceComponent "{C280DBEE535259B4}" { m_bControllerOnly 1 } }
+  components { GC_LobbyVoiceHints "{C280DBEE535259B4}" { m_bControllerOnly 1 } }
  }
  FrameWidgetClass : "{D89BBA18F99053D6}UI/layouts/HUD/Chat/ChatHud.layout" {
   "Is Visible" 1

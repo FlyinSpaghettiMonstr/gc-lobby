@@ -2,6 +2,7 @@
 class GC_AdminToolsMenu : ChimeraMenuBase
 {
 	protected ref GC_LobbyMenuChat m_MenuChat;
+	protected ref GC_LobbyMenuFocus m_MenuFocus = new GC_LobbyMenuFocus();
 
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuOpen()
@@ -28,12 +29,14 @@ class GC_AdminToolsMenu : ChimeraMenuBase
 
 		if (m_MenuChat)
 			m_MenuChat.Update(tDelta);
+		m_MenuFocus.Update(IsFocused() && (!m_MenuChat || !m_MenuChat.IsOpen()));
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusGained()
 	{
 		super.OnMenuFocusGained();
+		m_MenuFocus.Start(this);
 		GetGame().GetInputManager().AddActionListener(UIConstants.MENU_ACTION_SELECT_HOLD, EActionTrigger.DOWN, GC_ContextMenuComponent.OpenFocused);
 		GetGame().OnInputDeviceIsGamepadInvoker().Insert(FocusTools);
 		FocusTools(GetGame().GetInputManager().GetLastUsedInputDevice() == EInputDeviceType.GAMEPAD);
@@ -45,6 +48,8 @@ class GC_AdminToolsMenu : ChimeraMenuBase
 	//------------------------------------------------------------------------------------------------
 	override void OnMenuFocusLost()
 	{
+		GC_ContextMenuComponent.CloseFor(this);
+		m_MenuFocus.Stop();
 		GetGame().GetInputManager().RemoveActionListener(UIConstants.MENU_ACTION_SELECT_HOLD, EActionTrigger.DOWN, GC_ContextMenuComponent.OpenFocused);
 		GetGame().OnInputDeviceIsGamepadInvoker().Remove(FocusTools);
 		if (m_MenuChat)

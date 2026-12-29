@@ -431,13 +431,12 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	bool OpenPlayerContext(SCR_ButtonBaseComponent button)
+	GC_ContextMenuContext GetPlayerContext(SCR_ButtonBaseComponent button)
 	{
 		int index;
 		if (!HasAccess() || IsBusy() || !m_mRows.Find(button, index))
-			return false;
-		return GC_ContextMenuComponent.Open(
-			GC_ContextMenuContext.ForModerationPlayer(m_aRows[index + 2], m_aRows[index + 1], this), button.GetRootWidget());
+			return null;
+		return GC_ContextMenuContext.ForModerationPlayer(m_aRows[index + 2], m_aRows[index + 1], this);
 	}
 
 	//------------------------------------------------------------------------------------------------

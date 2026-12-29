@@ -1,4 +1,4 @@
-class GC_BriefingTitleRowComponent : SCR_ButtonBaseComponent
+class GC_BriefingTitleRowComponent : GC_LobbyRowButton
 {
     protected static const ResourceName ICON_SET = "{2EFEA2AF1F38E7F0}UI/Textures/Icons/icons_wrapperUI-64.imageset";
     protected static const string DEFAULT_ICON = "scenarios";
@@ -73,12 +73,6 @@ class GC_BriefingTitleRowComponent : SCR_ButtonBaseComponent
         m_bHovered = false;
         UpdateVisuals();
         return super.OnMouseLeave(w, enterW, x, y);
-    }
-
-    override bool OnFocus(Widget w, int x, int y)
-    {
-        PlaySound(SCR_SoundEvent.SOUND_FE_BUTTON_HOVER);
-        return super.OnFocus(w, x, y);
     }
 
 	//------------------------------------------------------------------------------------------------

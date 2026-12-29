@@ -83,10 +83,11 @@ FrameWidgetClass {
     }
     ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
      Name "WelcomeDiscord"
-     Slot FrameWidgetSlot { Anchor 0 0 0 0 OffsetLeft 40 OffsetRight -376 OffsetTop 316 OffsetBottom -384 }
+     Slot FrameWidgetSlot { Anchor 0 0 0.5 0 OffsetLeft 40 OffsetRight 8 OffsetTop 316 OffsetBottom -384 }
      components {
       SCR_ButtonTextComponent "{7C41F8A018B24C00}" {
        m_bCanBeToggled 0
+       m_bShowBorderOnFocus 0
        m_sText "#GC-Welcome_Discord"
        m_BackgroundDefault 1 1 1 0.085
        m_BackgroundHovered 1 1 1 0.18
@@ -117,6 +118,7 @@ FrameWidgetClass {
            Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 Padding 66 30 12 0 }
            "Vertical Alignment" Center
            "Font Size" 22
+           "Min Font Size" 18
            Color 0.72 0.72 0.72 1
            "Ignore Cursor" 1
           }
@@ -128,10 +130,11 @@ FrameWidgetClass {
     }
     ButtonWidgetClass : "{7C41F8A018B24C10}UI/layouts/Admin/Lobby_AdminToolButton.layout" {
      Name "WelcomeStart"
-     Slot FrameWidgetSlot { Anchor 1 0 1 0 OffsetLeft -264 OffsetRight 40 OffsetTop 326 OffsetBottom -374 }
+     Slot FrameWidgetSlot { Anchor 0.5 0 1 0 OffsetLeft 8 OffsetRight 40 OffsetTop 316 OffsetBottom -384 }
      components {
       SCR_ButtonTextComponent "{7C41F8A018B24C00}" {
        m_bCanBeToggled 0
+       m_bShowBorderOnFocus 0
        m_BackgroundDefault 0.9 0.68 0.27 0.45
        m_BackgroundHovered 0.9 0.68 0.27 0.60
        m_BackgroundClicked 0.9 0.68 0.27 0.75
@@ -141,6 +144,7 @@ FrameWidgetClass {
      {
       SizeLayoutWidgetClass "{7C41F8A018B24C01}" {
        Prefab "{7C41F8A018B24C01}"
+       HeightOverride 68
        {
         OverlayWidgetClass "{7C41F8A018B24C02}" {
          Prefab "{7C41F8A018B24C02}"
@@ -155,7 +159,7 @@ FrameWidgetClass {
           }
           TextWidgetClass "{7C41F8A018B24C05}" {
            Prefab "{7C41F8A018B24C05}"
-           Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 Padding 40 0 8 0 }
+           Slot OverlayWidgetSlot { HorizontalAlign 3 VerticalAlign 3 Padding 40 0 40 0 }
            "Horizontal Alignment" Center
            Color 0.02 0.025 0.03 1
            FontProperties FontProperties { Font "UI/Fonts/Roboto/Roboto_Bold.fnt" }
@@ -175,6 +179,7 @@ FrameWidgetClass {
    components {
     SCR_ButtonTextComponent "{7C41F8A018B24C00}" {
      m_bCanBeToggled 0
+     m_bShowBorderOnFocus 0
      m_sText "#GC-Guide_Dismiss"
      m_BackgroundDefault 1 1 1 0.08
     }

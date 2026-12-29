@@ -267,6 +267,13 @@ class GC_AdminPlayerPicker : SCR_ScriptedWidgetComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	static bool OwnsRoster(MenuBase owner, Widget modal)
+	{
+		return s_ControllerPicker && s_ControllerPicker.m_Menu == modal && s_ControllerPicker.m_wRoot
+			&& GetGame().GetMenuManager().GetOwnerMenu(s_ControllerPicker.m_wRoot) == owner;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	static bool CloseControllerRoster()
 	{
 		if (!s_ControllerPicker || !s_ControllerPicker.m_Menu || GetGame().GetWorkspace().GetModal() != s_ControllerPicker.m_Menu)

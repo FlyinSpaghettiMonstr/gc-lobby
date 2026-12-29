@@ -52,9 +52,14 @@ class GC_SlotLotteryAction : GC_ContextMenuAction
 			return !slots.IsEmpty();
 		}
 		GC_SlotLottery lottery = manager.GetLotteryForSlot(context.GetSlot().GetID());
-		return lottery.m_iId == context.GetLotteryId() && lottery.GetSecondsRemaining() > 0
-			&& (lottery.m_aEntrants.Contains(manager.GetPlayerVoiceIdentity(context.GetRequesterPlayerId()))
-				|| manager.CanEnterSlotLottery(context.GetRequesterPlayerId(), lottery.m_iId));
+		return lottery && lottery.m_iId == context.GetLotteryId() && CanParticipate(manager, lottery, context.GetRequesterPlayerId());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static bool CanParticipate(GC_LobbyManager manager, GC_SlotLottery lottery, int playerId)
+	{
+		return manager && lottery && lottery.GetSecondsRemaining() > 0
+			&& (lottery.m_aEntrants.Contains(manager.GetPlayerVoiceIdentity(playerId)) || manager.CanEnterSlotLottery(playerId, lottery.m_iId));
 	}
 
 	//------------------------------------------------------------------------------------------------

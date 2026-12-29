@@ -3,7 +3,6 @@ class GC_FactionButtonComponent : GC_ContextButtonComponent
     protected FactionKey m_FactionKey;
     protected bool m_bFactionSelected;
     protected bool m_bFactionHovered;
-	protected bool m_bFactionFocused;
 	protected bool m_bFactionInteractable = true;
 
     override void HandlerAttached(Widget w)
@@ -22,9 +21,9 @@ class GC_FactionButtonComponent : GC_ContextButtonComponent
     }
 
 	//------------------------------------------------------------------------------------------------
-	override void OpenContextMenu()
+	override GC_ContextMenuContext GetActionContext()
 	{
-		GC_ContextMenuComponent.Open(GC_ContextMenuContext.ForFaction(m_FactionKey), m_wRoot);
+		return GC_ContextMenuContext.ForFaction(m_FactionKey);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -67,25 +66,6 @@ class GC_FactionButtonComponent : GC_ContextButtonComponent
         return super.OnMouseLeave(w, enterW, x, y);
     }
 
-    override bool OnFocus(Widget w, int x, int y)
-    {
-		m_bFactionFocused = true;
-		if (!m_bFactionSelected)
-			PlaySound(SCR_SoundEvent.SOUND_FE_BUTTON_HOVER);
-		bool handled = super.OnFocus(w, x, y);
-		UpdateFactionVisuals();
-		return handled;
-    }
-
-	//------------------------------------------------------------------------------------------------
-	override bool OnFocusLost(Widget w, int x, int y)
-	{
-		m_bFactionFocused = false;
-		bool handled = super.OnFocusLost(w, x, y);
-		UpdateFactionVisuals();
-		return handled;
-	}
-
     void SetFactionKey(FactionKey factionKey)
     {
         m_FactionKey = factionKey;
@@ -127,8 +107,8 @@ class GC_FactionButtonComponent : GC_ContextButtonComponent
             return;
 
         ColorizeBackground(false);
-		if (m_bFactionFocused && !m_bFactionSelected && m_bFactionInteractable && m_wBackground)
-			m_wBackground.SetColor(GC_LobbyPalette.Selection(64));
+		if (m_bFactionHovered && !m_bFactionSelected && m_bFactionInteractable && m_wBackground)
+			m_wBackground.SetColor(m_BackgroundHovered);
 		if (m_bFactionInteractable || m_bFactionSelected)
 			m_wRoot.SetOpacity(1);
 		else
