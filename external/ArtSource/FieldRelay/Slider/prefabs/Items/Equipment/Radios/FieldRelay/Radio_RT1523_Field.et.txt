@@ -1,0 +1,21 @@
+GenericEntity : "{AC701275FF30556B}prefabs/Items/Equipment/Radios/Radio_RT1523.et" {
+ ID "508AB2013EEE1E00"
+ components {
+  InventoryItemComponent "{5222EB4D0C73006B}" {
+   Attributes SCR_ItemAttributeCollection "{5222EB4D0A2B466B}" {
+    ItemDisplayName UIInfo "{5222EB4D07D865FA}" {
+     Name "AN/PRC-119F (ground antenna)"
+     Description "RT-1523F single-channel VHF-FM, 30.000 to 87.975 MHz. Supports a COM201B or OE-254 through the BNC feed."
+    }
+   }
+  }
+  GRAY_RT1523Component "{5A30BAE7673C63D4}" {
+   m_GRAYRadioKit GRAY_RadioKit "{A515152300010012}" {
+    Socket BNC
+    Waveform FM_VOICE
+    Speech ANALOG_FM
+    FixedAntenna 0
+   }
+  }
+ }
+}

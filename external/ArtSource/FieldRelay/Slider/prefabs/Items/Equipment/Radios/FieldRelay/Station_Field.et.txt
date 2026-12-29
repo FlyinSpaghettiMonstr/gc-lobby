@@ -1,0 +1,159 @@
+GenericEntity {
+ ID "61C1161017E55C76"
+ components {
+  Hierarchy "{88F005133FC5543C}" {
+  }
+  RplComponent "{4417C85E69F45B4C}" {
+   "Rpl State Override" Runtime
+  }
+  MeshObject "{D9834189235158E7}" {
+   Object "{AF1AC48411F057C6}Assets/Items/Equipment/Radios/FieldRelay/Station_Field.xob"
+  }
+  RigidBody "{60E1895D557853C0}" {
+   ModelGeometry 1
+   Static 1
+   ResponseIndex "SmallDestructible"
+  }
+  SCR_DestructionMultiPhaseComponent "{F12511CAC8F65913}" : "{76DA308CC9E2AB84}Prefabs/Props/Core/DestructionMultiPhase_Base.ct" {
+  }
+  BaseRadioComponent "{38878160C1D4547F}" {
+   "Encryption key" "chickenNuggets"
+   "Turned on" 1
+   Transceivers {
+    RadioTransceiver "{1D1E7A6A1CFB515E}" {
+     ChannelFrequency 46000
+     "Transmitting Range" 10000
+     "Min tunable frequency" 30000
+     "Max tunable frequency" 87975
+     "Frequency resolution" 25
+    }
+    RadioTransceiver "{90847219297E553D}" {
+     ChannelFrequency 58000
+     "Transmitting Range" 10000
+     "Min tunable frequency" 30000
+     "Max tunable frequency" 87975
+     "Frequency resolution" 25
+    }
+   }
+  }
+  GRAY_Retransmitter "{6C67DB3DBAFB5EA0}" {
+   m_bFieldCables 1
+   m_A GRAY_SiteFeed "{6EC1FC95F40552CF}" {
+    Kit GRAY_RadioKit "{D0A155D2E5D954FC}" {
+     Model RT_1523F
+     Waveform FM_VOICE
+     Speech ANALOG_FM
+     PowerMW 5000
+     Socket BNC
+    }
+    Port A
+   }
+   m_B GRAY_SiteFeed "{3D5BF31657005ABF}" {
+    Kit GRAY_RadioKit "{1D62A839913854E7}" {
+     Model RT_1523F
+     Waveform FM_VOICE
+     Speech ANALOG_FM
+     PowerMW 5000
+     Socket BNC
+    }
+    Port B
+   }
+  }
+  SCR_MultiPartDeployableItemComponent "{CC1CAE2788015E08}" {
+   m_bRemoveAllItemsWhenDeleted 1
+   m_aVariants {
+    SCR_DeployableVariantContainer "{A883AD7D7BAC5875}" {
+     m_sReplacementPrefab "{DF95E2665FD952C9}prefabs/Items/Equipment/Radios/FieldRelay/Station_Packed.et"
+     m_bUsePartRotationAndPosition 1
+    }
+   }
+   m_eSurfaceObservationBehaviour DISMANTLE
+  }
+  ActionsManagerComponent "{37010ABF0A5C59F6}" {
+   ActionContexts {
+    UserActionContext "{B05341AFDE3058E9}" {
+     ContextName "default"
+     Position PointInfo "{1423FB0C889A5DB4}" {
+      Offset 0.25 0.3 0
+     }
+     Radius 2
+    }
+   }
+   additionalActions {
+    GRAY_RetransmitSwitch "{AF7ED4EC458B5AD4}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{20425B5F128F5E64}" {
+      Name "Switch relay"
+     }
+    }
+    GRAY_SetRelayChannel "{EF98884A6A9D5512}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{C2ED3ED38BF654B2}" {
+      Name "Copy radio channel"
+     }
+     m_iSide 0
+    }
+    GRAY_SetRelayChannel "{484A1E625AE35280}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{D457834D3DC357B9}" {
+      Name "Copy radio channel"
+     }
+     m_iSide 1
+    }
+    GRAY_PatchRelay "{8AB492C075F05E5B}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{4DDFF641D6865D4B}" {
+      Name "Antenna cable"
+     }
+     m_iSide 0
+     m_bRemove 0
+    }
+    GRAY_PatchRelay "{2CA40A99EDD25275}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{412A6949A6885217}" {
+      Name "Antenna cable"
+     }
+     m_iSide 0
+     m_bRemove 1
+    }
+    GRAY_PatchRelay "{275C6C8FABD45A75}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{9A750DCD10D055AD}" {
+      Name "Antenna cable"
+     }
+     m_iSide 1
+     m_bRemove 0
+    }
+    GRAY_PatchRelay "{648FDC46AB4855E3}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{45A84E516D0D5928}" {
+      Name "Antenna cable"
+     }
+     m_iSide 1
+     m_bRemove 1
+    }
+    SCR_DeployMultiPartInventoryItemAction "{6D40B02A8C6152D6}" : "{53ACE069C87D43A3}Prefabs/Weapons/Core/Configs/Actions/DismantleMultipartInventoryItemAction.conf" {
+     UIInfo SCR_ActionUIInfo "{61B48E9F567C096C}" {
+      Description "RT-1523F relay station"
+     }
+     m_eRequiredGadget NONE
+     Duration 6
+    }
+   }
+  }
+ }
+}

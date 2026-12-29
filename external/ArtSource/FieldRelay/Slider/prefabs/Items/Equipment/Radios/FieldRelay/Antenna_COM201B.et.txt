@@ -1,0 +1,61 @@
+GenericEntity {
+ ID "CA4039045F205616"
+ components {
+  Hierarchy "{E6D9A16AB8DA5209}" {
+  }
+  RplComponent "{7016B48602995616}" {
+  }
+  MeshObject "{86712C46DC7B5499}" {
+   Object "{FF2C978EE79C55C9}Assets/Items/Equipment/Radios/FieldRelay/Antenna_COM201B.xob"
+  }
+  RigidBody "{9F8AC00DE4CE5CDE}" {
+   ModelGeometry 1
+  }
+  GRAY_GroundAntenna "{F2838B8958A7538F}" {
+   m_iHeightCm 94
+   m_fGainDbi -0.5
+   m_fCable 10
+   Socket BNC
+   LowKHz 30000
+   HighKHz 88000
+  }
+  SCR_MultiPartDeployableItemComponent "{EB388BB191BB5E40}" {
+   m_bRemoveAllItemsWhenDeleted 1
+   m_aVariants {
+    SCR_DeployableVariantContainer "{ECC8432743F555E6}" {
+     m_sReplacementPrefab "{75D342B9B512567D}prefabs/Items/Equipment/Radios/FieldRelay/Kit_COM201B.et"
+     m_bUsePartRotationAndPosition 1
+    }
+   }
+   m_eSurfaceObservationBehaviour DISMANTLE
+  }
+  ActionsManagerComponent "{9681A7A5CA655A36}" {
+   ActionContexts {
+    UserActionContext "{4DBA6FF1E7185F37}" {
+     ContextName "default"
+     Position PointInfo "{EBA13BE860A25291}" {
+      Offset 0 0.67 0
+     }
+     Radius 0.88
+    }
+   }
+   additionalActions {
+    GRAY_GroundAntennaAction "{D819BC8698AF515B}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{DF81DC2C539F54D1}" {
+      Name "Connect radio to antenna"
+     }
+    }
+    SCR_DeployMultiPartInventoryItemAction "{B6F5D86F53B658C2}" : "{53ACE069C87D43A3}Prefabs/Weapons/Core/Configs/Actions/DismantleMultipartInventoryItemAction.conf" {
+     UIInfo SCR_ActionUIInfo "{61B48E9F567C096C}" {
+      Description "COM201B antenna"
+     }
+     m_eRequiredGadget NONE
+     Duration 4
+    }
+   }
+  }
+ }
+}
