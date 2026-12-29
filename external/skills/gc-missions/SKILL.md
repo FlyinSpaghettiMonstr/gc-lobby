@@ -34,8 +34,8 @@ Before planning edits, assign each change to the mod that owns the affected beha
 | --- | --- |
 | GC Core | GC-wide base-game configuration, patches to third-party mods and dependencies, and integrations between them. Core owns changes to another mod's behavior or UI even when only Lobby matches use them. |
 | GC Lobby | The Lobby game mode, its phases, roles, briefing, after-action report and authoring tools. Extend Lobby when a mission needs a capability from the mode itself. Keep unrelated features out. |
-| GC Units | Unit definitions and associated content, including group and character prefabs, vehicles, equipment and loadouts. |
-| GC Missions | Scenario worlds, layers, headers, mission-local prefabs, data and custom scripts. Use existing Lobby capabilities here to implement a scenario's rules. |
+| GC Units | Reusable factions, group and character prefabs, vehicles, equipment and loadouts for use across missions. |
+| GC Missions | Scenario worlds, layers, headers, one-off prefabs and loadouts, data and custom scripts. Use existing Lobby capabilities for scenario rules. |
 | GC Workshop | Dependency declarations only. The collection lets users download, update and load the full mod set together. Keep scripts, assets, patches and gameplay configuration out. |
 
 **Never mod or override an existing prefab in GC Missions.** For a mission-specific variant, inherit from or duplicate the source into a new resource with its own path and GUID. Reference the variant from the mission. Verify the source stays unchanged and still resolves for other consumers.
@@ -50,6 +50,8 @@ Activate controls only for the relevant mission and interaction. Release listene
 
 **An individual mission owns only its scenario.** Mounting GC Missions, playing another mission on the same terrain or running a different game mode must leave existing behavior unchanged. A mission may use another mod's supported features on its own entities. Changing that mod's behavior, shared defaults or other consumers is outside mission scope, even if the change would help this scenario. Route genuinely shared work to its owner for separate review.
 
+**Shared unit exception.** Search GC Units first and reuse what fits. If a missing faction or unit would serve other mission makers, [build it as modular GC Units content](references/content.md#customize-only-where-needed) and reference it from the mission. Keep one-off variants, loadouts and gear in the mission's world folder. Scenario logic and objectives stay local.
+
 Prefer components placed in the mission world and mission-local resources with unique identities. Keep global overrides, shared class patches, automatic startup work and persistent changes to player or server settings out of missions. The input exception above permits declarations only. Tie effects to the active scenario and release them on exit.
 
 Do not use `modded class` in Missions, including extensions that only add fields, methods or RPCs to Lobby or engine classes. An override of a supported callback on a new mission-owned subclass is permissible only on explicitly opted-in instances. Never depend on another scenario's injected fields, patches or internal static state. A runtime guard or disclosure does not make a shared patch acceptable.
@@ -62,17 +64,17 @@ Apply the [mission isolation checks](references/verification.md#mission-isolatio
 
 GC Missions must compile and load with its declared dependency chain alone. Mission headers can require extra addons for individual scenarios. Every mounted script module compiles before scenario selection, including files under an author's mission folder. A runtime guard, a header entry or membership in a Workshop collection cannot supply a missing compile-time symbol.
 
-Keep individual missions self-contained in GC Missions. If an optional API would require a compatibility addon, first redesign the interaction using baseline behavior or mission resources. Reserve compatibility addons for a specific modpack or exceptional mission with explicit approval under Mod scope.
+Keep scenario logic self-contained in GC Missions. If an optional API would require a compatibility addon, first redesign the interaction using baseline behavior or mission resources. Reserve compatibility addons for a specific modpack or exceptional mission with explicit approval under Mod scope.
 
 During design, authoring, review and **before merging or pushing**, apply the [dependency isolation checks](references/mods.md#dependency-isolation) to script, manifest and shared startup changes. Block submission and merge if the baseline fails or the candidate lacks isolation evidence. Keep optional providers out of the shared manifest.
 
 ## Creator folders
 
-Put all new GC Missions content and all mission-specific GC Units content under the mission creator's name. Use the creator's existing spelling and capitalization as the first folder after the required resource or script module root, before the mission name. Confirm the creator if unclear.
+Put new GC Missions content under the creator's name. Use their existing spelling and capitalization as the first folder after the required resource or script module root, before the mission name. Confirm the creator if unclear.
 
 - Use `worlds/<Author>/<Name>/<Name>.ent`, `Missions/<Author>/<Name>.conf` and `Scripts/Game/<Author>/<Name>/*.c`.
-- Apply the same rule to loadouts, gear, prefabs, configs, previews and other assets. Files inside an author-owned world folder already qualify. Keep generated companions with their resources.
-- Check new paths before delivery. Reserve shared Units folders for reusable content. Preserve existing resource paths and identities unless a migration is requested.
+- Keep one-off prefabs under `worlds/<Author>/<Name>/Prefabs/`. Use **Save to → World** for mission-only loadouts and their gear. Keep generated companions with their resources.
+- Apply the creator rule to configs, previews and other mission assets. Shared GC Units content follows its faction and unit folders. Preserve existing paths and identities unless a migration is requested.
 
 ## Task routing
 
@@ -84,7 +86,7 @@ Read all matching sections before acting and revisit the table when scope change
 | World, AO, setup or map | [Lobby and worlds](references/lobby.md) |
 | Radio presets, platoon nets or radio wheel | [Group radio presets](references/lobby.md#group-radio-presets) |
 | Write or debug briefings | [Page defaults](references/lobby.md#standard-gc-briefings), [live checks](references/lobby.md#marker-links-and-live-checks) |
-| Slots, loadouts, vehicles or AI | [Units and placement](references/content.md) |
+| Factions, units, slots, loadouts, vehicles or AI | [Units and placement](references/content.md) |
 | Replayability, random events or AI reactions | [Dynamic missions](references/dynamic.md) |
 | Conditions, timers, objectives or outcomes | [Mission logic](references/logic.md) |
 | Dependencies, download size or Workshop preview | [Mods](references/mods.md) |
