@@ -2,6 +2,8 @@
 
 ## Save and register
 
+Before final export, check the submission list, diff and untracked files for large assets, duplicates, backups, test layers and temporary settings. Remove only confirmed leftovers from this work. Check references by GUID and path, inheritance, scripted choices and shared users first. Preserve required sources, imports, metadata and catalogues. Recheck the file list after export.
+
 **GC → Create Mission Data is mandatory.** Use the script below with the correct mods and saved, registered Missions Dev child subscene active in World Editor edit mode. Check for pending unrelated edits first. The exporter saves the world. Look for an existing registered header referencing that world under both `Missions/` and `Configs/Missions/`.
 
 - **New** — Use the readable title, credited author folder spelling and a short spoiler-free overview. An optional imported 1920 × 1080 EDDS sets both loading and preview images.
@@ -48,7 +50,7 @@ python "gc-lobby/external/skills/gc-missions/scripts/check_mission.py" "gc-refor
 python -B gc-lobby/external/source/mission-launcher/bulk_mission_metadata.py --check --mission $mission --cache-dir "gc-reforger-missions/external/metadata"
 ```
 
-- The skill check examines standard saved GC files for identity, layer presence, catalogue and roster issues. Exit 1 indicates an error. Review warnings individually. A count mismatch can be intentional for variants or an attendance cap. Reconcile it with actual live slotting. The script neither loads the engine nor evaluates inheritance.
+- The skill check examines saved identities, layers, catalogue and roster. Exit 1 indicates an error. Use the listed slot factions to plan client views. Resolve missing sides, variants and attendance caps against live slotting. The checker cannot resolve inheritance or prove gameplay.
 - Require the GC scanner report to show **current** for the requested header. A skipped broken mission is not a pass. Inspect `dependencyEvidence` and `unmatchedFactionKeys`. Resolve missing or ambiguous resources and registrations at source. Follow nested content including optional groups, identities, vehicles, scripted selections and terrain props. A marker filter alone does not imply an addon. Use `--repo`, `--assets`, `--stock` and `--workshop` if necessary for the actual checkouts and caches.
 - `m_aRuntimeAddonIds` contains verified roots, not the whole authoring pack. Declare providers used dynamically with `m_GC_Catalog.m_aRequiredAddonIds`. The launcher also includes the header owner, server baseline and transitive dependencies. Verify that Units and equipment providers are selected when needed. Never edit the global baseline to mask a missing requirement.
 - Keep scans read-only and scoped to one mission. Fix the inputs and rerun Create Mission Data when data is stale.
@@ -66,34 +68,26 @@ Start with the [script and prefab inventory](submission.md#script-and-prefab-rev
 
 ## Dedicated Server Tool pass
 
-**Required before mission submission or PR creation.** After Create Mission Data and the saved-file checks, test the exact candidate locally through Workbench's Dedicated Server Tool. Use Reforger MCP directly for verification. Keep GC Tools submission separate from Workbench.
+Aim for one local run on the final saved candidate. Share it across the [submission checklist](submission.md#mission-pr-body). Use more clients for distinct viewpoints or interacting roles, more runs for specific risks. Keep GC Tools submission separate.
 
-1. Verify the target world, matching mission header, runtime addons and build. Start the dedicated server and connect at least one player. Confirm the connection on the server.
-2. Claim a real playable role and advance normally through Lobby and Briefing. Confirm the server reaches `GAME` and the client controls the intended character at the correct spawn. Check that play can begin under the intended setup rules. Inspect fresh server and client logs for blocking errors.
-3. Record the tested revision or exact saved changes, world/header, build, addon set, role, server phase and client observations. Include a short log excerpt or timestamp supporting the pass. A running process, editor Play, Peer Tool alone, a loading screen or reaching Briefing is insufficient.
+**Before launch.** For each side, trace orders → spawn → route → objective → result. Can players understand the task and win with the minimum roster, available transport and time left after setup? Check alternatives if a specialist or vehicle is lost. Trace success, defeat, timeout and ties in the saved rules. Look for premature endings and unwinnable matches that never end.
 
-**Strongly recommended.** Try representative starts on each side. Wait through setup release and the AO grace period. Check that players can leave spawn and follow the intended route without unintended AO warnings, forced returns or deaths. Exercise objectives, win, loss and timeout where practical. Verify the correct result and debrief, and watch for premature endings or a match that cannot finish.
+**Launch.** After registration and [both checks](#two-separate-saved-file-checks), verify the header, world, build and required addons. Check changed placement, lighting and spawn clearance. Use isolated profiles and unpublished files (`-Local` where supported). Keep off production servers. In your own Workbench, `workbench_multiplayer(processId, tool="dedicated", action="start")` opens the stock dialog. Match clients to the intended server via `workbench_status` and server logs. Embedded Play calls cannot drive dedicated clients.
 
-**Hold submission** if the required run fails, is blocked or lacks evidence, or if any check reveals a major playability defect. Fix it, refresh affected mission data and repeat the dedicated run after mission or runtime dependency changes. List skipped extended checks as untested. Missing optional coverage alone does not block submission.
+| Stage | What to observe |
+| --- | --- |
+| Slots and briefing | Check unassigned first. Reconcile saved sides with live playable roles. Use a real role per team where possible. Inspect each team's rendered [briefing and map](lobby.md#marker-links-and-live-checks) on its client. Read the orders, try links and compare markers with the actual task. Catch clipping, missing labels and leaked enemy intel. Use `capture_windows` to match each client to its `windowId`, then inspect `capture_screenshot(windowId, maxDimension=3840)`. Record which side each view proves. |
+| Deployment and AO | Advance normally. Match the dedicated log's `state=GAME role=authority` to client control at the intended spawn. Check equipment, vehicles and setup release. Compare first-open map framing and shading with enforcement. Follow a plausible route and test one risky edge, including grace, return or re-entry as configured. Check objectives and exits remain usable. |
+| Objective and finish | Try one invalid or premature trigger, then the intended interaction. Check server effect, timing and what each side learns. Follow a representative ending through the configured countdown to `POSTGAME` and AAR. Verify winner, message and a single result. Live-test competing paths when rules changed or the outcome is doubtful. |
+
+**Evidence.** Check fresh server and client logs for errors and `GC | Mission Framework` diagnostics. Record revision, build, header/world, addons, role, a timestamp or log excerpt, side observations, result and gaps. Distinguish observed, reviewed in files, simulated and untested. Redact credentials. Stop owned test processes and follow the Reforger skill for editor reuse.
+
+**Submission.** Require at least one connected player to deploy normally through Lobby and Briefing into playable dedicated `GAME` on the final candidate. Confirm control through an observed player action. A phase log or connection alone cannot prove it. Hold for missing proof or a major playability problem. Report missing views and branches separately. Fix at the source, refresh mission data and repeat the dedicated pass after mission or dependency changes.
 
 ## Prove the actual mission
 
-Use `$reforger` Workbench workflow and Reforger MCP directly. Preserve settings, test outside release addons and distinguish editor, listen host, remote player and dedicated authority. Capture the exact world/header, build, relevant revisions, provider set and logs. Stop only test instances you own and restore the prior editing context.
+Extend the pass only for relevant risks. Use Play for focused diagnosis and separate test addons for forced branches or shortened timers. Keep the final run on production settings.
 
-| Pass | Evidence to collect |
-| --- | --- |
-| Clean load | Save, reopen, verify correct terrain and child layer, compile, inspect resource and framework warnings. Check geometry from multiple viewpoints, spawns, paths, lighting, markers and unintended overlap. Resolve new errors. |
-| Embedded Play | Use normal mission start with camera spawn off. Exercise unassigned preview → role selection → briefing → Match → AAR. Confirm actual available slots, ordering, claims, faction restrictions, briefing links, overview and map visibility. Inspect spawned loadouts and transport. |
-| Remote peers | Check `workbench_multiplayer_status` and settings. Starting peers alone does not create a server. Verify each client connects, claims a role and deploys. Exercise opposite sides, contested claims, restrictions, communications, interactions, marker changes, disconnect/rejoin and late join. Check that private intel stays private. |
-| Dedicated | Require the [Dedicated Server Tool pass](#dedicated-server-tool-pass). Additional diagnostic launches can help isolate problems. |
-| Gameplay | Verify the map frame, setup enrollment and release, AO, AI routes and timed events. Compare time from release to objective arrival and completion with the deadline. Check whether missing roles, player losses or a disabled mission asset can leave the mission unwinnable and still running. Test at minimum and full attendance where feasible. Label simulations. |
-| Outcomes | Exercise success, loss, timeout and simultaneous triggers. Test just below and at thresholds, including casualty counts for small teams. Verify the intended result, standard two-minute countdown (unless explicitly changed) and final AAR. Recheck tickets and waves where applicable. |
-| Regression | Fix at the owning layer, save, refresh, repeat relevant authority and peer tests and review final diffs. Remove test fixtures and temporary timing changes. Recheck final production settings and launch from saved state. |
-
-For JIP distinguish connection from teleport. Current Lobby defaults to Manual and normally opens at two minutes. Test the configured faction, opening, cutoff and eligibility, including a late arrival, an original player reclaiming a slot and an unavailable destination. Off disables teleport while joins may still work. Verify the late client's current phase, briefing, map and objective state.
-
-Use isolated local profiles and unpublished files (`-Local` where supported). Public launch can fetch a different revision and run SteamCMD. Keep tests off production servers and redact credentials.
-
-For failed joins compare client/server versions, provider identities, logs and replicated initial state. For later replication failures move a remote client through each populated area. Investigate repeated components, attachments and replication overrides. Isolate suspect layers in a disposable copy. Compare a known working mission before blaming the framework. Avoid deleting user content or weakening validation. Record the failing phase and first actionable error.
-
-Report each test as passed, failed, blocked, untested or inapplicable with evidence. Disclose unavailable clients, provider mismatches, untested branches and scale limits. A full release claim requires dedicated gameplay verification.
+- **Custom behavior.** For each custom script or costly event, including reused code, check who runs it, how often and how work grows with players, AI and spawned objects. Observe idle → trigger → repeat or reject → teardown. Watch for hitches, repeated scans, RPC or log floods, duplicate effects and lingering callbacks. If suspect, compare with the feature inactive under similar load. Follow [isolation checks](#mission-isolation) for shared effects.
+- **Multiplayer.** Exercise affected permissions, simultaneous claims, communications, respawns or reconnects. For JIP distinguish connection from teleport. Check faction, eligibility, cutoff, destination and current client state. For failed joins compare versions, providers and initial replication. Isolate suspect areas or layers in a disposable copy.
+- **Scale and outcomes.** Target the tightest route, busiest spawn wave, critical random branch or threshold most likely to fail. Test near the boundary and at representative attendance when the result depends on it. Label any scale limits.

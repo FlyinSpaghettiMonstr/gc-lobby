@@ -55,7 +55,7 @@ Use the current upstream template first. Preserve its exact checklist and add de
 - [ ] Playable in Dedicated Server Tool / Peer Tool
 
 <Dedicated Server Tool run with candidate revision, world/header, build, runtime addons, player role, server GAME log excerpt or timestamp and observed client spawn and control.>
-<Setup release, AO safety, objectives and end conditions exercised. Include results, fixes, retests and anything untested.>
+<Briefing and map observations per team, setup and AO, objective, result and AAR. Summarize custom behavior under load, fixes, retests, agreed exceptions and gaps.>
 
 ## Comments for the reviewer
 <Reproduction steps, choices worth checking, exceptions and known limitations.>

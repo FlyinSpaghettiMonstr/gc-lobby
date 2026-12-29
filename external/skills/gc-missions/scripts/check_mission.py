@@ -4,6 +4,7 @@ Run separately from GC Lobby's dependency scanner and live gameplay tests.
 Supports ordinary Workbench native text, not resolved prefab inheritance.
 """
 import argparse
+from collections import Counter
 from pathlib import Path, PurePosixPath
 import re
 import sys
@@ -127,7 +128,11 @@ def check(header):
     generated = section(snapshot, "m_GC_GeneratedMetadata", "GC_GeneratedMissionMetadata")
     if ref(value(generated, "m_sWorld")) != (world_id, relative):
         raise ValueError("Generated catalogue points to a different world")
-    slots = section(generated, "m_aPlayerSlots").count("GC_MissionMetadataSlot")
+    roster = section(generated, "m_aPlayerSlots")
+    slots = roster.count("GC_MissionMetadataSlot")
+    sides = Counter(value(slot, "m_sFaction").strip() or "?" for slot in roster if isinstance(slot, list))
+    if not sides or "?" in sides or sum(sides.values()) != slots:
+        warnings.append("Incomplete slot factions. Identify all player sides in live slotting.")
     title = value(data, "m_sName")
     author = value(data, "m_sAuthor")
     stated = value(data, "m_iPlayerCount")
@@ -156,6 +161,19 @@ def check(header):
         warnings.append("Check header destination against Missions/<Author>/ and existing conventions")
     print(f"{title} by {author} | scenario {scenario} | world {world_id}")
     print(f"{len(layers)} layers, {len(roots)} saved roots, {slots} slots in {source.name}")
+    views = ["unassigned", *(f"{key} ({count})" for key, count in sides.items())]
+    print("Check briefing and map against live roles | " + ", ".join(views))
+    # An explicit preview and loading screen often share the same local import.
+    for raw in dict.fromkeys(value(data, field) for field in ("m_sPreviewImage", "m_sLoadingScreen")):
+        if not RESOURCE.fullmatch(raw):
+            continue
+        _, relative = ref(raw)
+        rel = PurePosixPath(relative)
+        if rel.is_absolute() or ".." in rel.parts or ":" in relative or rel.suffix.lower() != ".edds":
+            continue
+        image = (repo / rel).resolve()
+        if image.is_relative_to(repo) and image.is_file():
+            print(f"Local mission image | {relative} | {image.stat().st_size / 1048576:.2f} MiB")
     for warning in warnings:
         print("REVIEW:", warning)
 

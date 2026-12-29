@@ -2,7 +2,7 @@
 
 ## Addon approval
 
-Choose the smallest dependency chain that meets the scenario need. Reuse base game and required GC content first, then the fewest official GC Workshop providers. Check terrain, inherited resources, loadouts, scripted spawns and indirect dependencies before choosing assets. Keep the full collection out of the server baseline.
+Start with base game, required GC content and already needed providers. Compare the [whole dependency set](#measure-what-players-would-add) before adding a pack for one weapon, prop or uniform. Prefer a lighter equivalent when role, capabilities, appearance and mission feel hold up in play. Keep a distinctive asset worth its cost. Avoid fixed size caps. Keep the full collection out of the server baseline.
 
 1. Verify the current official player-facing GC Workshop collection and its explicit entries by GUID and version. Exclude the base game itself. Installed content, Dev manifests, other collections, previous missions and server availability do not establish membership. Treat unverified or transitive-only entries as requiring approval. Read-only research and diff inspection may proceed.
 2. **Before downloading, mounting for the mission, authoring, porting, testing or retaining an unlisted requirement for submission**, ask the user in chat. Name each addon, GUID, reason, in-pack alternative, indirect requirements and estimated additional download or unknowns. Group requests when useful. Explain the impact plainly.
@@ -33,7 +33,9 @@ Apply [addon approval](#addon-approval) before loading extra content.
 
 Use the current player-facing collection GUID and version agreed for the session, including its transitive dependencies. A cached Workshop manifest represents its installed revision only. Confirm currency before presenting a definitive comparison. A local Dev pack may already include proposed mods. A separate pack installed by some users does not make its mods part of the main pack.
 
-Compute **extra mods = full mission requirements minus the player pack's complete addon set**. Deduplicate by GUID. Include extras inherited through another mod even if they never appear directly in the layer. Keep baseline-only server requirements separate. If an off-pack mission provider is also in the server baseline, disclose it and explain that overlap. Compare with the previous mission revision for additions and removals, but list all still-required extras.
+Compare two costs. The full mission set counts each scanned non-stock GUID once, including indirect and in-pack providers. Extra downloads cover only requirements outside the player's complete pack. Keep server-only baseline requirements separate and disclose overlap. Both estimates use installed Workshop versions. Actual transfers depend on cache and version.
+
+Trace large packages through `dependencyEvidence.references` and `requiredBy` to the assets that pull them in. Compare a promising substitution with a fresh scan. Count only dependencies that actually disappear, since another loadout or scripted variant may still need them. Verify the replacement on the player and check the original function still works.
 
 From the Workbench addons directory, run a fresh scoped scanner check and use its printed report path with [preview_mods.py](../scripts/preview_mods.py). This example uses the locally installed GC Workshop collection. Replace it with the intended comparison pack as needed.
 
@@ -47,9 +49,9 @@ $pack = "$HOME/Documents/My Games/ArmaReforger/addons/GlobalConflictsWorkshop_6B
 python -B "gc-lobby/external/skills/gc-missions/scripts/preview_mods.py" "gc-reforger-missions/$mission" --report $report --pack $pack
 ```
 
-Use the same `--workshop` directory for both commands if customized. The preview reads GC's `dependencyEvidence` and follows pack manifests through the installed Workshop cache. It uses `ServerData.json` and the matching version's local `meta` package size. Exit 1 means invalid inputs or stale evidence. Exit 2 flags incomplete comparison or unknown sizes. Resolve missing manifests and ambiguous IDs before asserting there are no extras. Confirm source-only dependencies and changed versions separately. Re-scan after changes, including new loadouts or merged submission content. A timestamp alone cannot prove freshness.
+Use the same `--workshop` directory for both commands. The preview follows pack manifests and matches `ServerData.json` to the installed version's `meta` package size. Exit 1 flags invalid or stale inputs. Exit 2 flags incomplete pack coverage or unknown extra sizes. Check full-set unknowns separately. Resolve ambiguous IDs, source-only dependencies and version changes before making definitive claims. Re-scan after changes.
 
-Report each package's size and the unique additional total for someone who has the comparison pack. Label unknowns and any partial sum. Distinguish full package size, measured transfer and cached updates. Surface large or uncertain costs early and explain what players gain.
+Report all extras, the deduplicated additional total and any unknowns. Explain what players gain from unusually large requirements.
 
 ## Server checks and PR preview
 

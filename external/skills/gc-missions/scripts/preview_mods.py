@@ -1,5 +1,6 @@
 """Compare one current GC scanner report with a player pack. Print Markdown only."""
 import argparse
+from functools import cache
 import json
 from pathlib import Path
 import re
@@ -22,7 +23,7 @@ def project(path):
     if kind != "GameProject":
         raise ValueError(f"Expected GameProject in {path}")
     return (guid(value(body, "GUID")), value(body, "TITLE") or value(body, "ID"),
-            {guid(x) for x in section(body, "Dependencies")})
+            {guid(x) for x in section(body, "Dependencies") if x != '""'})
 
 
 def load(path):
@@ -56,6 +57,8 @@ def cell(text):
 def size_label(size):
     if size is None:
         return "unknown"
+    if size >= 1024**3:
+        return f"{size / 1024**3:,.2f} GiB"
     return f"{size / 1048576:,.2f} MiB" if size >= 1048576 else f"{size:,} B"
 
 
@@ -80,10 +83,20 @@ def preview(header, report, pack, workshop):
     files = {}
     for path in workshop.glob("*/*.gproj"):
         try:
-            key, _, _ = project(path)
+            key, label, dependencies = project(path)
         except (OSError, ValueError):
             continue
-        files.setdefault(key, []).append(path)
+        files.setdefault(key, []).append((path, label, dependencies))
+
+    @cache
+    def installed(key):
+        matches = files.get(key, [])
+        if len(matches) != 1:
+            return "Verify provider", set(), None, None
+        path, label, dependencies = matches[0]
+        version, size = package(path, key)
+        return label, dependencies, version, size
+
     covered = STOCK | {pack_id}
     missing = set()
     while pending:
@@ -91,15 +104,26 @@ def preview(header, report, pack, workshop):
         if key in covered:
             continue
         covered.add(key)
-        matches = files.get(key, [])
-        if len(matches) != 1 or not package(matches[0], key)[0]:
+        _, dependencies, version, _ = installed(key)
+        if not version:
             missing.add(key)
             continue
-        pending.update(project(matches[0])[2] - covered)
+        pending.update(dependencies - covered)
 
     print("### Extra mission mods")
     print(f"\nCompared with {cell(title)} (`{pack_id}`, {cell(pack_version)}). "
           f"Mission scan covers {len(evidence)} non-stock addons.")
+    known = []
+    for key in evidence:
+        label, _, _, size = installed(guid(key))
+        if size is not None:
+            known.append((size, key, label))
+    subtotal = sum(size for size, _, _ in known)
+    print(f"\nScanned requirements at installed Workshop versions, including in-pack addons. "
+          f"Known package subtotal {size_label(subtotal or None)}. Unknown sizes {len(evidence) - len(known)}.")
+    if known:
+        print("Largest known packages include " + ", ".join(
+            f"{cell(label)} (`{key}`, {size_label(size)})" for size, key, label in sorted(known, reverse=True)[:3]))
     if missing:
         print("\n**Incomplete pack comparison.** Check missing or ambiguous dependency manifests for "
               + ", ".join(sorted(missing)) + ". Any extras below are provisional.")
@@ -113,11 +137,7 @@ def preview(header, report, pack, workshop):
     print("| --- | --- | --- | --- | ---: |")
     total = unknown = 0
     for key in sorted(extras):
-        matches = files.get(guid(key), [])
-        label, version, size = "Verify provider", None, None
-        if len(matches) == 1:
-            label = project(matches[0])[1]
-            version, size = package(matches[0], key)
+        label, _, version, size = installed(key)
         if size is None:
             unknown += 1
         else:

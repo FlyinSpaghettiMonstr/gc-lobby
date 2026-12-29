@@ -15,12 +15,14 @@ Use **$reforger** for source research, scripting, Workbench and live verificatio
 
 **Local files.** Keep all non-Reforger mission work (notes, documents, references, drafts, scratch scripts, screenshots, logs and reports) under one local folder, `gc-reforger-missions/external/`. Use per-mission subfolders as useful. Before writing, ensure the Missions root `.gitignore` contains `/external/`, verify with `git check-ignore` and create the folder if absent. Never use Lobby's tracked `external/` for these files. Keep required game assets, metadata and catalogues in their native locations.
 
-## Required mission checks
+## Mission checks
 
-- **Prove the mission is playable before submission.** Before submitting through GC Tools, pushing a mission directly or opening or updating a GC Missions PR, require a [Dedicated Server Tool pass](references/verification.md#dedicated-server-tool-pass) on the final saved candidate. A connected player must deploy and reach playable `GAME` on the dedicated server. Hold submission if proof is missing or a major playability issue remains. Prefer testing setup, AO limits and end conditions too. Report any gaps.
-- **Use the smallest official GC set.** Start with base game and the required GC chain. Prefer existing assets from the official GC Workshop collection. Before using any addon outside its explicit list, obtain [explicit approval in chat](references/mods.md#addon-approval) for this mission. Explain that it is outside the core pack and everyone needs it when the server starts the mission.
-- **Keep scripts scenario-specific.** Use authored settings, Lobby conditions, events and actions first. Require a concrete unmet scenario need for custom code. Apply [mission isolation](#mission-isolation) to new work, ports, existing examples and incoming PRs.
-- **Review and list every custom script and prefab change in every Missions PR.** Follow the [mandatory PR review](references/submission.md#script-and-prefab-review) before submitting, updating, approving or merging. Missing disclosure, unapproved addons and shared overrides block acceptance.
+The mission maker can explicitly override any of this skill's mission choices or checks in chat. Apply the exception to that mission, note the tradeoff and mark skipped checks untested. Repository requirements and permission to publish remain separate.
+
+- **Play the mission.** Use one [Dedicated Server Tool pass](references/verification.md#dedicated-server-tool-pass) on the final saved candidate. Check each team's briefing and map, deployment, AO, key events and an ending. Expand where the risk warrants it. Before submission, direct push or PR, require a player in playable `GAME` and resolve major defects.
+- **Preserve quality.** Prefer the [lightest equally good content](references/mods.md#addon-approval). Explain download impact and obtain explicit chat approval for addons outside the official GC list.
+- **Justify custom behavior.** Prefer existing GC settings, events and actions. Give mission-specific code a concrete purpose, [test its cost and cleanup](references/verification.md#prove-the-actual-mission) and keep it [isolated](#mission-isolation).
+- **Review every Missions PR.** [Disclose and check scripts and prefabs](references/submission.md#script-and-prefab-review) before submitting, updating, approving or merging. Missing disclosure, unapproved addons and shared overrides block acceptance.
 
 ## Mod scope
 
