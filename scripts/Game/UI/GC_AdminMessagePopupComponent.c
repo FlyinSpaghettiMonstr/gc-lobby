@@ -7,7 +7,6 @@ class GC_AdminMessagePopupComponent : SCR_ScriptedWidgetComponent
 	protected static bool s_bFilling;
 	protected static const ResourceName LAYOUT = "{E48D67FEE0EC4C46}UI/layouts/Admin/Lobby_AdminMessage.layout";
 	protected ref GC_AdminMessage m_Message;
-	protected AudioHandle m_Sound = AudioHandle.Invalid;
 	protected float m_fHeight = 110;
 	protected bool m_bPlaced;
 
@@ -151,12 +150,14 @@ class GC_AdminMessagePopupComponent : SCR_ScriptedWidgetComponent
 	protected void BeginDisplay()
 	{
 		AnimateWidget.Opacity(m_wRoot, 1, 4);
+		// The short one-shot finishes independently. Its handle may be stale by the
+		// time the 15-second popup expires, so never terminate it on widget detach.
 		if (m_Message.m_bMission)
-			m_Sound = PlayNotificationSound();
+			PlayNotificationSound();
 		else if (m_Message.m_bWarning)
-			m_Sound = PlayNotificationSound("{4819D5A581AF66BB}Sounds/UI/Samples/Editor/UI_E_Notification_Warning.wav");
+			PlayNotificationSound("{4819D5A581AF66BB}Sounds/UI/Samples/Editor/UI_E_Notification_Warning.wav");
 		else
-			m_Sound = PlayNotificationSound("{06C02AFB2CA882EB}Sounds/UI/Samples/Menu/UI_Task_Created.wav");
+			PlayNotificationSound("{06C02AFB2CA882EB}Sounds/UI/Samples/Menu/UI_Task_Created.wav");
 
 		GetGame().GetCallqueue().CallLater(FadeOut, 14000);
 		GetGame().GetCallqueue().CallLater(Expire, 15000);
@@ -261,8 +262,6 @@ class GC_AdminMessagePopupComponent : SCR_ScriptedWidgetComponent
 		GetGame().GetCallqueue().Remove(Expire);
 		GetGame().GetCallqueue().Remove(FadeOut);
 		AnimateWidget.StopAllAnimations(w);
-		if (m_Sound != AudioHandle.Invalid)
-			AudioSystem.TerminateSound(m_Sound);
 		bool displayed = s_aVisible.Contains(this);
 		s_aVisible.RemoveItem(this);
 		m_Message = null;
