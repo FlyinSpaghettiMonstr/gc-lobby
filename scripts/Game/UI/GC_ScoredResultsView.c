@@ -76,6 +76,16 @@ class GC_ScoredResultsView
 		if (results.GetMinutes() == 1)
 			duration = "The mission took 1 minute.";
 
+		if (results.GetTimeLimit() > 0)
+			duration = string.Format("The mission took %1 of %2 minutes.", results.GetMinutes(), results.GetTimeLimit());
+
+		if (results.IsOverTime())
+		{
+			duration = string.Format("The mission took %1 minutes, over the limit of %2 minutes.", results.GetMinutes(), results.GetTimeLimit());
+			if (results.GetMinutes() <= results.GetTimeLimit())
+				duration = string.Format("The time limit of %1 minutes ran out.", results.GetTimeLimit());
+		}
+
 		if (!results.GetReason().IsEmpty())
 			duration = results.GetReason() + " " + duration;
 

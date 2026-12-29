@@ -13,6 +13,7 @@ The report cannot guess what the mission is about. **Decide these first, or ask 
 3. For each objective, whether partial success gives partial points (Percentage) or only success counts (Absolute).
 4. Which AI groups belong to each side's count. Reinforcements that keep arriving should usually stay out of it.
 5. What ends the mission.
+6. Whether there is a time limit, and whether completing certain objectives in time is worth extra points.
 
 ## Set it up
 
@@ -33,10 +34,39 @@ Every objective has a **Title** (keep it under about 30 characters), **Points** 
 | `GC_CharacterObjective` | One man killed or kept alive | Group, Prefab (empty: the group's leader), Protect |
 | `GC_AreaObjective` | Having more living men in an area when the mission ends | Area |
 | `GC_FlagObjective` | Mission flags that are set, or not set | Flags, Prevent |
+| `GC_TimeObjective` | Being done in time, with other objectives or with the whole task | Objectives, Flags, Minutes |
 
 Use a flag objective for anything else. Mission events or a mission script set the flag. Examples are a planted bomb, delivered cargo, or an area held for ten minutes.
 
 An objective usually appears on both sides: one side destroys the truck, the other protects it. Add it to each side with its own title.
+
+## Time
+
+The report always says how long the mission took. Everything else about time is optional.
+
+**Time Limit** on the component is in minutes from the start of the match. The report then shows the time against it, such as "The mission took 52 of 90 minutes." It gives no points and does not end the mission. To end the mission when the time is up, add a mission event with a **Timer Condition** of the same length and an End Mission With Results Action.
+
+**A time objective** gives extra points for being done within its **Minutes**. With 0 minutes it uses the Time Limit. It has its own points, apart from the objectives it is tied to. You decide when the clock stops:
+
+- **When an objective is completed**, such as capturing the hill. Enter its title under **Objectives**.
+- **When the side has finished the whole task**, such as destroying the truck and getting back to camp. Enter the title under **Objectives** and a mission flag such as `back_at_camp` under **Flags**. In the event that finds out that the side is back, put a **Flag Action** that calls the flag before the End Mission With Results Action. It does not matter when the truck was destroyed.
+
+Do not set that flag when time runs out or a side is wiped out. Then the time objective shows "Not done".
+
+Example with 30 minutes, "Destroy the fuel truck" for 150 points and a time objective for 100:
+
+| What happened | Truck | Time, truck only | Time, truck and `back_at_camp` |
+| --- | --- | --- | --- |
+| Destroyed after 24 minutes, back after 28 | 150 | 100, "24 of 30 min" | 100, "28 of 30 min" |
+| Destroyed after 24 minutes, back after 41 | 150 | 100, "24 of 30 min" | 0, "41 of 30 min" |
+| Destroyed after 24 minutes, never back | 150 | 100, "24 of 30 min" | 0, "Not done" |
+| Not destroyed | 0 | 0, "Not done" | 0, "Not done" |
+
+- The server checks every two seconds and rounds in the players' favour.
+- Everything listed under Objectives and Flags has to be done, so the last one decides.
+- An objective with Percentage is completed at its **Needed Percent**, normally 100. Set it to 80 if killing 80 percent of the garrison is enough for the time. Its own points stay in proportion.
+- An objective that is undone again, such as an area that is lost, has to be completed again.
+- Objectives for keeping something (Protect, Prevent, Survived) are only settled at the end and cannot be used.
 
 ## Who counts
 
@@ -76,6 +106,7 @@ The garrison lists its own AI groups under Groups and sets Others Name to "Reinf
 ## When something is wrong
 
 - Missing sides, factions or objectives, or a name that is not filled in: the log has an error that names the problem. The mission still ends, without the report.
+- A time objective without a time, or with a title that the side does not have: the same kind of error.
 - A total other than 1000: a warning. The report works.
 - A name that nothing in the world has: an error when the results are counted. That name gives no points.
 - An admin who ends the mission, or cancels the ending, gets the normal debrief without a report.

@@ -58,6 +58,18 @@ class GC_ScoredSide
 	}
 
 	//------------------------------------------------------------------------------------------------
+	GC_ScoredObjective FindObjective(string title)
+	{
+		foreach (GC_ScoredObjective objective : m_aObjectives)
+		{
+			if (objective.m_sTitle == title)
+				return objective;
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	int GetMaximumPoints()
 	{
 		int sum;

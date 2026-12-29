@@ -14,6 +14,9 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 	[Attribute("15", UIWidgets.EditBox, "Seconds the results stay on screen before the debrief opens. Players can open them again in the debrief.", params: "5 120")]
 	protected int m_iShowSeconds;
 
+	[Attribute("0", UIWidgets.EditBox, "Optional time limit in minutes, counted from the start of the match. The screen shows the time taken against it. 0: only the time taken. It gives no points, use a Time Objective for that. It does not end the mission, use an event with a Timer Condition for that.", params: "0 1440")]
+	protected int m_iTimeLimit;
+
 	[Attribute("", UIWidgets.EditBox, "Mission name on the screen. Empty: the name from the mission header.")]
 	protected string m_sMissionName;
 
@@ -29,7 +32,7 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 	[Attribute("700", UIWidgets.EditBox, "From this lead on it is a total victory.", params: "0 1000", category: "Verdict")]
 	protected int m_iTotalLead;
 
-	//! Minutes, then the tallies of both sides. Empty while there is no result.
+	//! Seconds, then the tallies of both sides. Empty while there is no result.
 	[RplProp(onRplName: "OnResultsReplicated")]
 	protected ref array<int> m_aValues = {};
 
@@ -119,6 +122,9 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 	//! Says in the log what the mission maker still has to fill in.
 	protected bool CheckSettings()
 	{
+		if (m_iTimeLimit < 0)
+			return Reject("the Time Limit is below 0.");
+
 		if (!m_aSides || m_aSides.Count() != SIDES)
 			return Reject("Sides needs exactly two entries, one for each faction.");
 
@@ -144,7 +150,7 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 
 			foreach (int i, GC_ScoredObjective objective : side.m_aObjectives)
 			{
-				string problem = objective.GetProblem(manager);
+				string problem = objective.GetProblem(manager, side);
 				if (!problem.IsEmpty())
 					return Reject(string.Format("objective %1 of side '%2' cannot be used: %3.", i + 1, side.m_sFaction, problem));
 			}
@@ -220,6 +226,23 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 		}
 
 		m_Entities.Update();
+		int seconds = GetSeconds();
+		foreach (int i, GC_ScoredSide timed : m_aSides)
+		{
+			foreach (GC_ScoredObjective objective : timed.m_aObjectives)
+			{
+				GC_TimeObjective timer = GC_TimeObjective.Cast(objective);
+				if (timer)
+					timer.Track(manager, timed, m_Entities, m_aForces[i], m_aForces[1 - i], seconds);
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server: since the start of the match, rounded up.
+	protected int GetSeconds()
+	{
+		return Math.Ceil((GetGame().GetWorld().GetWorldTime() - m_fStarted) / 1000);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -268,7 +291,7 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 
 		m_iEndingGeneration = manager.GetEndingGeneration();
 		array<int> values = {};
-		values.Insert(Math.Round((GetGame().GetWorld().GetWorldTime() - m_fStarted) / 60000));
+		values.Insert(GetSeconds());
 		left.Write(values);
 		right.Write(values);
 		m_aValues = values;
@@ -319,7 +342,20 @@ class GC_ScoredResultsComponent : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	int GetMinutes()
 	{
-		return m_aValues[0];
+		return Math.Round(m_aValues[0] / 60.0);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Minutes, zero if the mission has no time limit
+	int GetTimeLimit()
+	{
+		return m_iTimeLimit;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool IsOverTime()
+	{
+		return m_iTimeLimit > 0 && m_aValues[0] > m_iTimeLimit * 60;
 	}
 
 	//------------------------------------------------------------------------------------------------

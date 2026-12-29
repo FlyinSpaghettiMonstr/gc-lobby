@@ -11,12 +11,12 @@ class GC_ScoredObjective
 	[Attribute("0", UIWidgets.ComboBox, "Percentage: half done gives half the points. Absolute: all points or none. No difference if there is only one thing to achieve.", enums: {ParamEnum("Percentage", "0"), ParamEnum("Absolute", "1")})]
 	int m_iScoring;
 
-	[Attribute("100", UIWidgets.EditBox, "Only with Absolute. Percent that has to be done to get the points.", params: "1 100")]
+	[Attribute("100", UIWidgets.EditBox, "Percent that has to be done to complete the objective. Absolute gives no points below it. With Percentage it only matters to a Time Objective.", params: "1 100")]
 	int m_iNeededPercent;
 
 	//------------------------------------------------------------------------------------------------
 	//! \return What is wrong with the settings, or an empty string.
-	string GetProblem(GC_LobbyManager manager)
+	string GetProblem(GC_LobbyManager manager, GC_ScoredSide side)
 	{
 		if (m_sTitle.IsEmpty())
 			return "it has no Title";
@@ -53,10 +53,23 @@ class GC_ScoredObjective
 		if (m_iScoring == 0)
 			return GetShare(m_iPoints, part, all);
 
-		if (all > 0 && part * 100 >= m_iNeededPercent * all)
+		if (IsComplete(part, all))
 			return m_iPoints;
 
 		return 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool IsComplete(int part, int all)
+	{
+		return all > 0 && part * 100 >= m_iNeededPercent * all;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return False for something that is only settled when the mission ends, such as keeping a man alive.
+	bool CanBeTimed()
+	{
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -93,9 +106,9 @@ class GC_FlagObjective : GC_ScoredObjective
 	string m_sFailureText;
 
 	//------------------------------------------------------------------------------------------------
-	override string GetProblem(GC_LobbyManager manager)
+	override string GetProblem(GC_LobbyManager manager, GC_ScoredSide side)
 	{
-		string problem = super.GetProblem(manager);
+		string problem = super.GetProblem(manager, side);
 		if (!problem.IsEmpty())
 			return problem;
 
@@ -109,6 +122,12 @@ class GC_FlagObjective : GC_ScoredObjective
 		}
 
 		return string.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeTimed()
+	{
+		return !m_bPrevent;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -145,6 +164,12 @@ class GC_PersonnelObjective : GC_ScoredObjective
 
 	[Attribute("0", UIWidgets.ComboBox, "Killed: points for the share that died. Survived: points for the share that is alive, wounded men included.", enums: {ParamEnum("Killed", "0"), ParamEnum("Survived", "1")})]
 	int m_iCount;
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeTimed()
+	{
+		return m_iCount == 0;
+	}
 
 	//------------------------------------------------------------------------------------------------
 	override void Measure(GC_LobbyManager manager, GC_ScoredEntities entities, GC_ScoredForce own, GC_ScoredForce enemy, out int part, out int all)
@@ -186,13 +211,19 @@ class GC_CharacterObjective : GC_ScoredObjective
 	string m_sFailureText;
 
 	//------------------------------------------------------------------------------------------------
-	override string GetProblem(GC_LobbyManager manager)
+	override string GetProblem(GC_LobbyManager manager, GC_ScoredSide side)
 	{
-		string problem = super.GetProblem(manager);
+		string problem = super.GetProblem(manager, side);
 		if (problem.IsEmpty() && m_sGroup.IsEmpty())
 			return "it has no Group";
 
 		return problem;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeTimed()
+	{
+		return !m_bProtect;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -243,9 +274,9 @@ class GC_EntityObjective : GC_ScoredObjective
 	string m_sFailureText;
 
 	//------------------------------------------------------------------------------------------------
-	override string GetProblem(GC_LobbyManager manager)
+	override string GetProblem(GC_LobbyManager manager, GC_ScoredSide side)
 	{
-		string problem = super.GetProblem(manager);
+		string problem = super.GetProblem(manager, side);
 		if (problem.IsEmpty() && (!m_aEntities || m_aEntities.IsEmpty()))
 			return "it has no Entities";
 
@@ -256,6 +287,12 @@ class GC_EntityObjective : GC_ScoredObjective
 	override array<string> GetWatchedEntities()
 	{
 		return m_aEntities;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeTimed()
+	{
+		return !m_bProtect;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -304,9 +341,9 @@ class GC_AreaObjective : GC_ScoredObjective
 	string m_sFailureText;
 
 	//------------------------------------------------------------------------------------------------
-	override string GetProblem(GC_LobbyManager manager)
+	override string GetProblem(GC_LobbyManager manager, GC_ScoredSide side)
 	{
-		string problem = super.GetProblem(manager);
+		string problem = super.GetProblem(manager, side);
 		if (!problem.IsEmpty())
 			return problem;
 
@@ -340,5 +377,144 @@ class GC_AreaObjective : GC_ScoredObjective
 			return m_sSuccessText;
 
 		return m_sFailureText;
+	}
+}
+
+//! Points for being done in time: with other objectives of the same side, with mission flags such as back at camp, or both.
+//! The moment the last of them is done counts, not the end of the mission.
+[BaseContainerProps(), BaseContainerCustomTitleField("m_sTitle")]
+class GC_TimeObjective : GC_ScoredObjective
+{
+	[Attribute("", UIWidgets.Auto, "Titles of this side's objectives that have to be completed, exactly as written there. The clock stops when the last one is done. An objective is completed at its Needed Percent. Objectives for keeping something cannot be used, because they are only settled at the end.")]
+	ref array<string> m_aObjectives;
+
+	[Attribute("", UIWidgets.Auto, "Names from the manager's Mission Flags that have to be set as well. Use this if the side has to finish more than its objectives, such as getting back to camp: let the event that finds out set a flag, before it ends the mission. The clock then stops at the flag.")]
+	ref array<string> m_aFlags;
+
+	[Attribute("0", UIWidgets.EditBox, "Minutes from the start of the match. 0: the Time Limit of the results component.", params: "0 1440")]
+	int m_iMinutes;
+
+	//! Server: seconds until everything was complete, zero while it is not.
+	protected int m_iCompleted;
+	protected int m_iLastCheck;
+
+	//------------------------------------------------------------------------------------------------
+	override string GetProblem(GC_LobbyManager manager, GC_ScoredSide side)
+	{
+		string problem = super.GetProblem(manager, side);
+		if (!problem.IsEmpty())
+			return problem;
+
+		if (!m_aObjectives)
+			m_aObjectives = {};
+
+		if (!m_aFlags)
+			m_aFlags = {};
+
+		if (GetLimit() <= 0)
+			return "it has no Minutes and the results component has no Time Limit";
+
+		if (m_aObjectives.IsEmpty() && m_aFlags.IsEmpty())
+			return "it has no Objectives or Flags that have to be done in time";
+
+		foreach (string flag : m_aFlags)
+		{
+			if (!manager.HasFlag(flag))
+				return string.Format("the flag '%1' is not in the manager's Mission Flags", flag);
+		}
+
+		foreach (string title : m_aObjectives)
+		{
+			GC_ScoredObjective objective = side.FindObjective(title);
+			if (!objective)
+				return string.Format("this side has no objective with the title '%1'", title);
+
+			if (!objective.CanBeTimed())
+				return string.Format("'%1' is only settled when the mission ends", title);
+		}
+
+		return string.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeTimed()
+	{
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server, during the match. An objective that is undone again, such as a lost area, starts over.
+	void Track(GC_LobbyManager manager, GC_ScoredSide side, GC_ScoredEntities entities, GC_ScoredForce own, GC_ScoredForce enemy, int seconds)
+	{
+		int since = m_iLastCheck;
+		m_iLastCheck = seconds;
+		if (!IsDone(manager, side, entities, own, enemy))
+			m_iCompleted = 0;
+		else if (m_iCompleted == 0)
+			// It happened after the previous check. The players get the benefit of those two seconds.
+			m_iCompleted = Math.Max(1, since);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool IsDone(GC_LobbyManager manager, GC_ScoredSide side, GC_ScoredEntities entities, GC_ScoredForce own, GC_ScoredForce enemy)
+	{
+		foreach (string flag : m_aFlags)
+		{
+			if (!manager.GetFlag(flag))
+				return false;
+		}
+
+		foreach (string title : m_aObjectives)
+		{
+			int part;
+			int all;
+			GC_ScoredObjective objective = side.FindObjective(title);
+			objective.Measure(manager, entities, own, enemy, part, all);
+			if (!objective.IsComplete(part, all))
+				return false;
+		}
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param[out] part Seconds until it was done, zero if it was not
+	//! \param[out] all Seconds allowed
+	override void Measure(GC_LobbyManager manager, GC_ScoredEntities entities, GC_ScoredForce own, GC_ScoredForce enemy, out int part, out int all)
+	{
+		part = m_iCompleted;
+		all = GetLimit() * 60;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override int GetPoints(int part, int all)
+	{
+		if (part > 0 && part <= all)
+			return m_iPoints;
+
+		return 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override string GetResultText(int part, int all)
+	{
+		if (part <= 0)
+			return "Not done";
+
+		// Rounded up, so that a minute too late never looks like in time.
+		return string.Format("%1 of %2 min", Math.Ceil(part / 60.0), all / 60);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected int GetLimit()
+	{
+		if (m_iMinutes > 0)
+			return m_iMinutes;
+
+		GC_ScoredResultsComponent results = GC_ScoredResultsComponent.GetInstance();
+		if (results)
+			return results.GetTimeLimit();
+
+		return 0;
 	}
 }
