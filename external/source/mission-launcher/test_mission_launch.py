@@ -46,6 +46,19 @@ class MissionDependencyTests(unittest.TestCase):
     def scan(self):
         return Scanner(self.projects).scan(self.mission)
 
+    def test_empty_slots_never_enter_scans_or_collections(self):
+        terrain = self.projects[1]
+        terrain.write_text(terrain.read_text().replace('"58D0FB3206B6F859"', '"" "58D0FB3206B6F859" "" "0000000000000003" ""'))
+        unused = self.projects[-1]
+        unused.write_text(unused.read_text().replace('"58D0FB3206B6F859"', '"" ""'))
+        scanner = Scanner(self.projects)
+        self.assertEqual(scanner.projects[self.ids["Terrain"]]["dependencies"], ["58D0FB3206B6F859", self.ids["Units"]])
+        self.assertEqual(scanner.projects[self.ids["Unused"]]["dependencies"], [])
+        output = self.folder / "collection.gproj"
+        write_collection([terrain, unused], "FFFFFFFFFFFFFFFF", output)
+        self.assertCountEqual(field(root(output)[1], "Dependencies", True),
+                              ['"58D0FB3206B6F859"', '"0000000000000002"', '"0000000000000003"', '"0000000000000006"'])
+
     def test_terrain_layers_inventory_weapon_attachment_and_unused(self):
         result = self.scan()
         self.assertEqual(result["issues"], [])

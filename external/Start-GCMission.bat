@@ -900,6 +900,9 @@ function Get-WorkshopRelease($id) {
         $release[0].dependenciesCount -ne $asset.dependencies.Count) { throw "Incomplete Workshop release metadata for $id." }
     $deps = @{}
     foreach ($row in $asset.dependencies) {
+        # Ignore only explicit empty slots. A missing asset or ID is incomplete metadata.
+        if (($row -is [string] -and $row.Length -eq 0) -or
+            ($row.asset.id -is [string] -and $row.asset.id.Length -eq 0)) { continue }
         $dep = Get-AddonGuid $row.asset.id
         if ($deps.ContainsKey($dep) -or !$row.asset.name) { throw "Invalid Workshop dependencies for $id." }
         $deps[$dep] = $row.asset.name

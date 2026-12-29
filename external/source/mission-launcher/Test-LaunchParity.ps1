@@ -21,8 +21,8 @@ try {
         $asset = @{id=$id;name=$id;currentVersionNumber='1.0.0';dependencies=@()
             versions=@(@{version='1.0.0';published=$true;dependenciesCount=0})}
         if ($id -in @($owner,'623555110E2B2CA1')) {
-            $asset.dependencies = @(@{asset=@{id='65AD7D0D9941A380';name='ACE Core'}})
-            $asset.versions[0].dependenciesCount = 1
+            $asset.dependencies = @('',@{asset=@{id='65AD7D0D9941A380';name='ACE Core'}},@{asset=@{id=''}})
+            $asset.versions[0].dependenciesCount = $asset.dependencies.Count
         }
         if ($id -eq '1111222233334444') {
             $asset.dependencies = @(@{asset=@{id='595F2BF2F44836FB';name='RHS'}})

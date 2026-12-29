@@ -30,7 +30,7 @@ function Invoke-WebRequest($Uri, [switch]$UseBasicParsing, $OutFile, $TimeoutSec
         return
     }
     $content = switch -Wildcard ($Uri) {
-        '*/addon.gproj' { "GameProject { ID ""Test"" GUID ""$owner"" }" }
+        '*/addon.gproj' { 'GameProject {{ ID "Test" GUID "{0}" Dependencies {{ "" "1111111111111111" "" "2222222222222223" "" }} }}' -f $owner }
         '*.meta' {
             if ($mode -eq 'bad') { 'MetaFileClass { Name "{BBBBBBBBBBBBBBBB}Missions/Test.conf" }' }
             elseif ($mode -eq 'configs') { 'MetaFileClass { Name "{AAAAAAAAAAAAAAAA}Configs/Missions/Test.conf" }' }
@@ -45,6 +45,7 @@ function Invoke-WebRequest($Uri, [switch]$UseBasicParsing, $OutFile, $TimeoutSec
 $mode = 'runtime'
 $byName = Get-GitHubMission ([pscustomobject]@{id=$null;path='Test.conf'})
 if ($byName.scenario -ne '{AAAAAAAAAAAAAAAA}Missions/Test.conf') { throw 'Cold filename resolution failed' }
+if (($byName.githubOwnerDependencies -join ',') -ne '1111111111111111,2222222222222223') { throw 'Unexpected GitHub project dependencies' }
 $mode = 'configs'
 $byConfig = Get-GitHubMission ([pscustomobject]@{id=$null;path='Test.conf'})
 if ($byConfig.scenario -ne '{AAAAAAAAAAAAAAAA}Configs/Missions/Test.conf') { throw 'Create Mission Data header not resolved' }
