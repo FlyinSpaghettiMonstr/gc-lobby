@@ -4,6 +4,7 @@
 // Run with dotnet run --file external/development/lobby2/tests/TelemetryContracts.cs
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Buffers.Binary;
 
 static byte[] Batch(int schemaVersion, params (string type, object data)[] events) =>
     JsonSerializer.SerializeToUtf8Bytes(new
@@ -54,9 +55,31 @@ var playerState = new
 };
 using var original = LobbyBatch.Read(Batch(2, ("spawn", spawn), ("engine-state", start),
     ("state", playerState), ("engine-state", stop)));
-using var decoded = LobbyBatch.Read(TelemetryBinary.Encode(original.Root));
+var wire = TelemetryBinary.Encode(original.Root);
+using var decoded = LobbyBatch.Read(wire);
 if (!decoded.Binary || !JsonElement.DeepEquals(original.Root, decoded.Root))
     throw new Exception("L2TB changed engine events, movement, timestamps or sequence order.");
+
+// This fixture has one character row and no vehicle rows. Its last float is
+// the native movement animation sample. The preceding float is dynamic stance.
+foreach (var (sample, expected) in new[] { (4.75f, 3), (3f, 3), (-0.25f, 0), (0f, 0) })
+{
+    BinaryPrimitives.WriteSingleLittleEndian(wire.AsSpan(^4), sample);
+    using var bounded = LobbyBatch.Read(wire);
+    var expectedRow = playerState with { movement = expected };
+    var rows = bounded.Root.GetProperty("records");
+    var prior = original.Root.GetProperty("records");
+    if (rows.GetArrayLength() != 4 || !JsonElement.DeepEquals(rows[2].GetProperty("data"), JsonSerializer.SerializeToElement(expectedRow))
+        || rows[2].GetProperty("timeMs").GetInt32() != 400 || rows[2].GetProperty("sequence").GetInt32() != 3
+        || !JsonElement.DeepEquals(rows[0], prior[0]) || !JsonElement.DeepEquals(rows[1], prior[1]) || !JsonElement.DeepEquals(rows[3], prior[3])
+        || BinaryPrimitives.ReadSingleLittleEndian(wire.AsSpan(^4)) != sample)
+        throw new Exception("Movement normalization changed the recording or another field.");
+}
+BinaryPrimitives.WriteSingleLittleEndian(wire.AsSpan(^4), float.NaN);
+Reject("nonfinite movement", wire);
+BinaryPrimitives.WriteSingleLittleEndian(wire.AsSpan(^4), 5f);
+BinaryPrimitives.WriteSingleLittleEndian(wire.AsSpan(^8), 2f);
+Reject("out-of-range dynamic stance", wire, "dynamicStance_high_within_unit");
 
 Reject("missing engineOn", Batch(2, ("engine-state", new { entity = vehicle })));
 Reject("nonboolean engineOn", Batch(2, ("engine-state", new { entity = vehicle, engineOn = 1 })));

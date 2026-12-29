@@ -178,7 +178,11 @@ public static class TelemetryBinary
                     json.WriteNumber("command", ReadInt(ids, 12));
                     foreach (var name in Scalars)
                     {
-                        json.WriteNumber(name, ReadFloat(values, cursor, 3));
+                        var value = ReadFloat(values, cursor, 3);
+                        // CharacterMovementState can exceed the idle-to-sprint scale.
+                        // Bound only this finite animation hint, never position or velocity.
+                        if (name == "movement") value = Math.Clamp(value, 0, 3);
+                        json.WriteNumber(name, value);
                         cursor += 4;
                     }
                 }
