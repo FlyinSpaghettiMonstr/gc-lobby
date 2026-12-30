@@ -2,7 +2,9 @@
 
 ## Sync active branches
 
-From the GC Lobby root run `& ./external/skills/gc-missions/scripts/check_mods.ps1`. It checks the five [Dev checkouts](standards.md#project-and-review) against their [canonical targets](../SKILL.md#gc-project-directory), even with a fork or no tracking branch. Use `-Only Units,Missions` to narrow scope. Verify actual mounts and check nonstandard paths directly with Git. Exit 0 means current, 2 means behind and 1 means at least one check failed. Read all rows.
+Compare the active contributor branch to its canonical target. Update that branch in place. Check all five for mission milestones, only relevant checkouts for standalone mod work. Recompare locally after switching branches or resolving blockers.
+
+From the GC Lobby root run `& ./external/skills/gc-missions/scripts/check_mods.ps1`. It checks the five [Dev checkouts](standards.md#project-and-review) against their [canonical targets](projects.md#gc-project-directory), even with a fork or no tracking branch. Use `-Only Units,Missions` to narrow scope. Verify actual mounts and check nonstandard paths directly with Git. Exit 0 means current, 2 means behind and 1 means at least one check failed. Read all rows.
 
 - **Timing.** The helper caches the fetched tip per checkout and target for 8 hours and always compares the current HEAD. Use `-Final` before final export and testing, and again at submission if over an hour has passed. Use `-Fresh` on request or known upstream movement. A failed fetch leaves that mod unverified. Retry at the next checkpoint or once connectivity returns.
 - **Protect work.** Before integrating, confirm the branch and HEAD still match. Stop that update for overlapping or unsaved edits, concurrent writes, an unfinished Git operation, a detached or unexpected branch, diverged shared branches, suspected squashes or conflicts. Never auto-switch, stash, reset, rebase, discard edits or push as part of sync. Group blockers with the branch, target, missing count if known and next action. Ask before resolving conflicts or squashes. Continue independent work.
@@ -46,19 +48,16 @@ Compare two costs. The full mission set counts each scanned non-stock GUID once,
 
 Use `dependencyEvidence.references` and `requiredBy` to understand what a large package contributes. If you adopt an alternative, rescan the affected dependencies and verify its behavior during the relevant pass. Count only dependencies that actually disappear, since another loadout or scripted variant may still need them.
 
-From the Workbench addons directory, run a fresh scoped scanner check and use its printed report path with [preview_mods.py](../scripts/preview_mods.py). This example uses the locally installed GC Workshop collection. Replace it with the intended comparison pack as needed.
+From the Workbench addons directory, pass the existing [scoped scanner report](verification.md#two-separate-saved-file-checks) to [preview_mods.py](../scripts/preview_mods.py). Recompute the preview when comparison inputs change. Rescan only for changed or uncertain scanner inputs, missing evidence or a rejected stale report. This example uses the locally installed GC Workshop collection. Replace it with the intended comparison pack as needed.
 
 ```powershell
 $mission = 'Missions/Perfk/RaceDayRuha.conf'
-$cache = Join-Path 'gc-reforger-missions/external' ('gc-preview-' + [guid]::NewGuid())
-python -B gc-lobby/external/source/mission-launcher/bulk_mission_metadata.py --check --mission $mission --cache-dir $cache
-if ($LASTEXITCODE -ne 0) { throw 'Resolve the scanner findings first' }
-$report = (Get-Item "$cache/*/report.json").FullName
+$report = '<exact report.json path from the scoped check>'
 $pack = "$HOME/Documents/My Games/ArmaReforger/addons/GlobalConflictsWorkshop_6B8E05204D634FA9/addon.gproj"
 python -B "gc-lobby/external/skills/gc-missions/scripts/preview_mods.py" "gc-reforger-missions/$mission" --report $report --pack $pack
 ```
 
-Use the same `--workshop` directory for both commands. The preview follows pack manifests and matches `ServerData.json` to the installed version's `meta` package size. Exit 1 flags invalid or stale inputs. Exit 2 flags incomplete pack coverage or unknown extra sizes. Check full-set unknowns separately. Resolve ambiguous IDs, source-only dependencies and version changes before making definitive claims. Re-scan after changes.
+Use the same `--workshop` directory for both commands. The preview follows pack manifests and matches `ServerData.json` to the installed version's `meta` package size. Exit 1 flags invalid or stale inputs. Exit 2 flags incomplete pack coverage or unknown extra sizes. Check full-set unknowns separately. Resolve ambiguous IDs, source-only dependencies and version changes before making definitive claims.
 
 Report all extras, the deduplicated additional total and any unknowns. Explain what players gain from unusually large requirements.
 

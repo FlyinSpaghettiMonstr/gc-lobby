@@ -2,13 +2,20 @@
 
 ## World setup
 
-Save a terrain child subscene into Missions Dev. Check the active addon, unlocked mission layer and resource origin before placing entities. Use [mod selection](mods.md) for additional providers.
+Save a terrain child subscene into Missions Dev. Check the active addon, unlocked mission layer and resource origin before placing entities. Check [addon approval](mods.md#addon-approval) for additional providers.
 
 Follow `scripts/WorkbenchGame/GC_MissionTemplatePlugin.c` (**GC → Spawn GC Lobby Game Mode**) or its equivalent via Reforger MCP. The plugin can start New World and does not save. Place one `{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et` with a terrain-matched `SCR_AIWorld` alongside it. Verify navigation on the selected terrain. The plugin maps Eden, Arland and Cain explicitly and discovers other candidates.
 
 The mode inherits `GameMode_Lobby.et` and bundles perception, faction manager, chat and radio. Avoid duplicates. The plugin disables bundled perception on the instance if the terrain supplies it. Verify faction keys, alliances and actual resolved managers.
 
-Keep systems in `default.layer`. Organize other layers by side or purpose. Give referenced entities unique names. Set [starting conditions](dynamic.md#time-and-weather) via `SCR_TimeAndWeatherHandlerComponent` or a coordinated mission event. The cloud preview is editor-only. Save, reload, inspect the diff and remove test/demo content.
+Keep systems in `default.layer`. Organize other layers by side or purpose. Give referenced entities unique names. Set [starting conditions](#time-and-weather) via `SCR_TimeAndWeatherHandlerComponent` or a coordinated mission event. The cloud preview is editor-only. Save, reload, inspect the diff and remove test/demo content.
+
+## Time and weather
+
+Default to random daylight and varied compatible weather. Work back from the latest extraction using the map, date, acceleration and setup. Preserve a defining dawn, night or storm by varying within it or fixing only what matters. Offer admin **Night** when both sides can navigate, identify targets, fly and complete tasks with their actual equipment. Check illumination, sensors and [optics asymmetry](balance.md). Into the Dust couples evening with equipment changes.
+
+- For daylight use a bounded, non-wrapping `m_bRandomStartingDaytimeRange` on `SCR_TimeAndWeatherHandlerComponent`. Hours and minutes roll separately. Unrestricted `m_bRandomStartingDaytime` includes night. Use `m_bRandomStartingWeather` only if every map preset works. Check header overrides and subsequent weather progression.
+- Where combinations matter, select one authored time/weather pair from the allowed set for the chosen mode. A one-shot `GC_RandomEventGroup` whose child events each run a `GC_WeatherAction` can apply these pairs. Check preset names against the world. Avoid competing start rolls or a surprise change after planning. Keep a playable fallback.
 
 ## Group radio presets
 

@@ -10,7 +10,7 @@ Before final export, check the submission list, diff and untracked files for lar
 
 - **New** — Use the readable title, credited author folder spelling and a short spoiler-free overview. An optional imported 1920 × 1080 EDDS sets both loading and preview images.
 - **Existing** — Review and correct authored fields in place first, including scripted addon requirements. Use **Refresh metadata only** with the existing header. The dialog preloads the saved header for the active world. Refresh preserves authored data and resource identities. Never create another header to correct one.
-- **Confirm** — Require native success, then reopen the saved files. Match the exact world path and GUID in `World`, `.ent.meta` and generated `m_sWorld`. Verify `.conf.meta`, every authored choice, `m_iMinPlayers`, `m_iPlayerCount`, generated slots against the roster and verified runtime roots. Include the adjacent `.conf.catalog` for `m_bExternalCatalog 1`. Preserve compatibility fields. Run both checks below.
+- **Confirm** — Require native success, then reopen the saved files. Match the exact world path and GUID in `World`, `.ent.meta` and generated `m_sWorld`. Verify `.conf.meta`, every authored choice, `m_iMinPlayers`, `m_iPlayerCount`, generated slots against the roster and verified runtime roots. Include the adjacent `.conf.catalog` for `m_bExternalCatalog 1`. Preserve compatibility fields. Account for [both saved-file checks](#two-separate-saved-file-checks) below.
 - **Failure** — Inspect partial saves first. Registration or addon verification can fail after the world or header was written. For “Runtime addons could not be verified”, check where Lobby is mounted from. The Workshop copy lacks `external/workbench/GC-MissionRuntime.exe`, which the exporter starts, so mount the GitHub checkout. Fix the cause and refresh the registered result. If still blocked, report the error and withhold delivery and submission. Never substitute copied metadata, fabricated receipts, scripted text generation or a standalone scanner.
 
 ### Parameterized export
@@ -44,11 +44,19 @@ Staging writes the request under ignored `external/mission-data/` and a temporar
 
 ## Two separate saved-file checks
 
-From the Workbench addons directory, replace the example header with the target's exact repository-relative path, using forward slashes. For finalization or a requested data check, verify both results. For a focused issue use just the relevant check. Tools are the [skill checker](../scripts/check_mission.py) and GC Lobby scanner.
+For finalization or a requested data check, account for both results once. For a focused issue use only the relevant check.
+
+1. **Header.** Successful `mission_data.py finish` already runs [check_mission.py](../scripts/check_mission.py). Keep its findings, including REVIEW warnings. Run the standalone checker only if that result is missing or its inputs changed.
+2. **Dependencies.** Reuse the scoped scanner report for the same candidate, resources and providers. Scan only when missing, stale or uncertain. Keep the reported path for the preview.
+
+From the Workbench addons directory, run only the missing checks. Replace the example header with the target's exact repository-relative path, using forward slashes.
 
 ```powershell
 $mission = 'Missions/anteante101/BlackestNight.conf'
-python "gc-lobby/external/skills/gc-missions/scripts/check_mission.py" "gc-reforger-missions/$mission"
+# Only for a missing or stale header check
+python -B "gc-lobby/external/skills/gc-missions/scripts/check_mission.py" "gc-reforger-missions/$mission"
+
+# Only for a missing or stale dependency report
 python -B gc-lobby/external/source/mission-launcher/bulk_mission_metadata.py --check --mission $mission --cache-dir "gc-reforger-missions/external/metadata"
 ```
 
@@ -57,7 +65,7 @@ python -B gc-lobby/external/source/mission-launcher/bulk_mission_metadata.py --c
 - `m_aRuntimeAddonIds` contains verified roots, not the whole authoring pack. Declare providers used dynamically with `m_GC_Catalog.m_aRequiredAddonIds`. The launcher also includes the header owner, server baseline and transitive dependencies. Verify that Units and equipment providers are selected when needed. Never edit the global baseline to mask a missing requirement.
 - Keep scans read-only and scoped to one mission. Fix the inputs and rerun Create Mission Data when data is stale.
 
-Use the fresh scan's `report.json` for the [extra-mod preview](mods.md). Compare against the player-facing pack and reconcile with the mounted set before submission. Refresh when the scan inputs or comparison pack change.
+Pass that `report.json` to the [extra-mod preview](mods.md#measure-what-players-would-add). Reconcile the comparison with the mounted set before submission. A comparison-only change needs a new preview.
 
 ## Mission isolation
 
@@ -94,3 +102,9 @@ Extend the pass only for relevant risks. Use Play for focused diagnosis and sepa
 - **Custom behavior.** For each custom script or costly event, including reused code, check who runs it, how often and how work grows with players, AI and spawned objects. Observe idle → trigger → repeat or reject → teardown. Watch for hitches, repeated scans, RPC or log floods, duplicate effects and lingering callbacks. If suspect, compare with the feature inactive under similar load. Follow [isolation checks](#mission-isolation) for shared effects.
 - **Multiplayer.** Exercise affected permissions, simultaneous claims, communications, respawns or reconnects. For JIP distinguish connection from teleport. Check faction, eligibility, cutoff, destination and current client state. For failed joins compare versions, providers and initial replication. Isolate suspect areas or layers in a disposable copy.
 - **Scale and outcomes.** Target the tightest route, busiest spawn wave, critical random branch or threshold most likely to fail. Test near the boundary and at representative attendance when the result depends on it. Label any scale limits.
+
+## Workbench and cleanup
+
+Keep Workbench and World Editor at full native resolution throughout launch, Play, Reload and capture. Preserve the monitor, maximized state, window bounds, dock layout and UI scale. For MCP screenshots use `maxDimension=3840` and verify that output dimensions match the source. If the source exceeds the capture limit, report it and leave the editor unchanged. Only change resolution when Gray explicitly requests it.
+
+**Test cleanup.** Track the exact paths of temporary files and test addons you create for the current change. When testing ends or pauses without a concrete follow-up, remove only those items. Keep useful regression tests and intentional history. Check contents, references and active use first. Preserve anything pre-existing, shared, in use, changed by others or of uncertain ownership. Never sweep the Workbench addons folder.

@@ -1,6 +1,29 @@
-# Other GC projects
+# GC projects
 
-Use the [main directory](../SKILL.md#gc-project-directory) for Website 2, Lobby, GC Tools, Missions, Units, Core, Workshop, Training and Suppression. The tables below list GitHub **default branches** for the remaining public projects. Check the repository's contribution rules before choosing a PR base. An archived project is reference material.
+## GC project directory
+
+Choose the owner by what changes. Verify the checkout's origin, working tree and branch, then read its instructions and README. Keep Lobby's Dev identity. Prefer active source, resolved resources and live evidence over conflicting examples. Use the development targets below even when GitHub defaults to `master`. Reforger checkouts normally sit beside `gc-lobby` in `~/Documents/My Games/ArmaReforgerWorkbench/addons/`. Split cross-project changes by owner and test the handoff.
+
+| Project on GitHub | Target | Owns |
+| --- | --- | --- |
+| [GC Website 2](https://github.com/burn0ut7/GC-Website-2) | `main` directly | Current website, pages, APIs, database, worker, accounts, events, mission catalogue, server integration and offline map extractor. |
+| [GC Lobby](https://github.com/burn0ut7/gc-lobby) | `main` directly | Game mode, roles, briefing, match and AAR. Also GC Tools, Workbench authoring plugins, installers, mission launcher and this skill. |
+| [GC Missions](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions) | `dev` | Scenario worlds, layers, headers, catalogues, one-off prefabs, loadouts, data and scripts. |
+| [GC Units](https://github.com/Global-Conflicts-ArmA/gc-reforger-units) | `dev` | Reusable factions, groups, characters, vehicles, equipment and loadouts. |
+| [GC Core](https://github.com/Global-Conflicts-ArmA/gc-reforger-core) | `dev` | Shared configuration and integrations. Changes to third-party behavior or UI, even when specific to Lobby matches. |
+| [GC Workshop](https://github.com/burn0ut7/gc-reforger-workshop) | `dev` | Collection dependency declarations only. Scripts, assets and gameplay settings belong with their owners. |
+| [GC Training](https://github.com/Global-Conflicts-ArmA/gc-reforger-training) | `master` | Standalone Reforger training resources and scenarios. |
+| [GC Suppression](https://github.com/burn0ut7/GC-Suppression) | `dev` → `main` | Suppression mechanics, ammunition response and visual effects. Core owns GC-specific integration. |
+
+See the tables below for standalone addons, community services, earlier websites, Arma 3, forks and private project lookup. For work outside mission authoring, follow the owning project's workflow. Apply only the relevant sections below.
+
+**Website changes.** Default to GC Website 2 at `~/Documents/VS/GC-Website-2` unless the request names an earlier site. Work from that checkout on `main`. Follow its `AGENTS.md` for implementation, testing and delivery. Skip mod sync, Workbench and mission submission for site-only work. Keep website, Lobby and Reforger MCP implementations separate.
+
+**Example.** A mission card's layout belongs to Website 2. An incorrect value in the saved mission header belongs to Missions. A bug generating that field belongs to Lobby's authoring tools.
+
+## Other GC projects
+
+The remaining tables list GitHub default branches. Check contribution rules before choosing a base. Archived projects are reference material.
 
 ## Standalone Reforger addons
 

@@ -2,7 +2,7 @@
 
 ## Mod scope
 
-Use existing Lobby capabilities for scenario rules. Extend Lobby when the mode itself needs a capability. Recheck [ownership](../SKILL.md#gc-project-directory) when scope changes and before delivery.
+Use existing Lobby capabilities for scenario rules. Extend Lobby when the mode itself needs a capability. Recheck [ownership](projects.md#gc-project-directory) when scope changes and before delivery.
 
 **Never mod or override an existing prefab in GC Missions.** For a mission-specific variant, inherit from or duplicate the source into a new resource with its own path and GUID. Reference the variant from the mission. Verify the source stays unchanged and still resolves for other consumers.
 

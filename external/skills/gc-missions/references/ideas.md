@@ -51,3 +51,7 @@ Air assault, boats, night movement and mechanized transport can change any of th
 - **Crash Party** — emergency defence. Can the relief force recognize the position without giving everyone a perfect map pin?
 
 Try reversing what moves, who knows the destination, or who benefits from time. Keep the variation only if someone makes a different decision. Use actual named vehicles, interactions, areas and flags where suitable. Checking a truck's arrival alone does not prove its cargo arrived. Historic scripts, GM intervention and old frameworks are not guarantees of current automation.
+
+## Replay examples
+
+For inspiration, compare GC's older Barn Busters (cache sites) and Grouse Hunt (pilot rescue with variable intel placement) with Black Lantern (six possible HVT buildings), Wrong Side of the Border (manned posts) and Chalk Line (chosen LZ). On Station can vary entire calls because answering calls as a Kiowa crew is the premise. Borrow only what fits.

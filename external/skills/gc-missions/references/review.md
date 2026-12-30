@@ -1,10 +1,10 @@
 # Mission review
 
-**Review only.** "Review my mission" means inspect the saved and proposed changes, including staged, unstaged and new files. For a PR use the live base and head. Report findings locally unless asked to post. For several PRs give one row each with verdict, outside impact, peak mission cost, scope and the first required fix. Check interactions before recommending a combined merge.
+**Review only.** "Review my mission" means inspect the saved and proposed changes, including staged, unstaged and new files. For a PR use the live base and head. Use linked tests as evidence criteria only. Report gaps locally. No launches, sync, edits or posting unless requested. For several PRs give one row each with verdict, outside impact, peak mission cost, scope and the first required fix. Check interactions before recommending a combined merge.
 
 **Before submission.** Review the final diff once before upload. Reuse applicable findings from earlier checks. Review alone never authorizes edits, publication, approval or merge.
 
-For a targeted question, report only the requested checks and make no readiness claim. For a full review, inspect the inventory below and follow linked evidence sections only where applicable. Do not start a submission from a review.
+For a targeted question, report only the requested checks and make no readiness claim. For a full review, inspect the inventory below. If evidence is absent, identify the gap and continue independent checks. Skip procedural guides for tests you cannot assess. Do not start a submission from a review.
 
 ## Independent pass
 
@@ -17,9 +17,9 @@ For a targeted question, report only the requested checks and make no readiness 
 | Question | Evidence |
 | --- | --- |
 | Do the sides have meaningful options? | Compare [intent and session time](balance.md) with [start landmarks](design.md#recognizable-starts), spawn travel, [usable flanks](design.md#leave-room-to-maneuver), rosters, light and weather. Flag accidental foregone conclusions, unexplained optics gaps, unreachable required outcomes or unsafe AI peaks. For variable missions [trace the extremes](dynamic.md#review-the-extremes) and flag rolls that erase a choice or break the premise. Preserve deliberate adversity. |
-| Can mounting the addon break or slow another mission? | Check [dependency isolation](mods.md#dependency-isolation), startup work, global menus, inputs, static state and resource collisions. Trace what still runs before selection and after exit. Use the [unrelated scenario control](verification.md#mission-isolation) for shared risks. |
+| Can mounting the addon break or slow another mission? | Check [dependency isolation](mods.md#dependency-isolation), startup work, global menus, inputs, static state and resource collisions. Trace what still runs before selection and after exit. Look for [unrelated scenario evidence](verification.md#mission-isolation) for shared risks. |
 | Is every extension [in scope](scope.md#mission-isolation)? | Trace the parent, who opts in and the teardown path. A mission-selected [GC_MissionScript](logic.md#extension-boundary) is supported. Check global patches, indirect inventory or damage changes, delayed callbacks and RPCs. Verify cleanup on applicable death, respawn, disconnect, spectator and phase transitions. |
-| What happens at peak attendance? | Apply the [event-driven rule](../SKILL.md#mission-checks). For each recurring job require the missing event, frequency, authority, work per player or entity, bounds and stop condition. Check AI waves, scans, replication and logs even without new scripts. [Exercise the busiest path](verification.md#prove-the-actual-mission) and record actual player/AI counts and server or client measurements when available. |
+| What happens at peak attendance? | Apply the [event-driven rule](../SKILL.md#mission-checks). For each recurring job require the missing event, frequency, authority, work per player or entity, bounds and stop condition. Check AI waves, scans, replication and logs even without new scripts. Look for [peak evidence](verification.md#prove-the-actual-mission) with player/AI counts and server or client measurements. Separate estimates from observations. |
 | Is the submission playable and complete? | Check the [dedicated pass](verification.md#dedicated-server-tool-pass), header, objectives, addon approvals, inventory below and required [PR disclosures](submission.md#mission-pr-body) when submitting or reviewing a PR. Startup alone proves neither gameplay nor performance at capacity. |
 
 ## Decision before push
@@ -30,11 +30,11 @@ Apply the most restrictive finding. A scope violation blocks even if its runtime
 - **Controlled test only** for bounded mission-local uncertainty such as unproven peak attendance after required checks pass. Give a concrete test, metric and stop condition. Keep local unless the mission maker explicitly accepts that test scope. Record acceptance and limitations in the PR.
 - **Hold** for missing required evidence or independence. **Fix first** for defects including leaks, unsupported overrides, broken dependencies, unnecessary recurring work or likely severe performance problems. Give the smallest fix and retest. Do not push, open a draft or defer fixes to PR comments.
 
-For authorized implementation work, fix locally and [recheck affected behavior](../SKILL.md#when-to-test). Reconcile base, candidate and dependency changes independently before renewing the verdict. Review existing evidence without replaying tests. Record any [explicit exception](../SKILL.md#mission-checks) and actual risk without changing the reviewer's opinion or marking skipped checks passed.
+Only when separately tasked with implementation, fix locally and [recheck affected behavior](../SKILL.md#when-to-test). Reconcile base, candidate and dependency changes independently before renewing the verdict. Review existing evidence without replaying tests. Record any [explicit exception](../SKILL.md#mission-checks) and actual risk without changing the reviewer's opinion or marking skipped checks passed.
 
 ## Review record
 
-Use this block in the [mission PR body](submission.md#mission-pr-body). Keep the opinion under 100 words. Point to existing evidence and inventories instead of duplicating them. Check only verified items. Explain gaps or inapplicable items briefly. For an authorized incoming PR review, post the block as a review comment without rewriting the author's claims.
+Use this block in the [mission PR body](submission.md#mission-pr-body). Keep the opinion under 100 words. Point to existing evidence and inventories instead of duplicating them. Check only verified items. Explain gaps or inapplicable items briefly. Only when asked to post an incoming PR review, publish the block as a review comment without rewriting the author's claims.
 
 ```markdown
 ### Mission review
