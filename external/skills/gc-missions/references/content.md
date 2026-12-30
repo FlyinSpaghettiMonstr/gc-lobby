@@ -2,7 +2,7 @@
 
 ## Build a playable roster
 
-List each side's groups, actual player roles, crews, transport seats and optional slots. At low turnout, can both sides still pursue the objective if an optional crew or specialist goes unfilled? At full turnout, check that each group has a job. Adjust assets, timings or slots where one side loses meaningful choices. Preserve distinctive assets when a smaller adjustment works.
+List each side's groups, actual player roles, crews, transport seats and optional slots. For changes to combat power, [compare equipment and assets](balance.md#equipment-and-assets) at both attendance limits. Preserve distinctive assets when a smaller adjustment works.
 
 1. Inspect `gc-reforger-units/Prefabs/Groups/<side>/` and follow each parent and effective `m_aUnitPrefabSlots` into `Prefabs/Characters/Factions/`, local overrides and provider resources. Check faction registration via the effective manager, including Units' `Prefabs/MP/Managers/Factions/FactionManager_Editor.et`. Folder names and BLUFOR/OPFOR labels do not guarantee a native key. Use one verified key consistently for groups, briefings, zones, events, AI relations and outcomes.
 2. Set `SCR_AIGroup.m_bPlayable` on the placed group. It controls the group members. Keep AI-only groups non-playable. Legacy `_P` groups may already be playable. A standalone `_P` character creates no slot. Avoid parallel AI/player prefab families for new units. For a small inherited roster example inspect `Prefabs/Groups/CIV/Generic/P/Group_CIV_Generic_P.et`. It supplies three member references and explicit zero indices.

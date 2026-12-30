@@ -4,11 +4,11 @@
 
 Start with every applicable standard below. Where the brief is silent, follow the standard. Depart only when the user directs otherwise or a specific mission goal calls for it. Keep the exception narrow, briefly explain material departures and apply the remaining standards. Aim for a fun session with meaningful choices for each side.
 
-- **Balance.** For attack/defend, start near **2:1 attackers to defenders** as a planning guide. Adjust for terrain, travel time, assets, crew demands, AI, respawns and objectives. Asymmetry is welcome. Check that each side has a credible way to win and useful roles at both minimum and full attendance.
+- **Gameplay.** Build around a [decision shaped by the terrain](design.md). Use [mode-specific balance and pacing](balance.md) at minimum and full attendance. Explain intentional disadvantages and how the weaker side can succeed.
 - **Assets.** Keep distinctive content that improves play. Compare [mission footprint and player downloads](mods.md#measure-what-players-would-add) for equally good alternatives.
 - **Map and setup.** Create a black, auto-framed AO and timed setup zones. Choose duration and restrictions to fit each side. Verify that spawn footprints, intended routes and objectives work within those limits. See [Lobby](lobby.md).
 - **Briefing.** Follow the [standard GC briefing](lobby.md#standard-gc-briefings). Give unassigned players a short mission description under Summary. Give each side scannable orders, a reason to act and credible intelligence. Apply the same fog of war to prose, links and map markers. Preserve reconnaissance and command decisions. Verify the remaining claims against the mission.
-- **AI.** Mix mobile groups with individually placed [static sentries](content.md#static-ai-sentries) where the terrain offers useful posts. Use `GC_StaticSentryComponent` for a specific tower platform, window or gatehouse. Use Defend for an area. Verify both in play.
+- **AI.** Give each group a purpose. Use [static sentries](content.md#static-ai-sentries) for specific posts and Defend for an area. Check relevant behavior during the [appropriate pass](../SKILL.md#when-to-test).
 - **Replayability.** Vary meaningful choices and let AI react where it fits. Check the hardest combination at both attendance limits. See [dynamic missions](dynamic.md).
 - **Endings.** Give players a concrete objective beyond kill counts, a mission deadline and appropriate casualty limits. Define the result for each path and which wins if they coincide. Use Lobby's End Mission action with its standard two-minute countdown. See [logic](logic.md).
 

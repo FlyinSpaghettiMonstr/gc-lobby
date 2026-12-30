@@ -16,6 +16,7 @@ For a targeted question, report only the requested checks and make no readiness 
 
 | Question | Evidence |
 | --- | --- |
+| Do the sides have meaningful options? | For gameplay changes, check [force differences and timing](balance.md) against actual routes and rosters. Flag a dominant opening, unexplained optics gap, impossible clock or unsafe AI peak. Preserve intentional asymmetry. |
 | Can mounting the addon break or slow another mission? | Check [dependency isolation](mods.md#dependency-isolation), startup work, global menus, inputs, static state and resource collisions. Trace what still runs before selection and after exit. Use the [unrelated scenario control](verification.md#mission-isolation) for shared risks. |
 | Is every extension [in scope](scope.md#mission-isolation)? | Trace the parent, who opts in and the teardown path. A mission-selected [GC_MissionScript](logic.md#extension-boundary) is supported. Check global patches, indirect inventory or damage changes, delayed callbacks and RPCs. Verify cleanup on applicable death, respawn, disconnect, spectator and phase transitions. |
 | What happens at peak attendance? | Apply the [event-driven rule](../SKILL.md#mission-checks). For each recurring job require the missing event, frequency, authority, work per player or entity, bounds and stop condition. Check AI waves, scans, replication and logs even without new scripts. [Exercise the busiest path](verification.md#prove-the-actual-mission) and record actual player/AI counts and server or client measurements when available. |

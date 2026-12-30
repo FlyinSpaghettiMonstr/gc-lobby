@@ -84,7 +84,8 @@ Put new GC Missions content under the creator's name. Use their existing spellin
 
 | Task | Guide |
 | --- | --- |
-| Design, build or port | [GC standards](references/standards.md) |
+| Design, build or port | [GC standards](references/standards.md). For new concepts or gameplay changes start with [player decisions](references/design.md). |
+| Tune forces, optics, assets or time | [Balance and pacing](references/balance.md). Read the relevant mode and shared checks. |
 | World, AO, setup or map | [Lobby and worlds](references/lobby.md) |
 | Radio presets, platoon nets or radio wheel | [Group radio presets](references/lobby.md#group-radio-presets) |
 | Write or revise briefings | [Flexible outline](assets/briefings/template.md) and the closest example. For implementation see [Lobby fields](references/lobby.md#standard-gc-briefings). |
