@@ -1,4 +1,4 @@
 interface:
   display_name: "GC Missions"
-  short_description: "Work on GC missions, mods, tools and Website 2"
-  default_prompt: "Use $gc-missions to route the request to the relevant Global Conflicts workflow and stay within the requested scope."
+  short_description: "Work on GC Arma Reforger missions, mods and tools"
+  default_prompt: "Use $gc-missions to route the request to the relevant GC Arma Reforger workflow and stay within the requested scope."

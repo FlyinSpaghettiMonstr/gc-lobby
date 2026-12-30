@@ -1,6 +1,6 @@
 ---
 name: gc-missions
-description: Design, author, test, review and submit Global Conflicts Arma Reforger missions. Route GC Website 2, Lobby, Tools, Units, Core, Workshop and mod sync tasks to the correct project and branch. Use $reforger for generic modding.
+description: Design, author, test, review and submit Global Conflicts Arma Reforger missions. Route Reforger work in GC Website 2, Lobby, Tools, Units, Core and Workshop, including mod sync, to the correct project and branch. Use $reforger for generic modding.
 ---
 
 # GC Missions
@@ -11,7 +11,7 @@ Start with the current request. Read the relevant heading only. Follow links onl
 
 | Request | Start here |
 | --- | --- |
-| Find a project, work outside Missions or change ownership | [Project directory](references/projects.md#gc-project-directory). Default website work to GC Website 2. Follow the owner's workflow and skip unrelated mission steps. |
+| Find a Reforger project or change ownership | [Project directory](references/projects.md#gc-project-directory). Use GC Website 2 for Reforger site work. Follow the owner's workflow and skip unrelated mission steps. |
 | Quick pitches | [Player decisions](references/design.md#find-the-decision). For multiple pitches [vary the core decisions](references/design.md#keep-concepts-distinct). Stop at ideas. Skip map inputs, examples and build checks unless requested. |
 | Plan a selected idea or new mission | [Design](references/design.md), relevant [balance and pacing](references/balance.md), then [PNG map and short plan](references/concept.md). Resume from the existing note when available. |
 | Build, port or revise | [Applicable standards](references/standards.md) for builds and gameplay changes. For routine edits go directly to the affected topic. Use [migration notes](references/sources.md) for ports. |
