@@ -290,7 +290,8 @@ modded class GC_AdminSession
 		{
 			if (action == "player-kick")
 			{
-				GetGame().GetPlayerManager().KickPlayer(targetId, PlayerManagerKickReason.KICK);
+				// The stock KICK and KICK_VOTED dialogs share the vote-out text.
+				GetGame().GetPlayerManager().KickPlayer(targetId, SCR_PlayerManagerKickReason.KICKED_BY_GM);
 				RecordModerationAction(expectedIdentity, "Kick requested", reason, 0);
 				outcome = "dispatched-player-kick";
 			}

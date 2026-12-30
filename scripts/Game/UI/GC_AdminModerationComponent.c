@@ -60,6 +60,7 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 		}
 		Bind("ModerationKick", "Kick player");
 		Bind("ModerationBan", "Ban player");
+		Bind("ModerationUnban", "#GC-Admin_Unban");
 		if (m_Controller)
 		{
 			m_Controller.m_OnModerationRows.Insert(OnRows);
@@ -76,10 +77,9 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 	//------------------------------------------------------------------------------------------------
 	void SetContextPlayer(string identity, string name)
 	{
-		m_iSelected = -1;
-		m_Identity.SetText("");
-		m_Reason.SetText("");
+		ClearTarget();
 		m_Players.SetContextChoice(identity, name);
+		OnFilterChanged();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -230,6 +230,7 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 	{
 		bool hadSelection = m_iSelected >= 0;
 		string selectedIdentity = m_Identity.GetText();
+		string oldDetails = m_mBanDetails.Get(selectedIdentity);
 		array<string> rows = m_aRows;
 		rows.Copy(m_aSession);
 		m_mBanDetails.Clear();
@@ -287,21 +288,15 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 				+ " " + rows[playerIndex + 5] + " " + ExpiryText(rows[playerIndex + 6]) + " " + m_mBanDetails.Get(rows[playerIndex + 2]));
 		}
 		m_Players.SetChoices(labels, values, terms);
-		m_iSelected = -1;
-		if (hadSelection)
-		{
-			for (int index; index < rows.Count(); index += 7)
-			{
-				if (rows[index + 2] == selectedIdentity)
-					m_iSelected = index;
-			}
-		}
-		RebuildRows();
-		Refresh();
+		if (!oldDetails.IsEmpty() && m_Status.GetText() == oldDetails)
+			m_Status.SetText(m_mBanDetails.Get(selectedIdentity));
+		if (hadSelection && !byIdentity.Find(selectedIdentity, m_iSelected))
+			ClearTarget();
+		RebuildRows(selectedIdentity.IsEmpty());
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void RebuildRows()
+	protected void RebuildRows(bool selectChoice = false)
 	{
 		Widget root = m_wRoot.FindAnyWidget("ModerationRows");
 		m_mRows.Clear();
@@ -312,6 +307,11 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 			query = "";
 		query.TrimInPlace();
 		query.ToLower();
+		bool selectionVisible;
+		SCR_ButtonBaseComponent chosen;
+		string choice;
+		if (selectChoice && m_Players.HasChoice())
+			choice = m_Players.GetFilterValue();
 		for (int index; index < m_aRows.Count(); index += 7)
 		{
 			if (!MatchesQuery(index, query))
@@ -320,6 +320,10 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 			SCR_ButtonBaseComponent button = SCR_ButtonBaseComponent.Cast(row.FindHandler(SCR_ButtonBaseComponent));
 			button.m_OnClicked.Insert(OnRow);
 			button.SetToggled(index == m_iSelected, false, false);
+			if (index == m_iSelected)
+				selectionVisible = true;
+			if (!choice.IsEmpty() && choice == m_aRows[index + 2])
+				chosen = button;
 			m_mRows.Set(button, index);
 			TextWidget.Cast(row.FindAnyWidget("Cell1")).SetText(m_aRows[index + 1]);
 			TextWidget.Cast(row.FindAnyWidget("Cell2")).SetText(m_aRows[index + 4]);
@@ -330,7 +334,12 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 			TextWidget.Cast(row.FindAnyWidget("Cell4")).SetText(m_aRows[index + 2]);
 			TextWidget.Cast(row.FindAnyWidget("Cell5")).SetText(m_aRows[index + 5]);
 		}
+		if (chosen && !selectionVisible)
+			OnRow(chosen);
+		else if (m_iSelected >= 0 && !selectionVisible)
+			ClearTarget();
 		m_wRoot.FindAnyWidget("ModerationEmpty").SetVisible(m_mRows.Count() == 0);
+		Refresh();
 		UpdateExpiries();
 	}
 
@@ -344,10 +353,8 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 				return false;
 		}
 
-		string expiry = m_aRows[index + 6];
-		bool banned = !expiry.IsEmpty() && (expiry == "0" || expiry.ToInt() > System.GetUnixTime());
 		string status = "Not banned";
-		if (banned)
+		if (IsBanned(index))
 			status = "Banned";
 		string banFilter = m_BanStatus.GetFilterValue();
 		if (m_BanStatus.HasChoice() && !banFilter.IsEmpty() && status != banFilter)
@@ -361,6 +368,15 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 		search.ToLower();
 		banFilter.ToLower();
 		return search.Contains(query) && (m_BanStatus.HasChoice() || search.Contains(banFilter));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool IsBanned(int index)
+	{
+		if (index < 0 || index + 6 >= m_aRows.Count())
+			return false;
+		string expiry = m_aRows[index + 6];
+		return !expiry.IsEmpty() && (expiry == "0" || expiry.ToInt() > System.GetUnixTime());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -408,6 +424,8 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 				TextWidget.Cast(button.GetRootWidget().FindAnyWidget("Cell2")).SetText("Ban expired");
 			TextWidget.Cast(button.GetRootWidget().FindAnyWidget("Cell6")).SetText(expiry);
 		}
+		if (m_iSelected >= 0 && !IsBanned(m_iSelected))
+			m_wRoot.FindAnyWidget("ModerationUnban").SetEnabled(false);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -451,12 +469,21 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected void ClearTarget()
+	{
+		if (m_Status.GetText() == m_mBanDetails.Get(m_Identity.GetText()))
+			m_Status.SetText("");
+		m_iSelected = -1;
+		m_Identity.SetText("");
+		m_Reason.SetText("");
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void OnFilterChanged()
 	{
 		if (IsBusy())
 			return;
-		RebuildRows();
-		Refresh();
+		RebuildRows(true);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -464,8 +491,12 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 	{
 		if (IsBusy())
 			return;
-		if (w == m_Identity)
+		if (w == m_Identity && m_iSelected >= 0 && m_Identity.GetText() != m_aRows[m_iSelected + 2])
+		{
 			m_iSelected = -1;
+			foreach (SCR_ButtonBaseComponent button, int index : m_mRows)
+				button.SetToggled(false, false, false);
+		}
 		Refresh();
 	}
 
@@ -503,6 +534,7 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 		m_wRoot.FindAnyWidget("ModerationKick").SetEnabled(!IsBusy() && playerId > 0);
 		bool allowed = CanManageBans() && !IsBusy();
 		m_wRoot.FindAnyWidget("ModerationBan").SetEnabled(allowed);
+		m_wRoot.FindAnyWidget("ModerationUnban").SetEnabled(allowed && IsBanned(m_iSelected));
 		m_wRoot.FindAnyWidget("ModerationExpiry").SetEnabled(allowed);
 		m_Amount.SetEnabled(allowed);
 	}
@@ -519,6 +551,12 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 		if (!HasAccess() || IsBusy())
 			return;
 		string name = button.GetRootWidget().GetName();
+		if (name == "ModerationUnban")
+		{
+			if (IsBanned(m_iSelected) && m_aRows[m_iSelected + 2] == m_Identity.GetText())
+				RemoveBan(m_aRows[m_iSelected + 2]);
+			return;
+		}
 		if (name != "ModerationKick" && name != "ModerationBan")
 			return;
 		string identity = m_Identity.GetText();

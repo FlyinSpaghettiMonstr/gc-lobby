@@ -180,8 +180,10 @@ of the running mode. Game Master access alone does not authorize GC admin action
 In other modes the menu opens on **Kick / Ban**. It also offers healing,
 teleportation, control freeze, player messages, logs and server performance.
 Persistent bans and unbans use Reforger's dedicated server ban service.
-**Kick / Ban** includes server bans for offline players. Select a row for UTC
-times or use its context menu to remove the ban. Full administrators and
+**Kick / Ban** includes server bans for offline players. Select a name from
+the dropdown or click a row to see UTC times. Choose **Unban player** or
+use the row's context menu to remove a ban. The reason is an admin record.
+Reforger shows a predefined message on disconnect. Full administrators and
 admins with an active GC website grant can issue and remove bans. A vote
 alone allows kicks and viewing bans, but cannot authorize bans or removals.
 Lobby-specific pages and targets, including setup timers, markers, reservations,
