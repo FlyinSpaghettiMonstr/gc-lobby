@@ -34,6 +34,10 @@ Aim for **40-60 real minutes total**, from opening slotting through briefing, se
 
 For example, 6 minutes of slotting + 7 briefing + 3 setup + 32 live + 2 countdown + 3 AAR = 53 real minutes. If setup is inside the match timer, configure 35 minutes for setup plus live play. Allow for time acceleration when estimating the in-world finish.
 
+For an approaching force, aim for **3-7 real minutes** from release at spawn to reaching the action area ready to operate. Use the first useful terrain near the fight, even when spawn is already inside the enforced AO. This is a guide. Defenders can start on site and a hot start can be intentional.
+
+Estimate along a usable route at squad pace. Allow for slope, darkness and regrouping on foot, mounting, road bends and dismounting by vehicle. Give pilots enough distance to choose an ingress, fly terrain and divert to another LZ. Include boarding, flight and unloading. A longer insertion can earn its time if the passengers also have a job. Move the start or change transport before squeezing the AO.
+
 Sketch the clock from both spawns. Count setup only if the rule clock includes it. Include loading, extra lifts, travel on actual roads and slopes, scouting, a plausible setback, the required hold or interaction and any return trip. Compare the earliest arrival with the opponent's release and preparation. Can a slower viable plan finish?
 
 For example, 45 playable minutes less 8 outbound, 5 to search, 5 to hold and 10 to extract leaves 17 for contact and recovery. A second 12-minute lift leaves only 5 if it blocks the next step. Count parallel work once. If the only winning plan requires perfect execution, adjust a constraint or make that pressure intentional.

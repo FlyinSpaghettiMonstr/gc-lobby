@@ -17,6 +17,12 @@ Share the [concept sheet](concept.md) for the selected idea. Use it as the worki
 - **What changes their minds?** Give players a way to learn something before commitment and a chance to act on it. Check the other side's view too. Can a defender trade ground for time, move a reserve or mislead a search? Can a COOP squad avert trouble? Respect [fog of war](lobby.md#marker-links-and-live-checks).
 - **Who gets to play?** Walk through an ordinary rifleman's, driver's, pilot's and support team's jobs after first contact. Cut or combine seats that spend the round waiting for someone else. A short, deliberate last stand needs no artificial second phase.
 
+## Leave room to maneuver
+
+Sketch plausible moves for both sides before drawing the AO. Give the long flank, a covered withdrawal and a defender's reposition room beyond the obvious roads. Trace whole formations, vehicle turns and alternate landing or wave-off paths. A legal centreline can still trap a squad against the boundary. Prefer recognizable terrain edges with room for navigation errors, especially at night.
+
+Try going around the fight. If the boundary alone forces the obvious route, widen or reshape it. Keep a deliberate choke when it serves the premise. Use objectives and time to bring people together. Check [spawn travel](balance.md#pacing) separately from the size of the playable area.
+
 ## Break the obvious plan
 
 Try the fastest rush, the strongest asset from the best legal position, the bypass and the plan that refuses contact. Let a clever shortcut work when it meets the actual objective. Change the premise, terrain or incentives if one move makes everyone else's choices irrelevant. Avoid invisible gates added just to force a firefight.

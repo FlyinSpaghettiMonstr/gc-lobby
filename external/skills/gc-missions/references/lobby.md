@@ -22,7 +22,7 @@ For live radio checks, sample a normal and command slot. Check faction keys, sta
 
 ## Setup and AO
 
-Use closed polygons from `Prefabs/Logic/Mission/`. Inspect the relevant component on the placed instance.
+Leave [room to maneuver](design.md#leave-room-to-maneuver) inside the enforced AO. Use closed polygons from `Prefabs/Logic/Mission/`. Inspect the relevant component on the placed instance.
 
 - **SetupZone.et** enrolls eligible players starting inside on first observation in Match. Set `m_aFactionKeys` (empty allows all), `m_fDuration` (1–3600 seconds), safe start and behavior. SOFT uses an outside deadline, HARD returns players and FREEZE prevents movement. Test spawn edges, vehicle occupants and release. Setup consumes Match time. Choose whether the objective clock includes it.
 - **AOLimit.et** enforces a continuing XZ boundary. Choose applicable factions, inside or inverted, priority and return or grace behavior. Limits combine. Equal priority favors hard return, then the earliest soft deadline. Check passengers, exemptions and re-entry.
