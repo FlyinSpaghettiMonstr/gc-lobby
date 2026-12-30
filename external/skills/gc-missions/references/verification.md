@@ -2,11 +2,11 @@
 
 ## Save and register
 
-Run the [final branch check](mods.md#sync-active-branches) before export so the dedicated test uses the updated mods.
+Follow [when to test](../SKILL.md#when-to-test). For finalization run the [branch check](mods.md#sync-active-branches) first. An export request ends with verified saved data unless gameplay testing is also needed.
 
 Before final export, check the submission list, diff and untracked files for large assets, duplicates, backups, test layers and temporary settings. Remove only confirmed leftovers from this work. Check references by GUID and path, inheritance, scripted choices and shared users first. Preserve required sources, imports, metadata and catalogues. Recheck the file list after export.
 
-**GC → Create Mission Data is mandatory.** Use the script below with the correct mods and saved, registered Missions Dev child subscene active in World Editor edit mode. Check for pending unrelated edits first. The exporter saves the world. Look for an existing registered header referencing that world under both `Missions/` and `Configs/Missions/`.
+**Require a successful GC export for finalization.** Reuse it when the values the exporter reads are unchanged. An unrelated prose edit in the same world need not regenerate metadata. Otherwise run Create Mission Data. Use the script below with the correct mods and saved, registered Missions Dev child subscene active in World Editor edit mode. Check for pending unrelated edits first. The exporter saves the world. Look for an existing registered header referencing that world under both `Missions/` and `Configs/Missions/`.
 
 - **New** — Use the readable title, credited author folder spelling and a short spoiler-free overview. An optional imported 1920 × 1080 EDDS sets both loading and preview images.
 - **Existing** — Review and correct authored fields in place first, including scripted addon requirements. Use **Refresh metadata only** with the existing header. The dialog preloads the saved header for the active world. Refresh preserves authored data and resource identities. Never create another header to correct one.
@@ -44,7 +44,7 @@ Staging writes the request under ignored `external/mission-data/` and a temporar
 
 ## Two separate saved-file checks
 
-From the Workbench addons directory, replace the example header with the target's exact repository-relative path, using forward slashes. Run the [skill checker](../scripts/check_mission.py) and GC Lobby scanner.
+From the Workbench addons directory, replace the example header with the target's exact repository-relative path, using forward slashes. For finalization or a requested data check, verify both results. For a focused issue use just the relevant check. Tools are the [skill checker](../scripts/check_mission.py) and GC Lobby scanner.
 
 ```powershell
 $mission = 'Missions/anteante101/BlackestNight.conf'
@@ -57,7 +57,7 @@ python -B gc-lobby/external/source/mission-launcher/bulk_mission_metadata.py --c
 - `m_aRuntimeAddonIds` contains verified roots, not the whole authoring pack. Declare providers used dynamically with `m_GC_Catalog.m_aRequiredAddonIds`. The launcher also includes the header owner, server baseline and transitive dependencies. Verify that Units and equipment providers are selected when needed. Never edit the global baseline to mask a missing requirement.
 - Keep scans read-only and scoped to one mission. Fix the inputs and rerun Create Mission Data when data is stale.
 
-Use the fresh scan's `report.json` for the [extra-mod preview](mods.md). Compare against the player-facing pack and reconcile with the mounted set before submission. Repeat after any provider, version or mission change.
+Use the fresh scan's `report.json` for the [extra-mod preview](mods.md). Compare against the player-facing pack and reconcile with the mounted set before submission. Refresh when the scan inputs or comparison pack change.
 
 ## Mission isolation
 
@@ -70,22 +70,22 @@ Start with the [script and prefab inventory](review.md#script-and-prefab-review)
 
 ## Dedicated Server Tool pass
 
-Aim for one local run on the final saved candidate. Share it across the [submission checklist](submission.md#mission-pr-body). Use more clients for distinct viewpoints or interacting roles, more runs for specific risks. Keep GC Tools submission separate.
+Use one local pass to cover outstanding final checks. A focused test uses only the relevant steps below. Share it across the [submission checklist](submission.md#mission-pr-body). Use more clients for distinct viewpoints or interacting roles, more runs for specific risks. Keep GC Tools submission separate.
 
 **Before launch.** For each side, trace orders → spawn → route → objective → result. Can players understand the task and win with the minimum roster, available transport and time left after setup? Check alternatives if a specialist or vehicle is lost. Trace success, defeat, timeout and ties in the saved rules. Look for premature endings and unwinnable matches that never end.
 
-**Launch.** After registration and [both checks](#two-separate-saved-file-checks), verify the header, world, build and required addons. Check changed placement, lighting and spawn clearance. Use isolated profiles and unpublished files (`-Local` where supported). Keep off production servers. In your own Workbench, `workbench_multiplayer(processId, tool="dedicated", action="start")` opens the stock dialog. Match clients to the intended server via `workbench_status` and server logs. Embedded Play calls cannot drive dedicated clients.
+**Final launch.** After registration and [both checks](#two-separate-saved-file-checks), verify the header, world, build and required addons. Check changed placement, lighting and spawn clearance. Use isolated profiles and unpublished files (`-Local` where supported). Keep off production servers. In your own Workbench, `workbench_multiplayer(processId, tool="dedicated", action="start")` opens the stock dialog. Match clients to the intended server via `workbench_status` and server logs. Embedded Play calls cannot drive dedicated clients.
 
 | Stage | What to observe |
 | --- | --- |
-| Slots and briefing | Check unassigned first. Reconcile saved sides with live playable roles. Use a real role per team where possible. Inspect each team's rendered [briefing and map](lobby.md#marker-links-and-live-checks) on its client. Read the orders, try links and compare markers with the actual task. Check readable blocks, own start, objective precision, marker overlap and faction leaks. Try to locate a hidden target from the brief and map alone. Flag accidental giveaways. Use `capture_windows` to match each client to its `windowId`, then inspect `capture_screenshot(windowId, maxDimension=3840)`. Record which side each view proves. |
+| Slots and briefing | Check unassigned first. Reconcile saved sides with live playable roles. Use a real role per team where possible. Inspect each team's rendered [briefing and map](lobby.md#marker-links-and-live-checks) on its client. Read the orders, try links and compare markers with the actual task. Check readable blocks, own start, objective precision, marker overlap and faction leaks. Try to locate a hidden target from the brief and map alone. Flag accidental giveaways. When visual evidence is needed, use `capture_windows` to match each client to its `windowId`, then inspect `capture_screenshot(windowId, maxDimension=3840)`. Record which side each view proves. |
 | [Squad vehicle previews](content.md#squad-vehicle-previews) | Compare the transport plan and actual vehicles with each squad header in slotting. Check for missing or extra icons, verify quantities and hover to confirm the exact variants. After a reassignment, check both the old and new headers. Exclude shared pools. |
 | Deployment and AO | Advance normally. Match the dedicated log's `state=GAME role=authority` to client control at the intended spawn. Check equipment, vehicles and setup release. Compare first-open map framing and shading with enforcement. Follow a plausible route and test one risky edge, including grace, return or re-entry as configured. Check objectives and exits remain usable. |
 | Objective and finish | Try one invalid or premature trigger, then the intended interaction. Check server effect, timing and what each side learns. Follow a representative ending through the configured countdown to `POSTGAME` and AAR. Verify winner, message and a single result. Live-test competing paths when rules changed or the outcome is doubtful. |
 
 **Evidence.** Check fresh server and client logs for errors and `GC | Mission Framework` diagnostics. Record revision, build, header/world, addons, role, a timestamp or log excerpt, side observations, result and gaps. Distinguish observed, reviewed in files, simulated and untested. Redact credentials. Stop owned test processes and follow the Reforger skill for editor reuse.
 
-**Submission.** Require at least one connected player to deploy normally through Lobby and Briefing into playable dedicated `GAME` on the final candidate. Confirm control through an observed player action. A phase log or connection alone cannot prove it. Hold for missing proof or a major playability problem. Report missing views and branches separately. Fix at the source, refresh mission data and repeat the dedicated pass after mission or dependency changes.
+**Submission.** Require at least one connected player to deploy normally through Lobby and Briefing into playable dedicated `GAME` with evidence applicable to the final candidate. Confirm control through an observed player action. A phase log or connection alone cannot prove it. Hold for missing proof or a major playability problem. Report missing views and branches separately. After fixes apply [reuse by impact](../SKILL.md#when-to-test).
 
 ## Prove the actual mission
 

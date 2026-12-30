@@ -2,7 +2,7 @@
 
 **Review only.** "Review my mission" means inspect the saved and proposed changes, including staged, unstaged and new files. For a PR use the live base and head. Report findings locally unless asked to post. For several PRs give one row each with verdict, outside impact, peak mission cost, scope and the first required fix. Check interactions before recommending a combined merge.
 
-**Before submission.** Review early enough to fix problems locally. Repeat on the final candidate before any upload, including a push that updates an open PR. Use the same criteria for incoming work. A review alone never authorizes edits, publication, approval or merge.
+**Before submission.** Review the final diff once before upload. Reuse applicable findings from earlier checks. Review alone never authorizes edits, publication, approval or merge.
 
 For a targeted question, report only the requested checks and make no readiness claim. For a full review, inspect the inventory below and follow linked evidence sections only where applicable. Do not start a submission from a review.
 
@@ -29,7 +29,7 @@ Apply the most restrictive finding. A scope violation blocks even if its runtime
 - **Controlled test only** for bounded mission-local uncertainty such as unproven peak attendance after required checks pass. Give a concrete test, metric and stop condition. Keep local unless the mission maker explicitly accepts that test scope. Record acceptance and limitations in the PR.
 - **Hold** for missing required evidence or independence. **Fix first** for defects including leaks, unsupported overrides, broken dependencies, unnecessary recurring work or likely severe performance problems. Give the smallest fix and retest. Do not push, open a draft or defer fixes to PR comments.
 
-For authorized implementation work, fix locally, regenerate affected mission data and retest. Recheck the resulting diff independently. Reuse unchanged evidence only where still applicable. A changed base, candidate or dependency invalidates the verdict until reconciled. Record any [explicit exception](../SKILL.md#mission-checks) and actual risk without changing the reviewer's opinion or marking skipped checks passed.
+For authorized implementation work, fix locally and [recheck affected behavior](../SKILL.md#when-to-test). Reconcile base, candidate and dependency changes independently before renewing the verdict. Review existing evidence without replaying tests. Record any [explicit exception](../SKILL.md#mission-checks) and actual risk without changing the reviewer's opinion or marking skipped checks passed.
 
 ## Review record
 

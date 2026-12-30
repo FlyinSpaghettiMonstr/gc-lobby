@@ -7,7 +7,7 @@ description: Find the right Global Conflicts GitHub project and branch, make GC 
 
 ## GC project directory
 
-Choose the owner by what changes. Verify the checkout's origin, working tree and branch, then read its instructions and README. Use the development targets below even when GitHub defaults to `master`. Reforger checkouts normally sit beside `gc-lobby` in `~/Documents/My Games/ArmaReforgerWorkbench/addons/`. Split cross-project changes by owner and test the handoff.
+Choose the owner by what changes. Verify the checkout's origin, working tree and branch, then read its instructions and README. Keep Lobby's Dev identity. Prefer active source, resolved resources and live evidence over conflicting examples. Use the development targets below even when GitHub defaults to `master`. Reforger checkouts normally sit beside `gc-lobby` in `~/Documents/My Games/ArmaReforgerWorkbench/addons/`. Split cross-project changes by owner and test the handoff.
 
 | Project on GitHub | Target | Owns |
 | --- | --- | --- |
@@ -32,16 +32,26 @@ Pick the task first. Read only the linked sections needed for the change. Revisi
 
 | Request | Start here |
 | --- | --- |
-| Review my mission, check performance or scope, assess one or many PRs | [Mission review](references/review.md). Read-only by default. Inspect the candidate without syncing into it. Skip authoring and upload steps. |
-| Build, port, edit or fix | Follow the workflow below and the [topic guides](#mission-guides). Apply [scope rules](references/scope.md) when choosing assets, dependencies or custom behavior. |
-| Verify gameplay or export mission data | [Verification](references/verification.md) |
-| Push, submit, update a PR or prepare for merge | [Review first](references/review.md), then [submission](references/submission.md#route-and-submit). Stop before upload on blockers. Include the AI verdict in the PR. |
+| Review my mission, check performance or scope, assess one or many PRs | [Mission review](references/review.md). Read-only by default. Inspect without syncing or launching tests unless requested. Assess merge readiness from evidence and report gaps. |
+| Build, port, edit or fix | Default to [iteration](#when-to-test). Open only the [topic guides](#mission-guides) for the change. Apply [scope rules](references/scope.md) to assets, dependencies and custom behavior. |
+| Test a behavior or export a header | Use the [focused check](#when-to-test) or [export steps](references/verification.md#save-and-register) requested. |
+| Finalize a build, push or submit | [Finalize](#when-to-test), [review](references/review.md), then [submit](references/submission.md#route-and-submit) only when authorized. Hold on blockers and include the AI verdict. |
+
+## When to test
+
+This decides **when** to verify missions. Topic guides and $reforger describe **how**. Their Play, export and capture steps apply only when selected here. Completing a request, saving or reviewing a diff does not finalize a mission.
+
+- **Iterate by default.** Inspect changed data and references. Batch edits. Use a targeted saved-file check for uncertain wiring or one compile check per coherent script change. Skip automatic exports, broad scans, editor launches and gameplay tests.
+- **Focus when needed.** For a requested test, meaningful behavior change or unresolved runtime risk, identify the question and the observation that settles it. Use the cheapest adequate check, reuse a running session and stop when answered. Expand only for linked risks or broad integration changes. Capture only necessary views and relevant log lines.
+- **Finalize** for a requested finished playable build, push or submission. Verify [mission data](references/verification.md#save-and-register) and cover the [dedicated pass](references/verification.md#dedicated-server-tool-pass) once across all applicable checks.
+
+**Reuse by impact.** Compare the tested inputs with the candidate. Keep evidence for unchanged behavior, including across commits. Refresh generated data only if its inputs changed or are uncertain. Retest affected paths and dependents. At finalization repeat the full pass only for missing or unreliable baseline evidence or broad impact. Honor explicit test requests. Record what was reused, newly checked or still unknown. Never claim a rerun that did not happen.
 
 ## Reforger mission workflow
 
-**[Sync the active mod branches](references/mods.md#sync-active-branches)** before starting or resuming substantive mission work, including existing missions. Check Core, Units, Missions, Workshop and Lobby. For standalone mod work, check only the relevant checkouts. Compare the actual contributor branch with the canonical target above and integrate safe updates into that branch. Updating a separate local `dev` leaves the contributor behind.
+**[Sync the active mod branches](references/mods.md#sync-active-branches)** before substantive build milestones. Skip routine edits. Check Core, Units, Missions, Workshop and Lobby. For standalone mod work, check only the relevant checkouts. Compare the actual contributor branch with the canonical target above and integrate safe updates into that branch. Updating a separate local `dev` leaves the contributor behind.
 
-Reuse successful fetches across chats for 8 hours. Recompare locally after a branch switch or resolved blocker. Refresh at the next work milestone when stale and [before final verification](references/mods.md#sync-active-branches). Skip routine prompts, commands and read-only questions. Honor explicit sync requests immediately.
+Reuse successful fetches across chats for 8 hours. Recompare locally after a branch switch or resolved blocker. Refresh when stale at the next milestone or [final verification](references/mods.md#sync-active-branches). Skip read-only questions. Honor explicit sync requests immediately.
 
 Keep Workbench and World Editor at full native resolution throughout launch, Play, Reload and capture. Preserve the monitor, maximized state, window bounds, dock layout and UI scale. For MCP screenshots use `maxDimension=3840` and verify that output dimensions match the source. If the source exceeds the capture limit, report it and leave the editor unchanged. Only change resolution when Gray explicitly requests it.
 
@@ -55,7 +65,6 @@ Use **$reforger** for source research, scripting, Workbench and live verificatio
 
 The mission maker can explicitly override any of this skill's mission choices or checks in chat. Apply the exception to that mission, note the tradeoff and mark skipped checks untested. Repository requirements and permission to publish remain separate.
 
-- **Play the mission.** Use one [Dedicated Server Tool pass](references/verification.md#dedicated-server-tool-pass) on the final saved candidate. Check each team's briefing and map, deployment, AO, key events and an ending. Expand where the risk warrants it. Before submission, direct push or PR, require a player in playable `GAME` and resolve major defects.
 - **Choose for the player experience.** Seek out mods that make the mission more engaging and distinctive. Use [download size and dependencies](references/mods.md#measure-what-players-would-add) to break ties between equally good options. Get [chat approval](references/mods.md#addon-approval) for addons outside the official GC list.
 - **Justify custom behavior.** Prefer existing GC settings, events and actions. When they cannot express a scenario rule, [subclass `GC_MissionScript`](references/logic.md#extension-boundary) in Missions and select it explicitly in that mission. This is a supported Lobby extension point. Review what the script changes, [test its cost and cleanup](references/verification.md#prove-the-actual-mission) and keep it [isolated](references/scope.md#mission-isolation).
 
@@ -85,15 +94,7 @@ Put new GC Missions content under the creator's name. Use their existing spellin
 | Conditions, timers, objectives or outcomes | [Mission logic](references/logic.md) |
 | Dependencies, download size or Workshop preview | [Mods](references/mods.md) |
 | Port or reconcile examples | [Sources and migration](references/sources.md) |
-| Create or refresh mission headers, save, register, test or deliver | [Verification](references/verification.md) |
+| Final gameplay pass | [Dedicated verification](references/verification.md#dedicated-server-tool-pass) |
 | Propose a shared mod change | [Submission](references/submission.md) |
 
-## Mission delivery
-
-Keep the Lobby addon's Dev identity. Prefer existing capabilities, active source, resolved resources and live behavior when examples disagree.
-
-**Last authoring step before delivery, push or PR.** For every new or updated mission, use the [Create Mission Data workflow](references/verification.md#save-and-register). Run `mission_data.py choices`, review the create or refresh request with `--dry-run`, then stage it, reload through Reforger MCP and run `finish`. Require native success and verify the saved fields, roster and addon scan against the final mission. Repeat after any mission change.
-
-For a build, deliver a saved playable mission. Check the result against the standards and applicable verification steps. Fix unexplained deviations in scope or flag them in a review. Retest changes and distinguish evidence from untested assumptions.
-
-Run the [mission review](references/review.md) before declaring readiness. Publishing, merging and deployment require separate authorization.
+Check the applicable standards before delivery. Publishing, merging and deployment require separate authorization.

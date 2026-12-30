@@ -25,7 +25,7 @@ When building, updating or reviewing a roster, match each playable squad or sect
 - **Shared GC Units content.** For a new faction, register its config in Units and build complete, placeable groups from common bases and role-specific children. Offer a crewless variant where AI vehicles are separate. Verify shared units work without the originating mission and existing consumers remain unaffected. See [submission](submission.md).
 - **Shared loadouts** default to `GlobalConflictsUnitsDev` under `Prefabs/Characters/Factions/<side>/<faction>/<team>/<name>.et`. Keep shared variants beside the parent. Let the tool reuse or version gear in its team subfolders. Preserve existing GUIDs and legacy `Prefabs/Loadouts` paths.
 - **One-off variants.** Inherit locally and change only what the scenario needs. For example, share the squad in Units and keep the variant carrying mission intel in the world. **Save to → World** writes loadouts and gear under `<world path without .ent>/Loadouts/<branch>/` in the saved world's owning addon. Follow the tool's resolved path.
-- Restart Play before loading a new prefab GUID. Recheck the spawned character, roster and required providers. Never override the mission's faction manager to register shared content.
+- When testing a new prefab GUID live, restart Play before loading it. Recheck the spawned character, roster and required providers. Never override the mission's faction manager to register shared content.
 - For comms inspect Units `Prefabs/Items/Equipment/Radios/` and `scripts/Game/Components/Gadgets/GC_SCR_RadioComponent_M.c`. Check `m_bTuneToSquadFrequency` on the actual inherited radio. Verify squad and command communication, affiliation and channel separation on peers. Do not infer auto-tuning or channel count from advertised range. Match Comsig to what players actually receive.
 
 ## Static AI sentries
@@ -35,7 +35,7 @@ Use `GC_StaticSentryComponent` when a guard must stay at a specific window, insi
 1. Place an individual `SCR_ChimeraCharacter` on the intended floor and set its initial facing. Check that the character can see through the opening and has room to turn.
 2. On that character instance, enable **Enable AI** on `ChimeraAIControlComponent` (`EnableAI 1`). Add `GC_StaticSentryComponent` from **GC Lobby → Mission** to the same character. Repeat for each fixed post. Leave the shared prefab and group unchanged.
 3. Keep the standard AI behavior tree. No waypoint is required. In GC Lobby the server locks movement while AI controls the character. Native AI still detects threats, turns and fires. The lock releases when AI is disabled or a player takes control.
-4. In Play, check the guard's position before and during contact. Confirm it can turn and return fire through the opening, then reacquire a target after losing sight of it. If the sill or railing blocks the view, adjust the placement and retest.
+4. For live placement checks, inspect the guard's position before and during contact. Confirm it can turn and return fire through the opening, then reacquire a target after losing sight of it. If the sill or railing blocks the view, adjust the placement and retest.
 
 For trenches, bunkers and sandbags, add **Settings** on the component. Each option is off by default: fire from the post without the usual run to cover, duck, walk back when moved away, watch a sector, and let go while the group has a waypoint.
 

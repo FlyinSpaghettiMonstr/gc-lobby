@@ -24,7 +24,7 @@ Do not use `modded enum` or `modded class` in Missions, including extensions tha
 
 Check what scripts change even without overrides. Author group frequencies and loadouts in data. A scenario may read the selected frequency to trigger an airlift. Do not script radio issuance or retuning across player inventories, change keys, mute or route voice, or replace shared damage, respawn, spectator, faction or phase behavior. Remove unnecessary changes. Route missing mode features to GC Lobby for separate review as opt-in capabilities, third-party patches and pack-wide behavior to Core, and shared equipment to Units.
 
-Apply the [mission isolation checks](verification.md#mission-isolation) during design, review and before submission, push or merge. Block changes that leak beyond the scenario or lack evidence for affected shared behavior. Passing dependency checks alone does not establish runtime isolation.
+Design for isolation. Require [isolation evidence](verification.md#mission-isolation) for affected behavior at final review. Block changes that leak beyond the scenario or lack evidence for affected shared behavior. Passing dependency checks alone does not establish runtime isolation.
 
 ## Optional mission dependencies
 
@@ -32,4 +32,4 @@ GC Missions must compile and load with its declared dependency chain alone. Miss
 
 Keep scenario logic self-contained in GC Missions. If an optional API would require a compatibility addon, first redesign the interaction using baseline behavior or mission resources. Reserve compatibility addons for a specific modpack or exceptional mission with explicit approval under Mod scope.
 
-During design, authoring, review and **before merging or pushing**, apply the [dependency isolation checks](mods.md#dependency-isolation) to script, manifest and shared startup changes. Block submission and merge if the baseline fails or the candidate lacks isolation evidence. Keep optional providers out of the shared manifest.
+At finalization require evidence from the [dependency isolation checks](mods.md#dependency-isolation) to script, manifest and shared startup changes. Block submission and merge if the baseline fails or the candidate lacks isolation evidence. Keep optional providers out of the shared manifest.
