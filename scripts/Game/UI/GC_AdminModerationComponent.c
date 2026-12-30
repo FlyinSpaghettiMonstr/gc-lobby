@@ -141,7 +141,7 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 			GetGame().GetCallqueue().CallLater(RequestPage, 500 * m_iRetries);
 			return;
 		}
-		if (outcome != "applied" || page != m_iPage || rows.Count() % 6 != 0 || (rows.IsEmpty() && total > 0))
+		if (outcome != "applied" || page != m_iPage || rows.Count() % GC_AdminBanService.ROW_SIZE != 0 || (rows.IsEmpty() && total > 0))
 		{
 			if (!IsBusy())
 				m_Status.SetText("Server bans unavailable. Showing session records.");
@@ -152,7 +152,7 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 		}
 		m_aIncoming.InsertAll(rows);
 		m_iRetries = 0;
-		if (m_aIncoming.Count() / 6 < total)
+		if (m_aIncoming.Count() / GC_AdminBanService.ROW_SIZE < total)
 		{
 			m_iPage++;
 			RequestPage();
@@ -246,7 +246,7 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 			rows[i + 5] = "";
 			rows[i + 6] = "";
 		}
-		for (int b; b < m_aBans.Count(); b += 6)
+		for (int b; b < m_aBans.Count(); b += GC_AdminBanService.ROW_SIZE)
 		{
 			string uid = m_aBans[b];
 			string name = m_aBans[b + 1];
@@ -265,6 +265,8 @@ class GC_AdminModerationComponent : SCR_ScriptedWidgetComponent
 			if (rows[row + 1].IsEmpty())
 				rows[row + 1] = "Unknown player";
 			rows[row + 4] = "Banned";
+			if (rows[row + 3].IsEmpty())
+				rows[row + 3] = m_aBans[b + 6];
 			rows[row + 5] = m_aBans[b + 3];
 			rows[row + 6] = m_aBans[b + 5];
 			string details = "Banned " + BanTime(m_aBans[b + 4]);

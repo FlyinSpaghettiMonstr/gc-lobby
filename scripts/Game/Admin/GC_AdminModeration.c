@@ -4,6 +4,8 @@ modded class GC_AdminSession
 	protected int m_iAdminMessageSequence;
 	protected ref GC_AdminBanService m_AdminBanService;
 	protected ref array<ref GC_AdminSessionPlayer> m_aModerationHistory = {};
+	protected const string STEAM_DIRECTORY = "$profile:GCAdminSteam";
+	protected ref map<string, string> m_mAdminSteam = new map<string, string>();
 	static const int STATUS_FPS_CAPACITY = 60;
 	protected ref array<int> m_aStatusFPS = {};
 	protected int m_iStatusFPSRevision;
@@ -248,19 +250,47 @@ modded class GC_AdminSession
 		record.m_iPlayerId = playerId;
 		record.m_sName = players.GetPlayerName(playerId);
 		record.m_sIdentity = identity;
-		record.m_sSteamId = string.Empty;
-		// Installed native API; obsolete but no replacement platform-ID accessor is exposed.
-		if (GetGame().GetBackendApi() && players.GetPlatformKind(playerId) == PlatformKind.STEAM)
+		string steamId = GC_PlayerPlatformIdentity.SteamId(playerId);
+		if (!steamId.IsEmpty())
+			RememberAdminSteam(identity, steamId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Private presentation data only. Never use a saved ID for authentication or a role grant.
+	string AdminSteam(string identity)
+	{
+		if (!Replication.IsServer() || GetManager() != this || !IsAdminAccountIdentity(identity) || identity == UUID.NULL_UUID)
+			return string.Empty;
+		string steamId;
+		if (m_mAdminSteam.Find(identity, steamId))
+			return steamId;
+		string path = STEAM_DIRECTORY + "/" + identity + ".txt";
+		if (FileIO.FileExists(path))
 		{
-			// Read into a fresh destination rather than reusing the stored native result.
-			string steamId = GetGame().GetBackendApi().GetPlayerPlatformId(playerId);
-			// Reject malformed display values; never salvage an ID from concatenated text.
-			bool valid = !steamId.IsEmpty() && steamId.Length() <= 20;
-			for (int i; valid && i < steamId.Length(); i++)
-				valid = "0123456789".Contains(steamId.Substring(i, 1));
-			if (valid)
-				record.m_sSteamId = steamId;
+			FileHandle file = FileIO.OpenFile(path, FileMode.READ);
+			if (file)
+			{
+				if (file.GetLength() == 17)
+					file.Read(steamId, 17);
+				file.Close();
+			}
 		}
+		if (!GC_PlayerPlatformIdentity.IsSteamId(steamId))
+			steamId = string.Empty;
+		m_mAdminSteam.Set(identity, steamId);
+		return steamId;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void RememberAdminSteam(string identity, string steamId)
+	{
+		if (!Replication.IsServer() || GetManager() != this || !IsAdminAccountIdentity(identity) || identity == UUID.NULL_UUID
+			|| !GC_PlayerPlatformIdentity.IsSteamId(steamId) || AdminSteam(identity) == steamId)
+			return;
+		FileIO.MakeDirectory(STEAM_DIRECTORY);
+		if (!GC_StatsOutbox.WriteVerified(STEAM_DIRECTORY + "/" + identity + ".txt", steamId))
+			GC_AdminActionLogger.Log(0, "moderation-steam", identity, "failed-profile-write");
+		m_mAdminSteam.Set(identity, steamId);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -288,6 +318,8 @@ modded class GC_AdminSession
 		string outcome = ValidateAdminPlayerAction(action, targetId, expectedIdentity, reason, duration, page);
 		if (outcome.IsEmpty())
 		{
+			if (targetId > 0 && (action == "player-kick" || action == "player-ban"))
+				GC_RefreshModerationPlayer(targetId);
 			if (action == "player-kick")
 			{
 				// The stock KICK and KICK_VOTED dialogs share the vote-out text.
@@ -378,7 +410,6 @@ modded class GC_AdminSession
 			return "rejected-not-logged-in";
 		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(requesterId));
 		string name;
-		string steamId;
 		bool known;
 		foreach (GC_AdminSessionPlayer record : m_aModerationHistory)
 		{
@@ -386,7 +417,6 @@ modded class GC_AdminSession
 				continue;
 			known = true;
 			name = record.m_sName;
-			steamId = record.m_sSteamId;
 			PlayerManager players = GetGame().GetPlayerManager();
 			if (players.IsPlayerConnected(record.m_iPlayerId)
 				&& SCR_PlayerIdentityUtils.GetPlayerIdentityId(record.m_iPlayerId) == identity)
@@ -397,6 +427,7 @@ modded class GC_AdminSession
 			known = m_AdminBanService.FindObservedName(identity, name);
 		if (controller && known)
 		{
+			string steamId = AdminSteam(identity);
 			if (name.IsEmpty())
 				name = "Unknown player";
 			// Keep the three labels unambiguous even if a displayed name contains line breaks.
@@ -436,7 +467,7 @@ modded class GC_AdminSession
 			return;
 		foreach (GC_AdminSessionPlayer record : m_aModerationHistory)
 		{
-			string terms = record.m_sName + " " + record.m_sIdentity + " " + record.m_sSteamId;
+			string terms = record.m_sName + " " + record.m_sIdentity + " " + AdminSteam(record.m_sIdentity);
 			terms.ToLower();
 			if (terms.Contains(query))
 				identities.Insert(record.m_sIdentity);
@@ -475,7 +506,7 @@ modded class GC_AdminSession
 			rows.Insert(playerId.ToString());
 			rows.Insert(record.m_sName);
 			rows.Insert(record.m_sIdentity);
-			rows.Insert(record.m_sSteamId);
+			rows.Insert(AdminSteam(record.m_sIdentity));
 			rows.Insert(status);
 			rows.Insert(record.m_sReason);
 			string expiry;

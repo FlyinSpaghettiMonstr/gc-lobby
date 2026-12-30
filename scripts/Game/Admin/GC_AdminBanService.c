@@ -2,6 +2,8 @@
 //! Native persistence is authoritative; no local replacement ban database exists.
 class GC_AdminBanService
 {
+	static const int ROW_SIZE = 7;
+	protected ref array<ref GC_AdminBanPage> m_aPages = {};
 	protected GC_AdminSession m_Manager;
 	protected SCR_PlayerController m_RequesterController;
 	protected BanServiceApi m_Api;
@@ -162,8 +164,17 @@ class GC_AdminBanService
 			rows.Insert(ban.reason);
 			rows.Insert(ban.createdAt.ToString());
 			rows.Insert(ban.expiresAt.ToString());
+			rows.Insert(m_Manager.AdminSteam(ban.identityId));
 		}
-		controller.SendAdminBanPage(rows, m_Api.GetPage(), m_Api.GetTotalItemCount(), m_iRequestId, outcome);
+		GC_AdminBanPage page = new GC_AdminBanPage();
+		m_aPages.Insert(page);
+		page.Send(this, controller, rows, m_Api.GetPage(), m_Api.GetTotalItemCount(), m_iRequestId);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void ReleasePage(GC_AdminBanPage page)
+	{
+		m_aPages.RemoveItem(page);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -178,11 +189,113 @@ class GC_AdminBanService
 		if (m_bStopped)
 			return;
 		m_bStopped = true;
+		foreach (GC_AdminBanPage page : m_aPages)
+			page.Cancel();
+		m_aPages.Clear();
 		GetGame().GetCallqueue().Remove(Poll);
 		if (m_Callback)
 			GC_AdminActionLogger.Log(m_iRequester, m_sOperation, string.Format("operation=%1 identity=%2", m_iSequence, m_sTargetIdentity), "unobserved-after-mode-exit");
 		// The native API exposes no cancellation operation. Do not claim cancellation.
 		m_RequesterController = null;
 		m_Manager = null;
+	}
+}
+
+//! Optional backfill for bans predating this server profile. Keep the native ban service free.
+class GC_AdminBanPage
+{
+	protected GC_AdminBanService m_Service;
+	protected GC_AdminSession m_Manager;
+	protected SCR_PlayerController m_Controller;
+	protected ref array<string> m_Rows;
+	protected ref array<int> m_Missing = {};
+	protected ref RestCallback m_Callback;
+	protected int m_iPage, m_iTotal, m_iRequest;
+
+	//------------------------------------------------------------------------------------------------
+	void Send(GC_AdminBanService service, SCR_PlayerController controller, array<string> rows, int page, int total, int request)
+	{
+		m_Service = service;
+		m_Manager = GC_AdminSession.GetManager();
+		m_Controller = controller;
+		m_Rows = rows;
+		m_iPage = page;
+		m_iTotal = total;
+		m_iRequest = request;
+		array<string> ids = {};
+		for (int i; i < rows.Count(); i += GC_AdminBanService.ROW_SIZE)
+		{
+			if (!rows[i + 6].IsEmpty() || !UUID.IsUUID(rows[i]) || rows[i] == UUID.NULL_UUID)
+				continue;
+			m_Missing.Insert(i);
+			ids.Insert(rows[i]);
+		}
+		if (!ids.IsEmpty() && GC_AdminSession.HasAccess(controller) && Replication.IsServer())
+		{
+			GC_WebsiteRoutes routes = new GC_WebsiteRoutes();
+			string status;
+			RestContext context = GC_MissionServerConnection.Open(status, routes);
+			if (context)
+			{
+				m_Callback = new RestCallback();
+				m_Callback.SetOnSuccess(Received);
+				m_Callback.SetOnError(Failed);
+				GetGame().GetCallqueue().CallLater(Finish, 2000);
+				context.POST(m_Callback, routes.m_sModerationSteam, "[\"" + string.Join("\",\"", ids, true) + "\"]");
+				return;
+			}
+		}
+		Finish();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool Current()
+	{
+		return Replication.IsServer() && m_Manager && m_Manager == GC_AdminSession.GetManager() && GC_AdminSession.HasAccess(m_Controller);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Received(RestCallback callback)
+	{
+		if (!m_Callback || callback != m_Callback)
+			return;
+		array<string> values = {};
+		JsonLoadContext json = new JsonLoadContext(false);
+		if (Current() && callback.GetData().Length() <= 512 && json.LoadFromString(callback.GetData())
+			&& json.ReadValue("steamIds", values) && values.Count() == m_Missing.Count())
+		{
+			foreach (int index, int offset : m_Missing)
+			{
+				string uid = m_Rows[offset];
+				if (m_Manager.AdminSteam(uid).IsEmpty())
+					m_Manager.RememberAdminSteam(uid, values[index]);
+				m_Rows[offset + 6] = m_Manager.AdminSteam(uid);
+			}
+		}
+		Finish();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Failed(RestCallback callback)
+	{
+		if (m_Callback && callback == m_Callback)
+			Finish();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Cancel()
+	{
+		GetGame().GetCallqueue().Remove(Finish);
+		m_Callback = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Finish()
+	{
+		Cancel();
+		if (Current())
+			m_Controller.SendAdminBanPage(m_Rows, m_iPage, m_iTotal, m_iRequest, "applied");
+		if (m_Service)
+			m_Service.ReleasePage(this);
 	}
 }

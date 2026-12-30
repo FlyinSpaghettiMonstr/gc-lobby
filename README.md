@@ -186,6 +186,13 @@ use the row's context menu to remove a ban. The reason is an admin record.
 Reforger shows a predefined message on disconnect. Full administrators and
 admins with an active GC website grant can issue and remove bans. A vote
 alone allows kicks and viewing bans, but cannot authorize bans or removals.
+
+The server saves observed Steam IDs by Arma UID in `$profile:GCAdminSteam`.
+Keep this directory private and retain it across restarts. For older bans,
+configured servers can recover missing IDs from verified website history
+through the `moderationSteam` route. Only authenticated admins receive the
+lookup results. Discord ban posts show the Arma UID and omit the Steam ID.
+
 Lobby-specific pages and targets, including setup timers, markers, reservations,
 gear and slot-based faction lists, appear only in GC Lobby.
 

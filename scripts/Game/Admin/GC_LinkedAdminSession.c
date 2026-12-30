@@ -54,6 +54,7 @@ class GC_LinkedAdminSession
 			m_sSteamId = GC_PlayerPlatformIdentity.SteamId(m_iPlayerId);
 			if (!m_sSteamId.IsEmpty() && !SCR_PlayerIdentityUtils.GetPlayerIdentityId(m_iPlayerId).IsEmpty())
 			{
+				m_Manager.RememberAdminSteam(SCR_PlayerIdentityUtils.GetPlayerIdentityId(m_iPlayerId), m_sSteamId);
 				Refresh();
 				return;
 			}
