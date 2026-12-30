@@ -4,7 +4,7 @@ Start with the player's problem. Keep the author's premise. For new ideas, look 
 
 ## Set the scene
 
-Choose the situation and objectives together with the terrain, date, era, local start time and weather. Check the forces, equipment and story fit the period. Ask what would change at noon in clear weather. Ordinary daylight is fine. Use a night raid, gathering storm or clearing fog when it changes a decision or supports the mood.
+Choose the situation and objectives together with the terrain, date, era, local start time and weather. Check the forces, equipment and story fit the period and players can [tell the sides apart](content.md#positive-identification). Ask what would change at noon in clear weather. Ordinary daylight is fine. Use a night raid, gathering storm or clearing fog when it changes a decision or supports the mood.
 
 For new missions use [random daylight and compatible weather](lobby.md#time-and-weather) by default. Preserve defining conditions such as a night raid. Keep the briefing and header consistent with every allowed start.
 

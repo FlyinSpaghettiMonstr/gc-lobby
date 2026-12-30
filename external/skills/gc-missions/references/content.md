@@ -19,9 +19,15 @@ When building, updating or reviewing a roster, match each playable squad or sect
 - Otherwise, enter the complete allocation in **GC Vehicle Previews**, including any vehicles that already appeared through **Group Vehicles**. An explicit list replaces the entire fallback. No vehicle names, parenting or AI assignments are needed for explicit previews.
 - Place or spawn the actual vehicles separately. Previews only inform players. They do not create, reserve or crew vehicles. Keep the list in sync when the allocation changes.
 
+## Positive identification
+
+Choose opposing forces that players can tell apart in the field, including enemy AI in COOP. Compare actual uniforms, headgear and silhouettes at likely contact distances from the front and rear. Look for consistent differences that survive the planned light, weather and optics. Faction names, HUD tags, tiny patches or color alone are poor substitutes.
+
+Check lookalikes among crews, specialists, randomized kits, civilians and vehicles where relevant. Prefer a distinct existing unit or kit. Keep any [one-off changes local](#customize-only-where-needed). Brief useful recognition cues each side could know without revealing positions. If mistaken identity is part of the premise, give players a credible way to confirm identity before committing.
+
 ## Roles and equipment
 
-Start with the maker's intent and the closest GC Units formation for the faction, year, branch and job. Use a plausible order of battle (ORBAT) as a guide. Check the actual roster and inherited kit against a relevant period source when accuracy matters. Adapt for attendance, available assets and enjoyable play. Explain material substitutions and their effect. Avoid claiming historical accuracy for a gameplay choice.
+Start with the maker's intent and the closest GC Units formation for the faction, year, branch and job. Use a plausible order of battle (ORBAT) as a guide. Check [positive identification](#positive-identification) across teams. Compare the actual roster and inherited kit against a relevant period source when accuracy matters. Adapt for attendance, available assets and enjoyable play. Explain material substitutions and their effect. Avoid claiming historical accuracy for a gameplay choice.
 
 - **Build the formation first.** Identify leaders, maneuver elements, attached support and vehicle crews. Preserve useful relationships when scaling down, such as a gunner with someone carrying compatible ammunition. At minimum turnout, who can still communicate, treat casualties and perform the objective? Avoid a required tool stranded in an optional slot.
 - **Give gear a job.** Start from common clothing and basic issue, then specialize by role. Check weapon, sights, magazines, medical supplies, radio nets, navigation and night equipment against the actual task. Balance load, storage and mobility. Decide what belongs on a person, with the team or in transport. Consider loss of that vehicle. Check [combat power](balance.md#equipment-and-assets) after substitutions.
