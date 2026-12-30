@@ -31,9 +31,9 @@ Use closed polygons from `Prefabs/Logic/Mission/`. Inspect the relevant componen
 
 ## Standard GC briefings
 
-For new or revised prose, use the [six-tab template and worked example](../assets/briefings/template.md). Keep the pre-slotting Summary separate and spoiler-free. Omit Comsig if the nets are unverified or the radio UI already gives all needed information. Follow the page names and relative order of `worlds/TemplateMission/TemplateMission_GC_Settings.et`. The six labels in the outline describe reading order, not stored IDs. Omit irrelevant tabs and keep existing authored layouts that work.
+Use the [briefing outline](../assets/briefings/template.md) for prose. Take default titles and relative order from `worlds/TemplateMission/TemplateMission_GC_Settings.et`. Keep working layouts. Preserve referenced orders when combining pages. Omit Comsig if nets are unverified or the radio UI already supplies everything needed.
 
-Read the actual orders, ending logic, setup and roster first. Write each side independently using only information it could possess. Give a concrete reason to act, meaningful constraints and credible threat warnings. Keep ambushes, uncertain dispositions and scripted surprises discoverable. Leave tactical choices open. Put setup and player-facing outcomes in Mission Notes as recommended by the [GC guidelines](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions/wiki/Mission-guidelines). Verify which clock includes setup.
+Check orders against the roster, setup and ending logic. Verify which clock includes setup. Follow the [GC guidelines](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions/wiki/Mission-guidelines) for player-facing notes.
 
 Set the title once in `m_sTitle`. Start `m_sContent` with useful text. Break up dense prose using short paragraphs, selective bold labels and one line per asset or net. Use native rich text such as `<p><b>Last report</b><br/>Two trucks crossed at dawn.</p>` outside interactive paragraphs. Check the rendered result. Never repeat the category heading.
 
