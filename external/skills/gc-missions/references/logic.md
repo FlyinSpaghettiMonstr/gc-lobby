@@ -56,4 +56,16 @@ This illustrates authoring choices, not literal serialized syntax. Replace the e
 
 ## Extension boundary
 
-Search for a native condition/action, mission-local prefab, flag composition or supported script hook first. If custom mission code is essential, use a namespaced `GC_MissionScript` subclass with `GC_CustomScriptCondition` or `GC_CustomScriptAction` in Missions. Validate settings without mutation. `Run(GC_LobbyManager manager)` executes synchronously on server authority. Keep conditions read-only. Test failure, repeat calls and cleanup. Do not add global hooks, poll the whole world or introduce new ownership systems. Apply [shared-change review](submission.md) to any proposed framework change.
+First check built-in conditions, actions, flags and mission-local prefabs. Use a `GC_MissionScript` subclass for the part of a scenario rule they cannot express. For example, keep reinforcement timing and respawn in Lobby's event and wave actions. A custom action can then coordinate a mission-specific airborne insertion.
+
+Create a uniquely named class such as `Author_Mission_StartInsertion : GC_MissionScript` with `[BaseContainerProps()]` under `Scripts/Game/<Author>/<Mission>/` in GC Missions. Select it explicitly in the mission's saved configuration. Override `IsValid()` if settings need validation and leave world state unchanged there. Lobby calls `override bool Run(GC_LobbyManager manager)` synchronously on the authoritative server.
+
+| Select the subclass in | Contract |
+| --- | --- |
+| `GC_CustomScriptCondition` | Return the truth value. Keep the check quick and read-only. Lobby samples it once per second during Match and reuses the result between samples. |
+| `GC_CustomScriptAction` | Perform the effect once per execution. Return true for success or false for rejection. Use event settings for delay and repetition. |
+| A parameter's **On Change Script** | React to a committed change. The return value cannot veto the edit. |
+
+**Review the effects.** Overriding these callbacks on a new, explicitly selected subclass is supported. A `modded class` patch to Lobby or the engine remains out of scope. Trace the saved binding through any helpers, timers and RPCs. Recheck the active mission owner on delayed work and release only mission-owned state on exit. Do not poll the whole world, introduce new ownership systems or replace shared behavior. Route framework changes to GC Lobby for separate review.
+
+Test invalid settings, rejection, repeated execution and cleanup. Every mounted script compiles before scenario selection. Apply [mission isolation](verification.md#mission-isolation), [dependency isolation](mods.md#dependency-isolation) and [script disclosure](submission.md#script-and-prefab-review) even when only one mission selects the subclass.

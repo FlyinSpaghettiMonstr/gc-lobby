@@ -46,7 +46,7 @@ The mission maker can explicitly override any of this skill's mission choices or
 
 - **Play the mission.** Use one [Dedicated Server Tool pass](references/verification.md#dedicated-server-tool-pass) on the final saved candidate. Check each team's briefing and map, deployment, AO, key events and an ending. Expand where the risk warrants it. Before submission, direct push or PR, require a player in playable `GAME` and resolve major defects.
 - **Choose for the player experience.** Seek out mods that make the mission more engaging and distinctive. Use [download size and dependencies](references/mods.md#measure-what-players-would-add) to break ties between equally good options. Get [chat approval](references/mods.md#addon-approval) for addons outside the official GC list.
-- **Justify custom behavior.** Prefer existing GC settings, events and actions. Give mission-specific code a concrete purpose, [test its cost and cleanup](references/verification.md#prove-the-actual-mission) and keep it [isolated](#mission-isolation).
+- **Justify custom behavior.** Prefer existing GC settings, events and actions. When they cannot express a scenario rule, [subclass `GC_MissionScript`](references/logic.md#extension-boundary) in Missions and select it explicitly in that mission. This is a supported Lobby extension point. Review what the script changes, [test its cost and cleanup](references/verification.md#prove-the-actual-mission) and keep it [isolated](#mission-isolation).
 - **Review every Missions PR.** [Disclose and check scripts and prefabs](references/submission.md#script-and-prefab-review) before submitting, updating, approving or merging. Missing disclosure, unapproved addons and shared overrides block acceptance.
 
 ## Mod scope
