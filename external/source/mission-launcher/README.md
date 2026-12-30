@@ -41,6 +41,15 @@ The Windows launcher uses installed projects and queries Workshop for missing
 projects on remote launches. Check the plan after updating the server cache.
 Manual game presets and standalone Workbench launches bypass the launcher.
 
+For stock equipment, Create Mission Data and submission inspect the saved
+resource graph before launch. The BTR-70 base, standard and FIA vehicle
+prefabs select Gs Mountable BTR-70. The M252 and 2B14 weapon prefabs select
+Adult Mortars. Authored variants inherit the rule when the scan reaches
+their parent. Ammunition, decals and vehicle parts alone do not trigger it.
+Install both patches when authoring affected missions. The resulting runtime
+IDs travel in the header, so the website and manual launcher use the same
+selection. Script-only spawns still need explicit requirements.
+
 ## Before publishing Missions Dev
 
 On the publishing machine, run this from the GC Lobby checkout with Python 3

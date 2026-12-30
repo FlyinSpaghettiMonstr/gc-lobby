@@ -36,6 +36,34 @@ def addon(path, key, resources, dependencies=()):
 
 
 class WorldDependencyTests(unittest.TestCase):
+    def test_gc_stock_prefab_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            source, stock, workshop = base/"missions", base/"stock", base/"workshop"
+            owner, header, world, variant, ammo = [f"{i:016X}" for i in range(1, 6)]
+            ride, mortars = "617A2E90EA218AC4", "6318DCB19B389CC8"
+            addon(source, owner, {"Mission.conf": header, "World.ent": world, "Variant.et": variant})
+            vehicles = {"BTR70.et": "C012BB3488BEA0C2", "BTR70_FIA.et": "B47110AA1A806556",
+                        "BTR70_Base.et": "1C5FE7B7FF49BB8D"}
+            weapons = {"Mortar_M252.et": "8094D99689ABE241", "Mortar_2B14.et": "D1FFE458E8AC4BDB"}
+            addon(stock/"ArmaReforger", "58D0FB3206B6F859", {**vehicles, **weapons, "MortarAmmo.et": ammo})
+            addon(workshop/"Mountable", ride, {"BTR70_Base.et": vehicles["BTR70_Base.et"]})
+            mission = source/"Mission.conf"
+            mission.write_text(f'GC_MissionHeader {{ World "{{{world}}}World.ent" }}')
+            (source/"Mission.conf.meta").write_text(f'MetaFileClass {{ Name "{{{header}}}Mission.conf" }}')
+            args = Namespace(mission=mission, assets=[], require=[], workshop=workshop, stock=stock, id=None, name=None)
+            (source/"World.ent").write_text(f'World {{ Item "{{{ammo}}}MortarAmmo.et" }}')
+            self.assertEqual(set(build(args, None)), {owner})
+            (source/"World.ent").write_text(f'World {{ Item "{{{variant}}}Variant.et" }}')
+            (source/"Variant.et").write_text('Weapon : "{8094D99689ABE241}Mortar_M252.et" { }')
+            with self.assertRaisesRegex(ValueError, mortars):
+                build(args, None)
+            addon(workshop/"Adult", mortars, weapons)
+            for name, key in {**vehicles, **weapons}.items():
+                with self.subTest(name=name):
+                    (source/"Variant.et").write_text(f'Entity : "{{{key}}}{name}" {{ }}')
+                    self.assertEqual(set(build(args, None)), {owner, ride if name in vehicles else mortars})
+
     def test_unused_dependency_slot_preserves_neighbors_and_rejects_bad_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "Terrain"
