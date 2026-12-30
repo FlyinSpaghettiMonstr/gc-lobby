@@ -6,9 +6,21 @@ Save a terrain child subscene into Missions Dev. Check the active addon, unlocke
 
 Follow `scripts/WorkbenchGame/GC_MissionTemplatePlugin.c` (**GC → Spawn GC Lobby Game Mode**) or its equivalent via Reforger MCP. The plugin can start New World and does not save. Place one `{A79C4E0A43DEB821}Prefabs/MP/Modes/GC_LobbyGameMode.et` with a terrain-matched `SCR_AIWorld` alongside it. Verify navigation on the selected terrain. The plugin maps Eden, Arland and Cain explicitly and discovers other candidates.
 
-The mode inherits `GameMode_Lobby.et` and bundles perception, faction manager, chat and radio. Avoid duplicates. The plugin disables bundled perception on the instance if the terrain supplies it. Verify faction keys, alliances and actual resolved managers.
+The mode inherits `GameMode_Lobby.et` and bundles perception, faction manager, chat and radio. Avoid duplicates. The plugin disables bundled perception on the instance if the terrain supplies it. Check the [faction manager](#faction-manager) for side or alliance changes.
 
 Keep systems in `default.layer`. Organize other layers by side or purpose. Give referenced entities unique names. Set [starting conditions](#time-and-weather) via `SCR_TimeAndWeatherHandlerComponent` or a coordinated mission event. The cloud preview is editor-only. Save, reload, inspect the diff and remove test/demo content.
+
+## Faction manager
+
+In World Editor expand the placed GC Lobby mode, then its inherited `SCR_FactionManager` and **Factions**. Use that single instance. Resolve `FactionManager_Lobby.et` through `FactionManager_Editor.et` with the actual mounted providers. Saving a loadout assigns affiliation but does not register a faction.
+
+- **Existing faction.** Match the effective `FactionKey`, even when the folder or display name differs. Reuse the entry. For this scenario change only needed fields on the placed instance, such as alliances or the [common radio net](#group-radio-presets). Leave correct inherited settings alone.
+- **Mission-only faction.** When a distinct identity is needed just here, create a child faction config with a new GUID and unique key under the mission. Add it to this instance's Factions list, preserving inherited entries. Public Enemies does this for Federal Agents and Mobsters. Different kit alone needs only a [local loadout](content.md#customize-only-where-needed).
+- **Reusable faction.** Define its config in GC Units and register it once in Units' `Prefabs/MP/Managers/Factions/FactionManager_Editor.et`. Keep mission assets, alliances and net choices out of shared defaults. Check existing consumers and avoid registering the same key again locally.
+
+Inspect `m_aFriendlyFactionsIds` in both directions. For friendly civilians include CIV on each relevant side and those keys on CIV. Check inherited allies before appending or replacing lists. Chalk Line shows reciprocal additions. Configure relations in data, never by mission script.
+
+Check the saved diff for unintended shared edits. Each used key should resolve to exactly one manager entry. Match it across group and character affiliations, briefings, markers, zones and outcomes. Check playable slots separately. At the [appropriate pass](../SKILL.md#when-to-test) confirm affected slotting, AI reactions and side visibility. Investigate unmatched keys before submission.
 
 ## Time and weather
 
