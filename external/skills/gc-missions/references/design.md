@@ -17,6 +17,12 @@ Share the [concept sheet](concept.md) for the selected idea. Use it as the worki
 - **What changes their minds?** Give players a way to learn something before commitment and a chance to act on it. Check the other side's view too. Can a defender trade ground for time, move a reserve or mislead a search? Can a COOP squad avert trouble? Respect [fog of war](lobby.md#marker-links-and-live-checks).
 - **Who gets to play?** Walk through an ordinary rifleman's, driver's, pilot's and support team's jobs after first contact. Cut or combine seats that spend the round waiting for someone else. A short, deliberate last stand needs no artificial second phase.
 
+## Recognizable starts
+
+Give every group a starting place players can identify on the ground and describe over radio, such as the west road fork, a hunting stand beside a trail or the square by the town church. Verify the feature on the actual terrain. A grid or a marker alone cannot orient a squad.
+
+Choose a landmark that makes sense for the force and is recognizable in the planned light and weather. Stage nearby with room for the whole group and its vehicles, clear of traffic and immediate enemy fire. Use the same short description in that side's briefing and existing start marker. If travel time is off, look for another landmark.
+
 ## Leave room to maneuver
 
 Sketch plausible moves for both sides before drawing the AO. Give the long flank, a covered withdrawal and a defender's reposition room beyond the obvious roads. Trace whole formations, vehicle turns and alternate landing or wave-off paths. A legal centreline can still trap a squad against the boundary. Prefer recognizable terrain edges with room for navigation errors, especially at night.

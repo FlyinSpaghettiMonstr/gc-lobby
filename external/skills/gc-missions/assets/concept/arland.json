@@ -3,8 +3,8 @@
   "island": true,
   "grid": 200,
   "marks": [
-    [2525, 2810, 70, "red", "Pursuit start"],
-    [3110, 2830, 52, "blue", "Garrison & relay"],
+    [2565, 2810, 35, "red", "Pursuit · west fork"],
+    [3110, 2830, 52, "blue", "Garrison · village relay"],
     [3163, 2961, 28, "objective", "Extraction"]
   ]
 }
