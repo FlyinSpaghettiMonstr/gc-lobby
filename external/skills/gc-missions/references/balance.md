@@ -1,6 +1,8 @@
 # Balance and pacing
 
-Judge the actual job at minimum, expected and full turnout. Work from the saved sides, required crew, playable dismounts, replacement opportunities and ground. An absent specialist or an optional squad can change the answer. State intentional asymmetry in one sentence with the weaker side's viable success condition. A successful delay, rescue or partial evacuation can justify very uneven forces.
+Judge the experience at minimum, expected and full turnout. Force ratios and duration are planning guides. The premise, player agency and fun take priority. The server ceiling still applies.
+
+A doomed garrison may lose the town in every ending. Give its players something real to decide or achieve, such as who escapes or whether a warning gets through. Explain the intended disadvantage to the author. Keep consequences uncertain, track what players change and end promptly once nothing remains at stake. A departure from the ratios alone is no defect.
 
 ## COOP
 
@@ -27,6 +29,10 @@ Trace [effective loadouts](content.md#build-a-playable-roster), including inheri
 For each powerful vehicle, aircraft, emplacement or supporting weapon, check crew cost, ammunition, effective fields of view, mobility, resupply and what can oppose or avoid it. Look for stacked advantages. If one protected gun sees every exit and the objective, extra opposing slots may just add spectators. Check the reverse case when the asset is lost early.
 
 ## Pacing
+
+Aim for **40-60 real minutes total**, from opening slotting through briefing, setup, play, end countdown and AAR. A short raid may finish sooner. A larger operation may deserve 90 minutes or longer if the roles stay engaged. Estimate a likely range and full-clock total. State assumptions. Count overlapping phases once. Keep the in-world clock separate.
+
+For example, 6 minutes of slotting + 7 briefing + 3 setup + 32 live + 2 countdown + 3 AAR = 53 real minutes. If setup is inside the match timer, configure 35 minutes for setup plus live play. Allow for time acceleration when estimating the in-world finish.
 
 Sketch the clock from both spawns. Count setup only if the rule clock includes it. Include loading, extra lifts, travel on actual roads and slopes, scouting, a plausible setback, the required hold or interaction and any return trip. Compare the earliest arrival with the opponent's release and preparation. Can a slower viable plan finish?
 

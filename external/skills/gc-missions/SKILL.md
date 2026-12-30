@@ -33,6 +33,7 @@ Pick the task first. Read only the linked sections needed for the change. Revisi
 | Request | Start here |
 | --- | --- |
 | Review my mission, check performance or scope, assess one or many PRs | [Mission review](references/review.md). Read-only by default. Inspect without syncing or launching tests unless requested. Assess merge readiness from evidence and report gaps. |
+| Develop a concept or plan a new mission | [Design](references/design.md), then a [terrain map and short plan](references/concept.md) for the selected idea. Skip the map for quick brainstorming or routine edits. |
 | Build, port, edit or fix | Default to [iteration](#when-to-test). Open only the [topic guides](#mission-guides) for the change. Apply [scope rules](references/scope.md) to assets, dependencies and custom behavior. |
 | Test a behavior or export a header | Use the [focused check](#when-to-test) or [export steps](references/verification.md#save-and-register) requested. |
 | Finalize a build, push or submit | [Finalize](#when-to-test), [review](references/review.md), then [submit](references/submission.md#route-and-submit) only when authorized. Hold on blockers and include the AI verdict. |

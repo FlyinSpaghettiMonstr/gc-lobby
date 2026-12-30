@@ -4,7 +4,7 @@
 
 Start with every applicable standard below. Where the brief is silent, follow the standard. Depart only when the user directs otherwise or a specific mission goal calls for it. Keep the exception narrow, briefly explain material departures and apply the remaining standards. Aim for a fun session with meaningful choices for each side.
 
-- **Gameplay.** Build around a [decision shaped by the terrain](design.md). Use [mode-specific balance and pacing](balance.md) at minimum and full attendance. Explain intentional disadvantages and how the weaker side can succeed.
+- **Gameplay.** Connect [setting and objectives](design.md#set-the-scene) to player decisions. Use [balance and pacing](balance.md) as guides. Explain what each side can influence even in a deliberate last stand.
 - **Assets.** Keep distinctive content that improves play. Compare [mission footprint and player downloads](mods.md#measure-what-players-would-add) for equally good alternatives.
 - **Map and setup.** Create a black, auto-framed AO and timed setup zones. Choose duration and restrictions to fit each side. Verify that spawn footprints, intended routes and objectives work within those limits. See [Lobby](lobby.md).
 - **Briefing.** Follow the [standard GC briefing](lobby.md#standard-gc-briefings). Give unassigned players a short mission description under Summary. Give each side scannable orders, a reason to act and credible intelligence. Apply the same fog of war to prose, links and map markers. Preserve reconnaissance and command decisions. Verify the remaining claims against the mission.

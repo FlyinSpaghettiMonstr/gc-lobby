@@ -1,0 +1,34 @@
+{
+  "title": "Last Boat Out",
+  "setting": "ARLAND    /    18 OCT 1989    /    21:30",
+  "format": "TVT    /    24–36 players    /    Night rain",
+  "view": [2340, 2280, 3780, 3390],
+  "island": true,
+  "grid": 200,
+  "labels": [
+    [3030, 3198, "BEAUREGARD BAY"],
+    [2520, 2580, "TIMBER RIDGE"],
+    [3610, 2720, "WICK PT"],
+    [3135, 2570, "BEAUREGARD"]
+  ],
+  "marks": [
+    [2525, 2810, 70, "red", "Pursuit  /  west approach"],
+    [3110, 2830, 52, "blue", "Garrison  /  relay"],
+    [3163, 2961, 28, "objective", "Departure  /  shore road"]
+  ],
+  "sections": [
+    ["Intent", "The village will fall. Can the garrison warn the convoy and still reach the shore?"],
+    ["Forces", "18–27 pursuers against 6–9 defenders. Rifles and flares, no night optics."],
+    ["Two sailings", "Depart at minute 8 or protect the relay until 15 and extract at 25. Pursuit can contest either site."],
+    ["Conditions", "Fixed rain at 1x. Compare dry dusk if visibility fails. Boat travel is off map."]
+  ],
+  "minutes": {
+    "slots": 6,
+    "brief": 7,
+    "setup": 3,
+    "play": 25,
+    "countdown": 2,
+    "AAR": 3
+  },
+  "source": "Arland   /   Reforger 1.8.0.13   /   5 m contours   /   Proposed locations, not field checked"
+}

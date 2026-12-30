@@ -2,6 +2,14 @@
 
 Start with the player's problem. Keep the author's premise. For new ideas, look at the actual terrain before choosing a mission label. If the map is undecided, name the feature the concept needs and verify it before committing to a site.
 
+## Set the scene
+
+Choose the situation and objectives together with the terrain, date, era, local start time and weather. Check the forces, equipment and story fit the period. Ask what would change at noon in clear weather. Ordinary daylight is fine. Use a night raid, gathering storm or clearing fog when it changes a decision or supports the mood.
+
+Consider light at first contact and extraction, time acceleration, visibility, navigation, aircraft and optics on both sides. Fix conditions the premise depends on. Bound random options so a roll cannot erase a role or the objective. Verify supported settings in the [actual world](lobby.md) and keep the briefing and header consistent. Only promise observed effects.
+
+Share the [concept sheet](concept.md) for the selected idea. Use it as the working plan. Let the intended experience lead when ratios or time estimates disagree.
+
 ## Find the decision
 
 - **Why here?** Look for a place where the terrain changes the plan. A ferry that can carry the ambulance but leaves the escort behind creates a decision. A ferry beside an equally fast, undefended bridge is scenery. If you can swap towns without changing the plan, look closer.
@@ -13,7 +21,7 @@ Start with the player's problem. Keep the author's premise. For new ideas, look 
 
 Try the fastest rush, the strongest asset from the best legal position, the bypass and the plan that refuses contact. Let a clever shortcut work when it meets the actual objective. Change the premise, terrain or incentives if one move makes everyone else's choices irrelevant. Avoid invisible gates added just to force a firefight.
 
-Lose a key vehicle, specialist or first objective. Decide what remains possible. Recovery, a lesser result or prompt defeat can all be fair. Make the consequence legible. End when the question is settled. Avoid a hunt for the last hidden AI after the objective is decided.
+Lose a key vehicle, specialist or first objective. Decide what remains possible. Recovery, a lesser result or prompt defeat can all be fair. Make the consequence legible. End when the last meaningful decision is settled. Avoid a hunt for the last hidden AI after the objective is decided.
 
 ## Keep concepts distinct
 

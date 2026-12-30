@@ -1,0 +1,25 @@
+# From idea to playable mission
+
+Use this for a selected concept or a new build. Keep quick pitches short. Give the maker a north-up 2D sheet and a concise working note in the [local folder](../SKILL.md#reforger-mission-workflow). Keep both out of the addon, PR and player briefing. The maker can see secrets. Players only get their own [authorized view](lobby.md#marker-links-and-live-checks).
+
+## Map the decision
+
+1. Identify the actual world and revision. Use a verified local terrain export or a matching overhead map with known bounds. Show roads, buildings, terrain barriers, scale and north. Preserve aspect and coordinate orientation. Cross-check two recognizable features. Never invent geometry or assume a map label is a usable spawn.
+2. Overlay proposed assembly areas and objectives. Mark a choice or bottleneck when helpful. Keep routes optional. Distinguish estimates from measured distances. Terrain data alone cannot prove doors, traversability, night visibility or sightlines. List those gaps. If the source is missing, use a clearly labelled schematic until verified terrain is available.
+3. Record the setting, force split, assets, decisions, outcomes and [real session budget](balance.md#pacing). Explain any deliberate disadvantage. Compare one consequential alternative when useful. Identify the first assumption to check and what would make you change the plan.
+
+## Optional vector helper
+
+Use [concept_map.py](../scripts/concept_map.py) with a local metre-based X/Z detail JSON and an [editable example](../assets/concept/arland.json). Python standard library only. One possible source is an existing GC map export. If available, match the active terrain revision in `data/maps/active.json` to `<id>/<revision>/maps/<id>-detail.json`. No website, server or particular checkout is required. Use only permitted local data.
+
+```text
+python -B concept_map.py terrain-detail.json plan.json concept.svg
+```
+
+Detail input uses `bounds` and `features` with flat alternating X,Z `points`. Roads, buildings, walls and water are polygons. Contours are lines with elevation in `kind`. Enable `island` only where closed zero contours trace the shore. For other coastlines supply water polygons or use another verified map.
+
+Set `view` to west, south, east, north in metres. Set `grid` in metres. Each mark is [X, Z, radius, blue/red/objective, short label]. Letters follow array order. Labels are [X, Z, text]. Enter non-overlapping real minutes in order. Update the source credit. Open the sheet to inspect clipping, clutter and placement. Use a fresh filename on revision.
+
+## Carry it forward
+
+Keep one living note with the selected version, assumptions and next build steps. Connect each mark to the planned entity or area, each result to its rule and priority, and each unknown to a focused check. Compare the saved build with the plan when these decisions change. Update only affected items. Stop at the concept for a planning request. For an authorized build, continue without adding an approval gate. Follow [when to test](../SKILL.md#when-to-test).
