@@ -5,6 +5,7 @@
 Apply relevant defaults. Explain narrow departures for the brief or a deliberate gameplay goal. Preserve meaningful choices for each side.
 
 - **Gameplay.** Connect [setting and objectives](design.md#set-the-scene) to player decisions. Use [balance and pacing](balance.md) as guides. Explain what each side can influence even in a deliberate last stand.
+- **Roster.** Match [organization and kit](content.md#roles-and-equipment) to the era, task and intended gameplay. Reuse GC Units and keep mission-specific changes local.
 - **Assets.** Keep distinctive content that improves play. Compare [mission footprint and player downloads](mods.md#measure-what-players-would-add) for equally good alternatives.
 - **Map and setup.** Anchor each group at a [recognizable start](design.md#recognizable-starts). Create a black, auto-framed AO and timed setup zones. Choose duration and restrictions to fit each side. Verify that spawn footprints, intended routes and objectives work within those limits. See [setup and AO](lobby.md#setup-and-ao).
 - **Briefing.** Follow the [standard GC briefing](lobby.md#standard-gc-briefings). Give unassigned players a short mission description under Summary. Give each side scannable orders, a reason to act and credible intelligence. Apply the same fog of war to prose, links and map markers. Preserve reconnaissance and command decisions. Verify the remaining claims against the mission.

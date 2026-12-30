@@ -16,7 +16,7 @@ Activate controls only for the relevant mission and interaction. Release listene
 
 **An individual mission owns only its scenario.** Mounting GC Missions, playing another mission on the same terrain or running a different game mode must leave existing behavior unchanged. A mission may use another mod's supported features on its own entities. Changing that mod's behavior, shared defaults or other consumers is outside mission scope, even if the change would help this scenario. Route genuinely shared work to its owner for separate review.
 
-**Shared unit exception.** Search GC Units first and reuse what fits. If a missing faction or unit would serve other mission makers, [build it as modular GC Units content](content.md#customize-only-where-needed) and reference it from the mission. Keep one-off variants, loadouts and gear in the mission's world folder. Scenario logic and objectives stay local.
+**Units and gear.** Follow [shared or World ownership](content.md#customize-only-where-needed). Reuse GC Units without changing its defaults for a mission. Scenario logic and objectives stay local.
 
 Prefer components placed in the mission world and mission-local resources with unique identities. Keep global overrides, shared class patches, automatic startup work and persistent changes to player or server settings out of missions. The input exception above permits declarations only. Tie effects to the active scenario and release them on exit.
 
