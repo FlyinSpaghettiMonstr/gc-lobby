@@ -823,7 +823,13 @@ foreach ($id in $optionalMods) {
 }
 Set-Field $template.game scenarioId $scenario
 $policyJson = @'
-[]
+[
+  {
+    "name": "Zagoria BMP-2 FIX",
+    "modId": "68C322898FDCBBEA",
+    "requires": ["6730D59067916E3D"]
+  }
+]
 '@
 $compatibility = $policyJson | ConvertFrom-Json
 function Get-Projects($paths, $directories) {

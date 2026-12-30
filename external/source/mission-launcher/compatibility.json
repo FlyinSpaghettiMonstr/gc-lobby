@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "name": "Zagoria BMP-2 FIX",
+    "modId": "68C322898FDCBBEA",
+    "requires": ["6730D59067916E3D"]
+  }
+]

@@ -63,6 +63,22 @@ class ServerPlanTests(unittest.TestCase):
         for mode in ("workshop", "local"):
             self.assertNotIn(patch, [mod["modId"] for mod in self.plan(mode)["mods"]])
 
+    def test_zagoria_fix_follows_required_bmp2(self):
+        bmp, fix = "6730D59067916E3D", "68C322898FDCBBEA"
+        for key, deps in [(bmp, []), (fix, [bmp])]:
+            self.installed[key] = dict(self.installed["0000000000000006"], id=key, dependencies=deps)
+        self.assertNotIn(fix, [m["modId"] for m in self.plan()["mods"]])
+        self.installed["0000000000000005"]["dependencies"][:] = [bmp]
+        for mode in ("local", "workshop"):
+            mods = [m for m in self.plan(mode)["mods"] if m["modId"] == fix]
+            self.assertEqual([m["reasons"] for m in mods], [["compatibility for " + bmp]])
+        self.deployment["supplementalAddonIds"] = [fix]
+        self.assertEqual([m["modId"] for m in self.plan()["mods"]].count(fix), 1)
+        self.deployment["supplementalAddonIds"] = []
+        del self.installed[fix]
+        with self.assertRaisesRegex(ValueError, fix):
+            self.plan()
+
     def test_selected_closure_and_cycles(self):
         plan = self.plan()
         self.assertEqual([m["modId"] for m in plan["mods"]], [f"{x:016X}" for x in range(1, 6)])

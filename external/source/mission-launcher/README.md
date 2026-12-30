@@ -21,6 +21,12 @@ the launcher warns and lets Reforger try. Install the rebuilt
 
 ## Conditional compatibility addons
 
+GC requires Zagoria BMP-2 FIX whenever Zagoria 89 BMP2 is required,
+including through another mod. This rule lives in the launcher and leaves
+mission headers and Workshop projects unchanged. After publishing a new
+batch, update the website worker's LobbyLauncherInstall revision and both
+file hashes so managed launches receive the same policy.
+
 Add a row to `compatibility.json` with the patch name, Workshop `modId` and
 all prerequisite GUIDs in `requires`. Rebuild with `Build-Launcher.ps1` and
 deploy the resulting batch file. The dedicated Python planner reads the same
