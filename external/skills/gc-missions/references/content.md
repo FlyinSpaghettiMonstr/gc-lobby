@@ -12,10 +12,11 @@ List each side's groups, actual player roles, crews, transport seats and optiona
 
 ## Squad vehicle previews
 
-When the mission allocates vehicles to a playable squad or section, attach their previews to that group's placed `SCR_AIGroup` under **GC Lobby → GC Vehicle Previews** (`m_aGC_VehiclePreviews`). Use the allocation in the orders or transport plan. Leave shared pools, scenery and AI-only assets out. Proximity alone does not establish an assignment.
+When building, updating or reviewing a roster, match each playable squad or section to the vehicles allocated to it in the orders or transport plan. Every allocated vehicle should appear on that group's **squad header in Lobby slotting**. Leave shared pools, scenery and AI-only assets out. Proximity alone does not establish an assignment.
 
 - Select the exact `.et` variant once per allocated vehicle. For two identical trucks and a jeep, add the truck twice and the jeep once. Slotting shows one truck icon with ×2 and one jeep icon.
-- An empty list uses existing **Group Vehicles** (`m_aStaticVehicles`). If those already match, leave the list empty. An explicit list replaces the entire fallback. No vehicle names, parenting or AI assignments are needed for previews.
+- On the placed `SCR_AIGroup`, check **GC Lobby → GC Vehicle Previews** (`m_aGC_VehiclePreviews`). When empty, Lobby resolves named vehicles from **Group Vehicles** (`m_aStaticVehicles`). If those already match the allocation, leave the preview list empty.
+- Otherwise, enter the complete allocation in **GC Vehicle Previews**, including any vehicles that already appeared through **Group Vehicles**. An explicit list replaces the entire fallback. No vehicle names, parenting or AI assignments are needed for explicit previews.
 - Place or spawn the actual vehicles separately. Previews only inform players. They do not create, reserve or crew vehicles. Keep the list in sync when the allocation changes.
 
 ## Customize only where needed

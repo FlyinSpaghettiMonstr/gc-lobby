@@ -101,7 +101,7 @@ Read all matching sections before acting and revisit the table when scope change
 | World, AO, setup or map | [Lobby and worlds](references/lobby.md) |
 | Radio presets, platoon nets or radio wheel | [Group radio presets](references/lobby.md#group-radio-presets) |
 | Write or debug briefings | [Page defaults](references/lobby.md#standard-gc-briefings), [live checks](references/lobby.md#marker-links-and-live-checks) |
-| Factions, units, slots, loadouts, vehicles or AI | [Units and placement](references/content.md). Add [squad vehicle previews](references/content.md#squad-vehicle-previews) for assigned vehicles. |
+| Factions, units, slots, loadouts, vehicles or AI | [Units and placement](references/content.md). Show each squad's [allocated vehicle prefabs and quantities](references/content.md#squad-vehicle-previews) on its slotting header. |
 | Replayability, random events or AI reactions | [Dynamic missions](references/dynamic.md) |
 | Conditions, timers, objectives or outcomes | [Mission logic](references/logic.md) |
 | Dependencies, download size or Workshop preview | [Mods](references/mods.md) |
