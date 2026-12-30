@@ -31,36 +31,15 @@ Use closed polygons from `Prefabs/Logic/Mission/`. Inspect the relevant componen
 
 ## Standard GC briefings
 
-**The category title is the main heading for every briefing tab.** Set it once in `m_sTitle`. Start `m_sContent` directly with the briefing text. Never repeat the title in the body or add a second main heading, even with different wording or formatting. For example, when the title is `Mission`, begin with “Defend Brussels Farm for 40 minutes.”
+For new or revised prose, use the [six-tab template and worked example](../assets/briefings/template.md). Keep the pre-slotting Summary separate and spoiler-free. Omit Comsig if the nets are unverified or the radio UI already gives all needed information. Follow the page names and relative order of `worlds/TemplateMission/TemplateMission_GC_Settings.et`. The six labels in the outline describe reading order, not stored IDs. Omit irrelevant tabs and keep existing authored layouts that work.
 
-Use the page names and relative order from `worlds/TemplateMission/TemplateMission_GC_Settings.et` in Missions. **Include only pages that give the player useful information.** Start with a public Summary and a Mission for each playable side. Add known enemy and friendly forces where relevant. Omit any other page that would repeat those facts, explain the interface or reveal a surprise.
+Read the actual orders, ending logic, setup and roster first. Write each side independently using only information it could possess. Give a concrete reason to act, meaningful constraints and credible threat warnings. Keep ambushes, uncertain dispositions and scripted surprises discoverable. Leave tactical choices open. Put setup and player-facing outcomes in Mission Notes as recommended by the [GC guidelines](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions/wiki/Mission-guidelines). Verify which clock includes setup.
 
-| Order | Page title | What belongs here |
-| --- | --- | --- |
-| 0 | Summary | One or two plain, spoiler-free sentences describing the premise and objective before slotting. The title is the only heading. Omit slotting, setup, timers and rules. |
-| 1 | Situation | Only context that changes how this side understands the task. Skip it when Summary already covers the setting. |
-| 2 | Enemy Forces | Known or suspected composition and support. A short warning such as “Indirect fire expected” is enough. Keep timing, accuracy, safe areas, routes and scripted behavior private. |
-| 3 | Friendly Forces | Unit type and strength in plain language. Add support or logistics only when players need the information to act. Skip crate inventories, internal names and unnecessary marker links. |
-| 4 | Mission | Give a direct order with the task, place and any essential deadline. Add one short sentence if a consequence or required interaction could be missed. Leave hidden areas, trigger geometry and capture calculations out. |
-| 5 | Comsig | Include only a verified communications plan that players need. Give actual net names and frequencies with units where applicable. Omit this page if settings are unknown or the radio interface already gives players what they need. Never infer command from slot order. |
-| 10 | Mission Notes | Reserve for a non-obvious rule players must know to make a decision or avoid an unexpected loss. Omit when Mission covers it. No routine match timeline, AO explanation, ticket counts, setup countdown or JIP instructions. |
-
-### Writing the pages
-
-Read the win and loss conditions first. Describe the action players need to take, keeping implementation details in author notes. Distinguish what actually starts capture from what merely makes it likely. Verify deadlines against the match clock without publishing an event schedule.
-
-Use plain sentences by default. Keep short pages free of subheadings. On longer pages, use subheadings or bullets only to separate distinct topics. Ask of each sentence “What would a player do differently knowing this?” Cut repetition, obvious map or HUD details and anything players should discover through play. Keep deliberate surprises intact even on faction pages.
-
-For example, Brussels Farm uses one public page and three faction pages. The labels below are page titles, never repeated in the body.
-
-- **Summary** — Cut off in Belleau Wood, CDF airborne troops must hold Brussels Farm until relief arrives.
-- **Enemy Forces** — Russian VDV infantry supported by GAZ vehicles and BTRs. Indirect fire expected.
-- **Friendly Forces** — Three squads of CDF infantry.
-- **Mission** — Defend Brussels Farm for 40 minutes. Keep defenders at the farm to prevent its capture.
+Set the title once in `m_sTitle`. Start `m_sContent` with useful text. Break up dense prose using short paragraphs, selective bold labels and one line per asset or net. Use native rich text such as `<p><b>Last report</b><br/>Two trucks crossed at dawn.</p>` outside interactive paragraphs. Check the rendered result. Never repeat the category heading.
 
 ### Audience and verification
 
-Author `GC_Briefing` entries on `GC_LobbyManager.m_aBriefings` with `m_sTitle`, `m_sContent` and globally unique `m_iOrder` values (0–32). Use one Summary for unassigned viewers (`LISTED_AND_UNASSIGNED`, no keys). For co-op, give the remaining pages to the playable faction. For TvT, share identical pages only where both sides may see every detail. Give distinct versions separate orders and faction keys, for example 1–5 and 10 for one side, 11–15 and 20 for the other. Preserve existing indices referenced by scripts or actions.
+Author `GC_Briefing` entries on `GC_LobbyManager.m_aBriefings` with `m_sTitle`, `m_sContent` and globally unique `m_iOrder` values (0–32, at most 32 entries total). Use one Summary for unassigned viewers (`LISTED_AND_UNASSIGNED`, no keys). For co-op, give the remaining pages to the playable faction. For TvT, share identical pages only where both sides may see every detail. Give distinct versions separate orders and faction keys, for example 1–5 and 10 for one side, 11–15 and 20 for the other. Preserve existing indices referenced by scripts or actions.
 
 Read the unassigned preview and each side's pages in display order. Can the player identify the task and essential constraints without learning how events will unfold? Verify each claim against the roster, radio settings and actual mission logic. Check the rendered text for invalid tags, unresolved links and placeholders. Only one paragraph per page may contain `<marker>`, `<link>`, `<action>`, `<u>`, `<s>` or `<size>`, and it cannot mix them with other tags such as `<b>`. Remove a broken link if plain text is sufficient.
 
@@ -68,10 +47,14 @@ Check `scripts/Game/Briefing/GC_Briefing.c`. `DEFAULT` without keys includes eve
 
 ### Marker links and live checks
 
-- Default to plain text. Keep the task and friendly composition readable without a link. If a map link is useful, use the exact entity name and put the interactive text inside a single plain paragraph, for example `<p>Meet at the <marker name="RelayPoint">relay</marker>.</p>`. Escape quotes in serialized resources. A bare marker outside `<p>…</p>` can replace the entire page with “Invalid GC Lobby briefing interaction tag.” Check `scripts/Game/UI/Briefing/GC_BriefingInteractiveRenderer.c` when troubleshooting.
-- Use `MapMarker.et` with `GC_BriefingMarkerComponent`. Check imageset quad, label, rotation, color and size. The map draws the icon at the entity's yaw minus 90 degrees, so an upright icon needs `angleY 90`. A marker without angles lies on its side. For private intel set `m_bRestrictToListedFactions`, `m_aFactionKeys`, `m_bHideWithoutFaction` and phase gating. `GC_MapMarkerVisibilityAction` updates named markers while respecting phase rules.
+- Start with each side's own spawn or assembly area and its known objective points or search areas. Account for existing map symbols before adding markers. Add another only for a distinct navigation or coordination need. Match precision to intelligence. Never reveal an ambush, actual hidden target or enemy start through an icon, label, shape or link.
+- Check who sees each mark and when. Every reader of a link must be allowed to see its destination in that phase. Share only information all viewers know. Link a place naturally where the orders first use it if map focus helps. Skip repeat mentions and standalone lists of links. Check unassigned, each faction and relevant later views at normal briefing zoom for clutter and overlap.
+- Keep the task and friendly composition readable without a link. If a map link is useful, use the exact entity name and put the interactive text inside a single plain paragraph, for example `<p>Meet at the <marker name="RelayPoint">relay</marker>.</p>`. Escape quotes in serialized resources. A bare marker outside `<p>…</p>` can replace the entire page with “Invalid GC Lobby briefing interaction tag.” Check `scripts/Game/UI/Briefing/GC_BriefingInteractiveRenderer.c` when troubleshooting.
+- Use `MapMarker.et` with `GC_BriefingMarkerComponent`. Check imageset quad, label, rotation, color and size. The map draws the icon at the entity's yaw minus 90 degrees, so an upright icon needs `angleY 90`. A marker without angles lies on its side. For private intel enable `m_bRestrictToListedFactions` and `m_bHideWithoutFaction`, populate `m_aFactionKeys` and check phase gating. `GC_MapMarkerVisibilityAction` updates named markers while respecting phase rules.
 - Reuse the current project, world and Play session for briefing checks. Compare the visible tabs and text with the saved orders, content and audience. For stale pages, check the loaded addon, inherited pages and runtime updates first. Preserve unsaved work and refresh in place. Reopen the affected world or restart Play only if required to load the changes.
 - Select each visible page and verify that the category title appears once and the body begins with useful information. Exercise links, check logs for interaction errors and confirm no briefing reveals event times, barrage placement or other surprises. Check unassigned, faction, spectator and late-join views as relevant. State any missing live coverage.
+
+The [first mission guide](https://docs.google.com/document/d/1yRKSkQ0XSYyxI8OqAjnzKEY8OA1gKogqq4VydXl47OY/edit) Part V and [wiki testing guide](https://github.com/Global-Conflicts-ArmA/gc-reforger-missions/wiki/Testing-your-mission) inform these audience checks. Use current GC components in place of legacy PS prefabs.
 
 ## Examples to consult
 

@@ -78,7 +78,8 @@ Put new GC Missions content under the creator's name. Use their existing spellin
 | Design, build or port | [GC standards](references/standards.md) |
 | World, AO, setup or map | [Lobby and worlds](references/lobby.md) |
 | Radio presets, platoon nets or radio wheel | [Group radio presets](references/lobby.md#group-radio-presets) |
-| Write or debug briefings | [Page defaults](references/lobby.md#standard-gc-briefings), [live checks](references/lobby.md#marker-links-and-live-checks) |
+| Write or revise briefings | [Six-tab template and example](assets/briefings/template.md), [Lobby fields](references/lobby.md#standard-gc-briefings) |
+| Plan markers, check fog of war or debug links | [Audience](references/lobby.md#audience-and-verification), [map and live checks](references/lobby.md#marker-links-and-live-checks) |
 | Factions, units, slots, loadouts, vehicles or AI | [Units and placement](references/content.md). Show each squad's [allocated vehicle prefabs and quantities](references/content.md#squad-vehicle-previews) on its slotting header. |
 | Replayability, random events or AI reactions | [Dynamic missions](references/dynamic.md) |
 | Conditions, timers, objectives or outcomes | [Mission logic](references/logic.md) |
