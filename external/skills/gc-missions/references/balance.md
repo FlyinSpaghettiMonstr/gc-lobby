@@ -1,6 +1,6 @@
 # Balance and pacing
 
-Judge the experience at minimum, expected and full turnout. Force ratios and duration are planning guides. The premise, player agency and fun take priority. The server ceiling still applies.
+Judge the experience at minimum, expected and full turnout. Force ratios and duration are planning guides. The premise, player agency and fun take priority. Apply the [active AI budget](#active-ai-budget) in every mode.
 
 A doomed garrison may lose the town in every ending. Give its players something real to decide or achieve, such as who escapes or whether a warning gets through. Explain the intended disadvantage to the author. Keep consequences uncertain, track what players change and end promptly once nothing remains at stake. A departure from the ratios alone is no defect.
 
@@ -10,9 +10,15 @@ For a conventional fight, plan **3–4 opposing AI per player plus appropriate a
 
 Scale for actual pressure. A lightly equipped patrol facing armour, a stealth raid or a short delaying action may warrant fewer opponents. Say why. A well-equipped force overlooking exposed AI may win before most players contribute. Check terrain, visibility, AI movement and asset dominance before adding bodies. Give groups jobs and reachable positions. Use a reserve where it changes a decision.
 
-**GC server ceiling — 200 simultaneous AI across the whole scenario.** Budget all sides, crews, passengers, civilians, survivors of prior waves and overlapping triggers. Keep headroom. Never assume units die or disappear on schedule. For 60 players, four per player means 240 opponents over time. Stage only with a proven bound on overlap. Otherwise reduce the count and explain the tradeoff. A delayed wave alone does not cap concurrency. Prefer existing events, finite groups and confirmed exits to recurring population scans.
+Example for 30 players — 48 local defenders, 24 mobile troops and 24 reserves give 96 if all participate. With 12 AI crew and 16 civilians the peak is 124 if all are active together. If either of two mutually exclusive routes has only 24 of those 48 defenders, the likely opposition drops to 72. Reconsider the route or explain the lighter fight. Check the cost of pathfinding and vehicles even below the ceiling.
 
-Example for 30 players — 48 local defenders, 24 mobile troops and 24 reserves give 96 if all participate. With 12 AI crew and 16 civilians the worst overlap is 124. If either of two mutually exclusive routes has only 24 of those 48 defenders, the likely opposition drops to 72. Reconsider the route or explain the lighter fight. Check the cost of pathfinding and vehicles even below the ceiling.
+## Active AI budget
+
+**GC server ceiling for every mode is 200 active AI at once across the whole scenario.** Leave headroom. Count active AI on every side, including crews, passengers, civilians and survivors. Exclude unspawned reserves and confirmed inactive AI until they spawn active or reactivate. Distance, idleness and waiting orders alone do not establish inactivity.
+
+Trace the worst possible overlap across alarms, waves and reactivations. With 142 active and 64 dormant, the current count is 142. Waking all 64 immediately would reach 206. Stage smaller groups or gate activation on confirmed exits or deactivations, accounting for returns. A delay alone proves nothing. Prefer bounded events to repeated population scans.
+
+A mission can field more than 200 over its lifetime if the active peak stays within the ceiling. Check spawn bursts, vehicles and pathfinding separately.
 
 ## TVT
 
@@ -20,7 +26,7 @@ Start a conventional attack against a prepared defence around **two attackers pe
 
 ## COTVT
 
-Assess human teams as TVT first. Add AI by allegiance, location, activation and job. Guards that reveal a covert approach can matter more than a larger distant reserve. Never apply the full COOP multiplier to each team. Use the same server ceiling.
+Assess human teams as TVT first. Add AI by allegiance, location, activation and job. Guards that reveal a covert approach can matter more than a larger distant reserve. Never apply the full COOP multiplier to each team. Check the [active AI budget](#active-ai-budget).
 
 ## Equipment and assets
 
@@ -44,4 +50,4 @@ For example, 45 playable minutes less 8 outbound, 5 to search, 5 to hold and 10 
 
 Let contact alternate with decisions, regrouping and anticipation. Ask what the waiting side can do before contact and what early casualties will watch afterwards. Cut empty transit, compulsory waits and cleanup after the result is clear. Recheck [clock and ending semantics](logic.md) for ties, late arrivals and stalled branches.
 
-Use saved evidence first. Under [when to test](../SKILL.md#when-to-test), focus play on unresolved risks. At the relevant pass compare expected and observed contact, idle time, peak AI and server frame time. Record gaps instead of extrapolating from startup.
+Use saved evidence first. Under [when to test](../SKILL.md#when-to-test), focus play on unresolved risks. At the relevant pass compare expected and observed contact, idle time, peak active AI and server frame time. Record gaps instead of extrapolating from startup.

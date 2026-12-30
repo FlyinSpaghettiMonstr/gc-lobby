@@ -4,6 +4,8 @@ Use the current `gc-lobby/scripts/Game/MissionFramework/README.md` and authored 
 
 ## Model the rules
 
+For spawns, reinforcements or reactivations, check the [active AI budget](balance.md#active-ai-budget) across overlapping triggers.
+
 For each outcome identify phase, conditions, persistent state, result, priority and a negative test. Use unique, stable names for world entities, events, flags and timers. Check inherited lists for duplicates.
 
 - On `GC_LobbyManager` use `m_aMissionEvents` for `GC_Event` or `GC_RandomEventGroup` and `m_aMissionFlags` for `GC_MissionFlag`. A regular event has `m_sName`, `m_aConditions` and a nonempty `m_aActions` in execution order. No top-level conditions means Match start. Listed conditions are AND. Use `GC_ConditionGroup` for All, Any, None or Not all. Specify `GC_GameModeStateCondition` when a particular phase matters.
@@ -65,7 +67,7 @@ Resolve the final choice once, including unchanged defaults. Avoid spawning asse
 
 ## Extension boundary
 
-First check built-in conditions, actions, flags and mission-local prefabs. Use a `GC_MissionScript` subclass for the part of a scenario rule they cannot express. For example, keep reinforcement timing and respawn in Lobby's event and wave actions. A custom action can then coordinate a mission-specific airborne insertion.
+Follow the [custom scripting rule](../SKILL.md#custom-scripts). First check built-in conditions, actions, flags and mission-local prefabs. Use a `GC_MissionScript` subclass for the part of a scenario rule they cannot express. For example, keep reinforcement timing and respawn in Lobby's event and wave actions. A custom action can then coordinate a mission-specific airborne insertion.
 
 Create a uniquely named class such as `Author_Mission_StartInsertion : GC_MissionScript` with `[BaseContainerProps()]` under `Scripts/Game/<Author>/<Mission>/` in GC Missions. Select it explicitly in the mission's saved configuration. Override `IsValid()` if settings need validation and leave world state unchanged there. Lobby calls `override bool Run(GC_LobbyManager manager)` synchronously on the authoritative server.
 

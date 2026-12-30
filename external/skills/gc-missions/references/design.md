@@ -41,7 +41,7 @@ Pitch the same mission twice to players who remember the first run. What stays u
 
 ## Keep concepts distinct
 
-When offering several ideas, vary **who has the initiative, what is scarce, what each side knows and what counts as success**. Discard reskins. Try one idea that starts with a local oddity or an unusual role before consulting examples. If a recent mission already used the same decision, change the decision. A new era or faction alone rarely does that.
+When offering several ideas, vary **who has the initiative, what is scarce, what each side knows and what counts as success**. Vary terrain and consequences. Avoid reusing names or premises from recent pitches and examples. Discard reskins. Try one idea that starts with a local oddity or an unusual role before consulting examples. If a recent mission already used the same decision, change the decision. A new era or faction alone rarely does that.
 
 For instance, scout a reservoir where the old road reappears at low water. A supply run asks whether to trust the exposed shortcut. A recovery mission asks whether to leave a stranded crew to save the only working tow vehicle. A third idea could give two rival teams different halves of the crossing information. These produce different plans on the same ground. Check the actual water depth, vehicle handling and available clues before using any premise.
 

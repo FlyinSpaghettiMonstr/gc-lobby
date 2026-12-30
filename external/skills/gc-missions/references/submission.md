@@ -8,9 +8,13 @@ For existing Workshop content use [mod selection](mods.md). Before changing a sh
 2. **Evidence.** Identify exact builds and providers. For a defect, give a minimal reproduction, expected vs observed behavior, log or live evidence, relevant code path and a control using a working example where possible. For a missing feature, demonstrate the failing use case and the boundary in the actual APIs or resources. Avoid inventing a failed test.
 3. **Alternatives.** Show which existing prefab settings, events, conditions, flags, mission-local child assets and supported script hooks were evaluated. Explain each material shortcoming. If a local solution meets the need cleanly, use it.
 4. **Ownership and scope.** Identify the correct repository, why a shared change is justified, users beyond this mission or the severity of a narrow defect, the smallest compatible fix, defaults and rollback. Account for multiplayer ownership, JIP, performance, old missions, unrelated modes and optional dependencies. Coordinate architectural or ownership changes with the project before implementation.
-5. **Proof.** Add a focused regression check, compare before and after, test the mission and an unaffected control, and disclose outstanding risks. Keep fixtures out of production addons. Attach the case and evidence to the dependency PR. If evidence is weak, defer the shared change and proceed with viable mission work.
+5. **Proof.** Add a focused regression check, compare before and after, test the mission and an unaffected control, and disclose outstanding risks. For shared behavior follow the [modpack compatibility check](#modpack-compatibility). Keep fixtures out of production addons. Attach the case and evidence to the dependency PR. If evidence is weak, defer the shared change and proceed with viable mission work.
 
 For example, a delayed action firing immediately warrants checking the authored delay and active phase first. An objective needing persistent interaction credit can use a mission flag. Neither alone justifies changing Lobby. For normal shared Units contributions, explain why the variant belongs in the library, what existing options lack, and verify other consumers.
+
+## Modpack compatibility
+
+For shared Core or third-party behavior changes, verify the affected feature and an unrelated control on a dedicated server with the full intended GC modpack loaded. Record mounted versions, observations and gaps. Keep this separate from baseline isolation and ordinary mission testing with required dependencies only.
 
 ## Route and submit
 

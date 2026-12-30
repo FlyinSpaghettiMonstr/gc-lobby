@@ -16,4 +16,4 @@ Keep the place, roles and central dilemma recognizable. Choose the smallest chan
 
 ## Review the extremes
 
-Trace the fastest rush, worst legal combination and a failed trigger. Check both attendance limits, alternate routes, information leaks, idle roles, peak concurrent AI and reachable endings. Pair dependent choices or remove bad combinations. Follow the [event-driven rule](../SKILL.md#mission-checks). Reuse the [normal test pass](../SKILL.md#when-to-test) for one natural run and isolate only unresolved risks. Record gaps. After play, ask which clue changed a decision and what veterans would repeat blindly.
+Trace the fastest rush, worst legal combination and a failed trigger. Check both attendance limits, alternate routes, information leaks, idle roles, [peak active AI](balance.md#active-ai-budget) and reachable endings. Pair dependent choices or remove bad combinations. Reuse the [normal test pass](../SKILL.md#when-to-test) for one natural run and isolate only unresolved risks. Record gaps. After play, ask which clue changed a decision and what veterans would repeat blindly.

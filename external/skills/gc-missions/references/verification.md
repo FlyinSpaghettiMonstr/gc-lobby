@@ -101,7 +101,7 @@ Extend the pass only for relevant risks. Use Play for focused diagnosis and sepa
 
 - **Custom behavior.** For each custom script or costly event, including reused code, check who runs it, how often and how work grows with players, AI and spawned objects. Observe idle → trigger → repeat or reject → teardown. Watch for hitches, repeated scans, RPC or log floods, duplicate effects and lingering callbacks. If suspect, compare with the feature inactive under similar load. Follow [isolation checks](#mission-isolation) for shared effects.
 - **Multiplayer.** Exercise affected permissions, simultaneous claims, communications, respawns or reconnects. For JIP distinguish connection from teleport. Check faction, eligibility, cutoff, destination and current client state. For failed joins compare versions, providers and initial replication. Isolate suspect areas or layers in a disposable copy.
-- **Scale and outcomes.** Target the tightest route, busiest spawn wave, critical random branch or threshold most likely to fail. Test near the boundary and at representative attendance when the result depends on it. Label any scale limits.
+- **Scale and outcomes.** Target the tightest route, busiest activation, critical random branch or threshold most likely to fail. For population changes compare [peak active AI](balance.md#active-ai-budget) with the planned overlap. Separate observed counts from estimates. Test near the boundary and at representative attendance when the result depends on it. Label any scale limits.
 
 ## Workbench and cleanup
 
