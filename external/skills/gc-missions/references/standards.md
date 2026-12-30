@@ -9,7 +9,7 @@ Start with every applicable standard below. Where the brief is silent, follow th
 - **Map and setup.** Anchor each group at a [recognizable start](design.md#recognizable-starts). Create a black, auto-framed AO and timed setup zones. Choose duration and restrictions to fit each side. Verify that spawn footprints, intended routes and objectives work within those limits. See [Lobby](lobby.md).
 - **Briefing.** Follow the [standard GC briefing](lobby.md#standard-gc-briefings). Give unassigned players a short mission description under Summary. Give each side scannable orders, a reason to act and credible intelligence. Apply the same fog of war to prose, links and map markers. Preserve reconnaissance and command decisions. Verify the remaining claims against the mission.
 - **AI.** Give each group a purpose. Use [static sentries](content.md#static-ai-sentries) for specific posts and Defend for an area. Check relevant behavior during the [appropriate pass](../SKILL.md#when-to-test).
-- **Replayability.** Vary meaningful choices and let AI react where it fits. Check the hardest combination at both attendance limits. See [dynamic missions](dynamic.md).
+- **Replayability.** Preserve the premise while making a [second plan](design.md#play-it-again) worthwhile. Check the hardest [allowed combination](dynamic.md#review-the-extremes) at both attendance limits.
 - **Endings.** Give players a concrete objective beyond kill counts, a mission deadline and appropriate casualty limits. Define the result for each path and which wins if they coincide. Use Lobby's End Mission action with its standard two-minute countdown. See [logic](logic.md).
 
 ## Project and review

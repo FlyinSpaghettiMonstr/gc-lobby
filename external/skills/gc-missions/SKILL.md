@@ -92,7 +92,7 @@ Put new GC Missions content under the creator's name. Use their existing spellin
 | Write or revise briefings | [Flexible outline](assets/briefings/template.md) and the closest example. For implementation see [Lobby fields](references/lobby.md#standard-gc-briefings). |
 | Plan markers, check fog of war or debug links | [Audience](references/lobby.md#audience-and-verification), [map and live checks](references/lobby.md#marker-links-and-live-checks) |
 | Factions, units, slots, loadouts, vehicles or AI | [Units and placement](references/content.md). Show each squad's [allocated vehicle prefabs and quantities](references/content.md#squad-vehicle-previews) on its slotting header. |
-| Replayability, random events or AI reactions | [Dynamic missions](references/dynamic.md) |
+| Replayability, commander/admin choices, random time and weather, events or AI reactions | [Dynamic missions](references/dynamic.md) |
 | Conditions, timers, objectives or outcomes | [Mission logic](references/logic.md) |
 | Dependencies, download size or Workshop preview | [Mods](references/mods.md) |
 | Port or reconcile examples | [Sources and migration](references/sources.md) |

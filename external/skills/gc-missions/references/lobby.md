@@ -8,7 +8,7 @@ Follow `scripts/WorkbenchGame/GC_MissionTemplatePlugin.c` (**GC → Spawn GC Lob
 
 The mode inherits `GameMode_Lobby.et` and bundles perception, faction manager, chat and radio. Avoid duplicates. The plugin disables bundled perception on the instance if the terrain supplies it. Verify faction keys, alliances and actual resolved managers.
 
-Keep systems in `default.layer`. Organize other layers by side or purpose. Give referenced entities unique names. Set actual time and weather via `SCR_TimeAndWeatherHandlerComponent`. The cloud preview is editor-only. Save, reload, inspect the diff and remove test/demo content.
+Keep systems in `default.layer`. Organize other layers by side or purpose. Give referenced entities unique names. Set [starting conditions](dynamic.md#time-and-weather) via `SCR_TimeAndWeatherHandlerComponent` or a coordinated mission event. The cloud preview is editor-only. Save, reload, inspect the diff and remove test/demo content.
 
 ## Group radio presets
 

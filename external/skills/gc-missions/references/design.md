@@ -6,7 +6,7 @@ Start with the player's problem. Keep the author's premise. For new ideas, look 
 
 Choose the situation and objectives together with the terrain, date, era, local start time and weather. Check the forces, equipment and story fit the period. Ask what would change at noon in clear weather. Ordinary daylight is fine. Use a night raid, gathering storm or clearing fog when it changes a decision or supports the mood.
 
-Consider light at first contact and extraction, time acceleration, visibility, navigation, aircraft and optics on both sides. Fix conditions the premise depends on. Bound random options so a roll cannot erase a role or the objective. Verify supported settings in the [actual world](lobby.md) and keep the briefing and header consistent. Only promise observed effects.
+For new missions use [random daylight and compatible weather](dynamic.md#time-and-weather) by default. Preserve defining conditions such as a night raid. Keep the briefing and header consistent with every allowed start.
 
 Share the [concept map and note](concept.md) for the selected idea. Use it as the working plan. Let the intended experience lead when ratios or time estimates disagree.
 
@@ -35,12 +35,16 @@ Try the fastest rush, the strongest asset from the best legal position, the bypa
 
 Lose a key vehicle, specialist or first objective. Decide what remains possible. Recovery, a lesser result or prompt defeat can all be fair. Make the consequence legible. End when the last meaningful decision is settled. Avoid a hunt for the last hidden AI after the objective is decided.
 
+## Play it again
+
+Pitch the same mission twice to players who remember the first run. What stays unmistakably the same? What might they decide differently in briefing, and what new evidence could change their plan in play? Put the answer in a sentence in the concept note. If yesterday's solution always wins, revisit the terrain, information or [player choices and reactions](dynamic.md) before adding more randomness.
+
 ## Keep concepts distinct
 
 When offering several ideas, vary **who has the initiative, what is scarce, what each side knows and what counts as success**. Discard reskins. Try one idea that starts with a local oddity or an unusual role before consulting examples. If a recent mission already used the same decision, change the decision. A new era or faction alone rarely does that.
 
 For instance, scout a reservoir where the old road reappears at low water. A supply run asks whether to trust the exposed shortcut. A recovery mission asks whether to leave a stranded crew to save the only working tow vehicle. A third idea could give two rival teams different halves of the crossing information. These produce different plans on the same ground. Check the actual water depth, vehicle handling and available clues before using any premise.
 
-Use [historical examples](ideas.md) only for requested inspiration or a stalled concept. Borrow a dilemma, then change a constraint. Prefer player reactions over extra phases or random rolls. If variation helps, use [bounded alternatives](dynamic.md). Check [balance and pacing](balance.md) before wiring [outcomes](logic.md). Keep the reasoning internal unless the user wants design options or there is a material tradeoff.
+Use [historical examples](ideas.md) only for requested inspiration or a stalled concept. Borrow a dilemma, then change a constraint. Check [balance and pacing](balance.md) before wiring [outcomes](logic.md). Keep the reasoning internal unless the user wants design options or there is a material tradeoff.
 
 When revising after play, look for the point where someone changed their plan, lost all useful options or spent time waiting. Compare reports from both sides against what actually happened. Change the smallest cause first. A popular mission or a single lopsided result alone says little about why it worked.
