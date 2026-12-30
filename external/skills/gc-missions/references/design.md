@@ -8,7 +8,7 @@ Choose the situation and objectives together with the terrain, date, era, local 
 
 Consider light at first contact and extraction, time acceleration, visibility, navigation, aircraft and optics on both sides. Fix conditions the premise depends on. Bound random options so a roll cannot erase a role or the objective. Verify supported settings in the [actual world](lobby.md) and keep the briefing and header consistent. Only promise observed effects.
 
-Share the [concept sheet](concept.md) for the selected idea. Use it as the working plan. Let the intended experience lead when ratios or time estimates disagree.
+Share the [concept map and note](concept.md) for the selected idea. Use it as the working plan. Let the intended experience lead when ratios or time estimates disagree.
 
 ## Find the decision
 

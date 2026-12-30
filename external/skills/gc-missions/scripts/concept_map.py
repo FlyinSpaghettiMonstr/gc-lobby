@@ -1,4 +1,4 @@
-"""Render a north-up planning sheet from an offline world X/Z vector export."""
+"""Render a north-up PNG map from an offline world X/Z vector export."""
 import argparse
 import json
 import math
@@ -120,6 +120,14 @@ if __name__ == "__main__":
     for arg in ("detail", "plan", "output"):
         cli.add_argument(arg, type=Path)
     args = cli.parse_args()
-    result = render(*(json.loads(p.read_text(encoding="utf-8-sig")) for p in (args.detail, args.plan)))
-    with args.output.open("x", encoding="utf-8") as out:
-        out.write(result)
+    if args.output.suffix.lower() != ".png":
+        cli.error("Choose a .png output file")
+    try:
+        import pymupdf
+    except ImportError:
+        cli.error("PNG rendering requires PyMuPDF. Install with python -m pip install pymupdf")
+    svg = render(*(json.loads(p.read_text(encoding="utf-8-sig")) for p in (args.detail, args.plan)))
+    with pymupdf.open(stream=svg.encode("utf-8"), filetype="svg") as drawing:
+        png = drawing[0].get_pixmap().tobytes("png")
+    with args.output.open("xb") as out:
+        out.write(png)
