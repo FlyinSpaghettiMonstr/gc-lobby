@@ -1,0 +1,10 @@
+{
+  "view": [2340, 2280, 3780, 3390],
+  "island": true,
+  "grid": 200,
+  "marks": [
+    [2565, 2810, 35, "red", "Pursuit · west fork"],
+    [3110, 2830, 52, "blue", "Garrison · village relay"],
+    [3163, 2961, 28, "objective", "Extraction"]
+  ]
+}

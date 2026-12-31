@@ -48,6 +48,24 @@ try {
         if ($managed.mods | Where-Object { $_.PSObject.Properties['version'] }) { throw 'Workshop launch pinned a mod version.' }
     }
     Write-Output 'Manual and managed plans match before and after editing the server baseline.'
+    $bmp = '6730D59067916E3D'
+    $fix = '68C322898FDCBBEA'
+    foreach ($required in @($true,$false)) {
+        @{game=@{mods=@(@{modId=$bmp;required=$required})}} |
+            ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $config
+        foreach ($params in @(@{},@{WorkerDirectory=$root})) {
+            $result = & $launcher @options @params
+            $patches = @($result.mods | Where-Object modId -eq $fix)
+            if ($patches.Count -ne [int]$required -or ($required -and !$patches[0].required)) {
+                throw "Incorrect Zagoria fix selection for required=$required"
+            }
+        }
+    }
+    $selection = @{standard=$false;exclude=@($fix);include=@($bmp);optional=@()}
+    @{scenario=$metadata.scenario;world=$metadata.world;modSelection=$selection} |
+        ConvertTo-Json -Depth 5 | Set-Content (Join-Path $root 'assignment.json')
+    $result = & $launcher @options -WorkerDirectory $root
+    if ($fix -in $result.mods.modId) { throw 'Excluded Zagoria fix was added.' }
     $patch = '69D0C0E789FF456C'
     foreach ($case in @(
         @{root='595F2BF2F44836FB';required=$true},

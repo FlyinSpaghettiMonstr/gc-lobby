@@ -2,7 +2,18 @@
 
 Use the current `gc-lobby/scripts/Game/MissionFramework/README.md` and authored classes under `Events`, `Conditions`, `Actions`, `Areas`, `Flags` and `Interactions`. Inspect `scripts/Game/GC_LobbyManager.c` for registration and `Runtime/GC_MissionRuleEngine.c` for actual dispatch. The runtime's compiled objects are internal. Check logs for `GC | Mission Framework` diagnostics even after successful compilation.
 
+## In-game messages
+
+**Default to silence.** Omit player and admin popups, broadcasts and scripted hints. Let players discover events through play and communicate what they learn. Never narrate cinematics, flag changes, timers, spawns, patrol movements or routine objective progress. Follow explicit maker requests for exceptions.
+
+Before adding a message, ask who needs to change a decision now, what they could reasonably know and why ordinary play or the briefing cannot tell them. If any answer is missing, omit it. A confirmed capture might change a team's task from escort to rescue. Tell that team once if needed, without exposing the captors' location or plans.
+
+- For an essential `GC_MessageAction` use the narrowest audience and one short line. With Players delivery, empty `m_aFactions` reaches everyone including spectators. Reserve that for information everyone needs. Prevent repeat triggers.
+- Use Admins only when an admin needs to intervene. For necessary diagnostics prefer Server log. Keep routine events quiet there too.
+
 ## Model the rules
+
+For spawns, reinforcements or reactivations, check the [active AI budget](balance.md#active-ai-budget) across overlapping triggers.
 
 For each outcome identify phase, conditions, persistent state, result, priority and a negative test. Use unique, stable names for world entities, events, flags and timers. Check inherited lists for duplicates.
 
@@ -11,7 +22,7 @@ For each outcome identify phase, conditions, persistent state, result, priority 
 - For TimelineKit orchestration see `C:/Users/Gray/Documents/ChatGPT/Script Tools/TimelineKit/SceneSignals.md`. Put declared Mission Flags on the named anchor's Start Flag, Cue Flags or Finish Flag for server event timing. Use Mission Flag Condition to run GC actions. Timeline Condition tests Started, Playing, Finished, Cue reached or Waiting in delay on the latest run at the framework sample interval. Use flags for short beats. Configure repeatability on flags and events separately. Keep actors and vehicles requiring real interaction under game authority. Recorded transforms and local effects are presentation only.
 - For a player-triggered visual sequence, check that the installed Lobby includes `GC_PlayTimelineAction`. Use an Area Condition with Players on a named area and set the action's m_sTimeline to a separate named, replicated anchor with a concrete mission subclass of `GC_MissionTimelineComponent`. Follow the framework README's timeline contract. Keep player, clip, dust and sound choices in the mission. Verify real entry, silent catch-up and teardown. Client effects must never authorize gameplay.
 - Default events are enabled, one-shot, immediate and certain. `m_Advanced` (`GC_EventOptions`) can delay **and recheck** conditions. Repeatable reacts to later matching notifications. A scheduled action is different. Positive `m_fActionDelay` values schedule automatically. Zero runs immediately unless an existing mission explicitly requested next-update deferral or a spawn uses staging scheduling. Crewed vehicles fill incrementally across server updates. Assign their routes on the crew groups so orders wait for boarding. Normal pending actions expire with Match. Check spawn-specific staging options separately.
-- A random group chooses up to `m_iPickCount` distinct eligible children when the group triggers. Child conditions filter choices. They cannot trigger the parent. Child chance and delay still apply. Check the no-choice case and [target risky branches](dynamic.md). Avoid making completion depend on an optional random action.
+- A random group chooses up to `m_iPickCount` distinct eligible children when the group triggers. Child conditions filter choices. They cannot trigger the parent. Child chance and delay still apply. Check the no-choice case and trace risky branches. Avoid making completion depend on an optional random action.
 - Use `GC_MissionEventCondition` for a previous event result. A one-shot remembers success, a repeatable result resets after its check cycle. For durable memory, define a flag and call it with `GC_FlagAction`. Default flags start false and accept one successful call. `GC_MissionFlagCondition` tests a positive count or its inverse. Direct count changes bypass call requirements. Resetting a flag does not reset events. Inspect `m_aAreaFlagObservers` and `m_aDerivedMissionFlags` for more complex state. Avoid feedback loops.
 - `GC_TimerCondition` starts once at its selected phase (default Match) or waits for `GC_TimerAction`. Other conditions do not start it. Give action-controlled timers globally unique names even inside nested groups and flags. Explicitly restart a recurring timer. For a deadline after setup, account for setup in Match time or start a named timer on release. Verify the clock the briefing promises.
 
@@ -34,7 +45,7 @@ For attack and defend, select Standard, put US in Capture Factions and USSR in C
 
 For a three-way race, list US, USSR and FIA under Capture Factions in one condition. Each must outnumber all other participants combined. Without a strict majority, including an empty area, progress freezes. Standard lets one faction advance while another loses progress. Tug of War clears the previous side’s progress first. Keep the same roles, mode, population and lock settings across checks for the same objective. Blank, duplicate or overlapping role entries are invalid.
 
-Show Progress defaults to Participating factions anywhere on the map. Selected factions uses the complete `m_aProgressFactions` list, including any observers and participants who should see it. Inside capture area, Everyone and No one are also available. Visibility never changes who counts toward control. Capture messages have independent recipients.
+Show Progress defaults to Participating factions anywhere on the map. Selected factions uses the complete `m_aProgressFactions` list, including any observers and participants who should see it. Inside capture area, Everyone and No one are also available. Visibility never changes who counts toward control. Leave **Messages** unset by default. [Capture notices](#in-game-messages) have independent recipients.
 
 ### A continuous hold differs from majority control
 
@@ -42,7 +53,7 @@ For a full uninterrupted minute with only the selected side present, use `GC_Are
 
 ## Ending the mission
 
-Use `GC_EndMissionAction` for each terminal path. Choose the result, affected faction keys and message. Leave **Announce Only** and **Finish Immediately** off (`m_bAnnounceOnly 0`, `m_bFinishImmediately 0`). The first accepted ending starts Lobby's built-in countdown, 120 seconds unless `m_iCountdownSeconds` changes it. Match and statistics continue until AAR. Another end request while pending has no effect. Avoid a second 120-second event delay. Check `Actions/GC_FrameworkActions.c` and `scripts/Game/Admin/GC_BoundaryAdmin.c`.
+Use `GC_EndMissionAction` for each terminal path. Choose the result and affected faction keys. Keep the normal countdown and AAR. Leave the optional `m_sMessage` blank by default to avoid an extra notification. Leave **Announce Only** and **Finish Immediately** off (`m_bAnnounceOnly 0`, `m_bFinishImmediately 0`). The first accepted ending starts Lobby's built-in countdown, 120 seconds unless `m_iCountdownSeconds` changes it. Match and statistics continue until AAR. Another end request while pending has no effect. Avoid a second 120-second event delay. Check `Actions/GC_FrameworkActions.c` and `scripts/Game/Admin/GC_BoundaryAdmin.c`.
 
 If the mission maker wants the result decided by points, use the optional [after action report](after-action-report.md) and its own ending action.
 
@@ -53,9 +64,30 @@ This illustrates authoring choices, not literal serialized syntax. Replace the e
 1. Define false flag `RecordsTaken`. Place the named `ArchiveDesk` interaction for the intended faction, single use, Call Flag `RecordsTaken`. Mark `ExitZone` with a closed area and a separate map marker. The marker name goes in the briefing link and the area name goes in the condition.
 2. For `ReturnRecords`, require Match, flag true and Area Condition on `ExitZone` with that faction's player targets and the chosen threshold. Specify whether any survivor, the original carrier or a proportion must arrive. A faction flag plus any survivor models team credit only. For physical cargo use a named entity requirement too.
 3. For `Deadline`, use a Match timer and require that success has not already been awarded. Make competing branches mutually exclusive using explicit state or predicates. Decide what happens if the last qualifying arrival and timeout coincide. Test the actual ordering, including any delayed actions. Add a loss path if the team can no longer finish.
-4. Route success, timeout and casualty outcomes to the appropriate ending. Check the countdown, message and actual AAR.
-5. Test early exit, wrong faction, duplicate use, success, timeout, no survivors, simultaneous results, reconnect and an empty zone. A successful notification alone is insufficient.
+4. Route success, timeout and casualty outcomes to the appropriate ending. Check the countdown and actual AAR.
+5. Test early exit, wrong faction, duplicate use, success, timeout, no survivors, simultaneous results, reconnect and an empty zone. Verify the actual state change.
+
+## Briefing parameters
+
+Give each choice a useful default if nobody touches it. Use a short selection with plain consequences. Keep ordinary tactical orders on the map or radio. Add a control when the game must do something different.
+
+- **Commander.** Use a faction-owned `GC_LobbySelectionParameterDefinition` before the lock. Hide sensitive choices from opponents. Match its stable option key with `GC_ParameterCondition`. Check that the actual insertion, private markers and orders agree.
+- **Admin.** Use a pre-match admin-only setting for shared conditions or rules. Give it a globally unique key, no faction and effect NONE. Read it on the server with `GC_ReadAdminParameter` via a [mission script](#extension-boundary) when needed. The faction condition cannot read admin settings. Tell affected players the selected rules before planning.
+
+Resolve the final choice once, including unchanged defaults. Avoid spawning assets on each edit. Keep private rolls out of public messages and markers. Brief the possible range if the outcome is still unknown.
 
 ## Extension boundary
 
-Search for a native condition/action, mission-local prefab, flag composition or supported script hook first. If custom mission code is essential, use a namespaced `GC_MissionScript` subclass with `GC_CustomScriptCondition` or `GC_CustomScriptAction` in Missions. Validate settings without mutation. `Run(GC_LobbyManager manager)` executes synchronously on server authority. Keep conditions read-only. Test failure, repeat calls and cleanup. Do not add global hooks, poll the whole world or introduce new ownership systems. Apply [shared-change review](submission.md) to any proposed framework change.
+Follow the [custom scripting rule](../SKILL.md#custom-scripts). First check built-in conditions, actions, flags and mission-local prefabs. Use a `GC_MissionScript` subclass for the part of a scenario rule they cannot express. For example, keep reinforcement timing and respawn in Lobby's event and wave actions. A custom action can then coordinate a mission-specific airborne insertion.
+
+Create a uniquely named class such as `Author_Mission_StartInsertion : GC_MissionScript` with `[BaseContainerProps()]` under `Scripts/Game/<Author>/<Mission>/` in GC Missions. Select it explicitly in the mission's saved configuration. Override `IsValid()` if settings need validation and leave world state unchanged there. Lobby calls `override bool Run(GC_LobbyManager manager)` synchronously on the authoritative server.
+
+| Select the subclass in | Contract |
+| --- | --- |
+| `GC_CustomScriptCondition` | Return the truth value. Keep the check quick and read-only. Lobby samples it once per second during Match and reuses the result between samples. |
+| `GC_CustomScriptAction` | Perform the effect once per execution. Return true for success or false for rejection. Use event settings for delay and repetition. |
+| A parameter's **On Change Script** | React to a committed change. The return value cannot veto the edit. |
+
+**Review the effects.** Overriding these callbacks on a new, explicitly selected subclass is supported. A `modded class` patch to Lobby or the engine remains out of scope. Trace the saved binding through any helpers, timers and RPCs. Recheck the active mission owner on delayed work and release only mission-owned state on exit. Do not poll the whole world, introduce new ownership systems or replace shared behavior. Route framework changes to GC Lobby for separate review.
+
+At the [appropriate pass](../SKILL.md#when-to-test) check invalid settings, rejection, repeated execution and cleanup. Every mounted script compiles before scenario selection. Apply [mission isolation](verification.md#mission-isolation), [dependency isolation](mods.md#dependency-isolation) and [script disclosure](review.md#script-and-prefab-review) even when only one mission selects the subclass.

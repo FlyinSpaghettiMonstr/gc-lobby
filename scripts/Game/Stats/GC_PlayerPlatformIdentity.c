@@ -15,13 +15,21 @@ class GC_PlayerPlatformIdentity
 		if (!backend)
 			return string.Empty;
 		string steamId = backend.GetPlayerPlatformId(playerId);
+		if (IsSteamId(steamId))
+			return steamId;
+		return string.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static bool IsSteamId(string steamId)
+	{
 		if (steamId.Length() != 17)
-			return string.Empty;
+			return false;
 		for (int i; i < steamId.Length(); i++)
 		{
 			if (!"0123456789".Contains(steamId.Substring(i, 1)))
-				return string.Empty;
+				return false;
 		}
-		return steamId;
+		return true;
 	}
 }

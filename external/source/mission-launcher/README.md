@@ -21,6 +21,12 @@ the launcher warns and lets Reforger try. Install the rebuilt
 
 ## Conditional compatibility addons
 
+GC requires Zagoria BMP-2 FIX whenever Zagoria 89 BMP2 is required,
+including through another mod. This rule lives in the launcher and leaves
+mission headers and Workshop projects unchanged. After publishing a new
+batch, update the website worker's LobbyLauncherInstall revision and both
+file hashes so managed launches receive the same policy.
+
 Add a row to `compatibility.json` with the patch name, Workshop `modId` and
 all prerequisite GUIDs in `requires`. Rebuild with `Build-Launcher.ps1` and
 deploy the resulting batch file. The dedicated Python planner reads the same
@@ -34,6 +40,15 @@ patch selections and exclusions in the Windows launcher take precedence.
 The Windows launcher uses installed projects and queries Workshop for missing
 projects on remote launches. Check the plan after updating the server cache.
 Manual game presets and standalone Workbench launches bypass the launcher.
+
+For stock equipment, Create Mission Data and submission inspect the saved
+resource graph before launch. The BTR-70 base, standard and FIA vehicle
+prefabs select Gs Mountable BTR-70. The M252 and 2B14 weapon prefabs select
+Adult Mortars. Authored variants inherit the rule when the scan reaches
+their parent. Ammunition, decals and vehicle parts alone do not trigger it.
+Install both patches when authoring affected missions. The resulting runtime
+IDs travel in the header, so the website and manual launcher use the same
+selection. Script-only spawns still need explicit requirements.
 
 ## Before publishing Missions Dev
 

@@ -17,6 +17,17 @@ from mission_factions import (FactionSelection, MissionRoster, faction_config_te
 from mission_launch import (NATIVE, QUALIFIED, STOCK, TEXT, TOKEN, block, field, guid, native_field_span,
                             project_dependencies, root, tokens, unquote)
 
+# GC gameplay overrides share stock identities, so ownership alone cannot
+# select them. Match the vehicle or weapon itself, never its parts or ammo.
+# Authored derivatives reach these identities through their parent links.
+PREFAB_ADDONS = {
+    "1C5FE7B7FF49BB8D": "617A2E90EA218AC4",  # BTR70_Base
+    "C012BB3488BEA0C2": "617A2E90EA218AC4",  # BTR70
+    "B47110AA1A806556": "617A2E90EA218AC4",  # BTR70_FIA
+    "D1FFE458E8AC4BDB": "6318DCB19B389CC8",  # Mortar_2B14
+    "8094D99689ABE241": "6318DCB19B389CC8",  # Mortar_M252
+}
+
 # RadioShortage overrides other addons' resources with identical identities
 # while its project declares only the base game. Authored requirements still
 # select the override. Shared references resolve to their original providers.
@@ -418,6 +429,8 @@ def build(args, out, *, catalogue=None, track=None, faction_notes=None, evidence
         # A GC variant can also be present in a legacy published mission bundle.
         # The explicitly supplied source owns staged content; stock wins for stock assets.
         stock = [k for k in providers if k in STOCK]
+        if stock and key in PREFAB_ADDONS:
+            require(PREFAB_ADDONS[key], f"GC prefab rule: {origin} -> {path}")
         # Rally can override a resource already supplied by the base game.
         if out is None and "58D0FB3206B6F859" in stock:
             stock = ["58D0FB3206B6F859"]

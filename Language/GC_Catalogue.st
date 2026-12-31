@@ -1,6 +1,7 @@
 StringTable {
  ItemClassName "CustomStringTableItem"
  Items {
+  CustomStringTableItem "{6BF452EB00002D51}" { Id "GC-Admin_Unban" Target_en_us "Unban player" }
   CustomStringTableItem "{6BF452EB00002C01}" { Id "GC-RoleGear_Return" Target_en_us "Return item" }
   CustomStringTableItem "{6BF452EB00002C02}" { Id "GC-RoleGear_Returned" Target_en_us "Returned to loadouts" }
   CustomStringTableItem "{6BF452EB00002C07}" { Id "GC-RoleGear_Protected" Target_en_us "This item cannot be moved during setup." }

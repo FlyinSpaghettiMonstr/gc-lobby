@@ -18,8 +18,17 @@ ScrollLayoutWidgetClass {
 TextWidgetClass { Name "ModerationEmpty" Slot FrameWidgetSlot { Anchor 0 0.18 1 0.23 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "No matching players." "Font Size" 22 "Ignore Cursor" 1 Wrap 1 }
 
 TextWidgetClass : "{E341A258BC700003}UI/layouts/Admin/Lobby_AdminFieldLabel.layout" { Name "ModerationIdentityLabel" Slot FrameWidgetSlot { Anchor 0 0.84 0.69 0.875 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "ARMA UID" "Ignore Cursor" 1 Wrap 1 }
-PanelWidgetClass { Slot FrameWidgetSlot { Anchor 0 0.88 0.69 0.95 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.02 0.02 0.02 0.45 style full "Ignore Cursor" 1 }
-EditBoxWidgetClass : "{E341A258BC700001}UI/layouts/Admin/Lobby_AdminEditBox.layout" { Name "ModerationIdentity" Slot FrameWidgetSlot { Anchor 0 0.88 0.69 0.95 OffsetLeft 12 OffsetTop 6 OffsetRight 12 OffsetBottom 6 } "Use placeholder text" 1 "Placeholder text" "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" components { SCR_EventHandlerComponent {} } }
+PanelWidgetClass { Slot FrameWidgetSlot { Anchor 0 0.88 0.54 0.95 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.02 0.02 0.02 0.45 style full "Ignore Cursor" 1 }
+EditBoxWidgetClass : "{E341A258BC700001}UI/layouts/Admin/Lobby_AdminEditBox.layout" { Name "ModerationIdentity" Slot FrameWidgetSlot { Anchor 0 0.88 0.54 0.95 OffsetLeft 12 OffsetTop 6 OffsetRight 12 OffsetBottom 6 } "Use placeholder text" 1 "Placeholder text" "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" components { SCR_EventHandlerComponent {} } }
+ButtonWidgetClass : "{A592C710D3314B80}UI/layouts/Admin/Lobby_AdminIconButton.layout" { Name "ModerationUnban" Slot FrameWidgetSlot { Anchor 0.55 0.88 0.71 0.95 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } components { SCR_ButtonTextComponent "{7C41F8A018B24C00}" { m_bCanBeToggled 0 } }
+ {
+  SizeLayoutWidgetClass "{7C41F8A018B24C01}" { Prefab "{7C41F8A018B24C01}" {
+   OverlayWidgetClass "{7C41F8A018B24C02}" { Prefab "{7C41F8A018B24C02}" {
+    ImageWidgetClass "{A592C710D3314B81}" { Prefab "{A592C710D3314B81}" Image "check" }
+   } }
+  } }
+ }
+}
 TextWidgetClass : "{E341A258BC700003}UI/layouts/Admin/Lobby_AdminFieldLabel.layout" { Name "ModerationReasonLabel" Slot FrameWidgetSlot { Anchor 0 0.72 0.50 0.755 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Text "REASON / NOTE" "Ignore Cursor" 1 Wrap 1 }
 PanelWidgetClass { Slot FrameWidgetSlot { Anchor 0 0.76 0.50 0.825 OffsetLeft 0 OffsetTop 0 OffsetRight 0 OffsetBottom 0 } Color 0.02 0.02 0.02 0.45 style full "Ignore Cursor" 1 }
 EditBoxWidgetClass : "{E341A258BC700001}UI/layouts/Admin/Lobby_AdminEditBox.layout" { Name "ModerationReason" Slot FrameWidgetSlot { Anchor 0 0.76 0.50 0.825 OffsetLeft 12 OffsetTop 6 OffsetRight 12 OffsetBottom 6 } "Use placeholder text" 1 "Placeholder text" "Enter a reason (1-256 characters)" components { SCR_EventHandlerComponent {} } }
